@@ -1,0 +1,4 @@
+# Placeholder so the .github folder exists on GitHub.
+# To enable CI, create workflows/ci.yml inside this folder manually;
+# the Muse GitHub App has no workflows permission and cannot create
+# anything under .github/workflows itself.
