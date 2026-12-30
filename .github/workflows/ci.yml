@@ -36,10 +36,14 @@ jobs:
         working-directory: collatz-lean
         run: |
           lake exe cache get || true   # prebuilt Mathlib oleans if available
-          lake build
+          lake build 2>&1 | tee /tmp/lean-build.log
+          test ${PIPESTATUS[0]} -eq 0
 
       - name: Lean perf guard (no kernel decide on huge gcd/Coprime, no full Mathlib import)
         run: python3 scripts/lean_perf_guard.py --check
+
+      - name: Lean warnings vs baseline (fail on new/critical warnings)
+        run: python3 scripts/lean_warnings.py --log /tmp/lean-build.log --check --report
 
       - name: Proof-integrity gate (sorry/admit/axiom/native_decide/unsafe + axioms)
         run: python3 scripts/check_proof_integrity.py
