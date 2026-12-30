@@ -38,6 +38,9 @@ jobs:
           lake exe cache get || true   # prebuilt Mathlib oleans if available
           lake build
 
+      - name: Lean perf guard (no kernel decide on huge gcd/Coprime, no full Mathlib import)
+        run: python3 scripts/lean_perf_guard.py --check
+
       - name: Proof-integrity gate (sorry/admit/axiom/native_decide/unsafe + axioms)
         run: python3 scripts/check_proof_integrity.py
 
