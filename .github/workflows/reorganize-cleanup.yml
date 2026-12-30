@@ -1,0 +1,38 @@
+# One-time cleanup after the 30 Dec 2026 reorganization: the reorganized
+# copies under reports/, experiments/, src/ and data/ were uploaded by
+# snapshot sync (which cannot delete), so the pre-reorganization copies at
+# the repository root are still on GitHub. Run this workflow manually once
+# the new copies are present on main; it verifies every new location exists
+# (scripts/cleanup_old_root.sh) before removing any old file, then commits
+# and pushes the deletions.
+#
+# NOTE: like ci.yml, this file is gitignored locally because the Muse
+# GitHub App has no workflows permission; add it to GitHub manually.
+name: Reorganize cleanup
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  cleanup-old-root:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Remove pre-reorganization root copies
+        run: bash scripts/cleanup_old_root.sh
+
+      - name: Commit and push deletions
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git diff --cached --quiet; then
+            echo "Nothing to delete; old root copies already gone."
+          else
+            git commit -m "Remove pre-reorganization root copies (moved to reports/, experiments/, src/, data/)"
+            git push
+          fi
