@@ -1,0 +1,10 @@
+# Collatz project — observed versions on the research VM, 30 Dec 2026.
+# Python 3.12.3. Exact-arithmetic scripts need none of these;
+# float/heuristic scripts use numpy/scipy/mpmath (see REPRODUCIBILITY.md).
+numpy==1.26.4
+scipy==1.11.4
+mpmath==1.2.1
+sympy==1.12
+# Optional, only trackB_smt_2026-12-30.py (installed --user on the VM):
+# z3-solver==5.5.0
+# cvc5==1.5.0

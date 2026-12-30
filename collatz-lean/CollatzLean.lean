@@ -1,0 +1,36 @@
+-- This module serves as the root of the `CollatzLean` library.
+-- Import modules here that should be built as part of the library.
+import CollatzLean.Basic
+import CollatzLean.CycleBound
+import CollatzLean.Connection
+import CollatzLean.Runs
+import CollatzLean.RunEnd
+import CollatzLean.NextRun
+import CollatzLean.JointClass
+import CollatzLean.ExtraChain
+import CollatzLean.BlockCount
+import CollatzLean.BlockIterate
+import CollatzLean.BlockList
+import CollatzLean.CycleSBound
+import CollatzLean.BlockAffine
+import CollatzLean.CycleBlocks
+import CollatzLean.NegativeCycles
+import CollatzLean.DeltaEnclosure
+import CollatzLean.NegativeCycleEq
+import CollatzLean.SegmentBound
+import CollatzLean.NegativeConnection
+import CollatzLean.MersenneObstruction
+import CollatzLean.HistoryMerge
+import CollatzLean.Rotation
+import CollatzLean.HercherLemma9
+import CollatzLean.Bridge
+import CollatzLean.PredVerification
+import CollatzLean.MlocChain
+import CollatzLean.Extra5ChainsA
+import CollatzLean.Extra5ChainsB
+import CollatzLean.Extra5Assembly
+import CollatzLean.VerificationConversion
+import CollatzLean.KqChecker
+import CollatzLean.KqDfsCert
+import CollatzLean.KqExclusion
+import CollatzLean.Composition93

@@ -1,0 +1,43 @@
+# Lean / Lake build artifacts (Mathlib cache is ~7.7 GB — never commit)
+.lake/
+**/.lake/
+*.olean
+*.ilean
+*.olean.private
+*.olean.server
+
+# Python
+__pycache__/
+**/__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Compiled binaries (rebuild from .c sources; see README.md)
+# NOTE: search_checkpoint.txt is a text record and IS tracked.
+/search
+*.o
+*.a
+*.so
+*.dylib
+*.exe
+
+# Large binary caches / data blobs (regenerable; keep text results)
+*.npz
+*.npy
+*.pkl
+*.pickle
+*.bin
+*.cache
+
+# Editor / OS noise
+.DS_Store
+*~
+*.swp
+*.tmp
+
+# GitHub Actions workflow: kept locally only. The Muse GitHub App has
+# contents write access but no workflows permission, so including
+# .github/workflows/ci.yml blocks every snapshot upload with 403.
+# Add the workflow to GitHub manually if CI should run there.
+.github/workflows/ci.yml
