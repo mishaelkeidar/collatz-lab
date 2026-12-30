@@ -34,3 +34,4 @@ import CollatzLean.KqChecker
 import CollatzLean.KqDfsCert
 import CollatzLean.KqExclusion
 import CollatzLean.Composition93
+import CollatzLean.PaperInputs93
