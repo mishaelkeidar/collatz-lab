@@ -1,0 +1,45 @@
+CI for the Collatz research project.
+#
+# NOTE (30 Dec 2026): the project lives on GitHub as mishaelkeidar/collatz-lab,
+# but the Muse GitHub App has no workflows permission, so this file is
+# gitignored locally and must be added to GitHub manually to run there.
+# The same gate also runs locally:
+#   cd collatz-lean && lake build
+#   python3 scripts/check_proof_integrity.py
+#   python3 scripts/regression_checks.py
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  lean-and-gates:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install elan (Lean toolchain manager)
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
+            | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      # Toolchain version comes from collatz-lean/lean-toolchain
+      # (leanprover/lean4:v4.37.1); elan installs it on first use there.
+      - name: Show pinned toolchain
+        run: cat collatz-lean/lean-toolchain
+
+      - name: Fetch Mathlib cache and build
+        working-directory: collatz-lean
+        run: |
+          lake exe cache get || true   # prebuilt Mathlib oleans if available
+          lake build
+
+      - name: Proof-integrity gate (sorry/admit/axiom/native_decide/unsafe + axioms)
+        run: python3 scripts/check_proof_integrity.py
+
+      - name: Regression checks (known examples, checkpoint records, search.c)
+        run: python3 scripts/regression_checks.py
