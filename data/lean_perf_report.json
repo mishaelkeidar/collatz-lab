@@ -1,12 +1,12 @@
 {
   "runs": [
     {
-      "target": "(whole project)",
-      "seconds": 53.0,
+      "target": "CollatzLean",
+      "seconds": 15.6,
       "status": "ok"
     }
   ],
   "regressions": [],
-  "timeout_s": 900,
+  "timeout_s": 600,
   "mem_gb": 5.0
 }
