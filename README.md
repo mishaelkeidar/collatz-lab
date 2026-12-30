@@ -9,16 +9,19 @@
 
 | קובץ | מה יש בו |
 |---|---|
-| `proof_notes.md` | היומן האחד (3,805 שורות נכון ל־30.12.2026 בבוקר). **קראו מהסוף להתחלה** — תחילת הקובץ היא סטטוס מ־28.12 ואינה מעודכנת. |
+| `proof_notes.md` | היומן האחד (3,931 שורות נכון ל־30.12.2026). **קראו מהסוף להתחלה** — תחילת הקובץ היא סטטוס מ־28.12 ואינה מעודכנת. |
 | `SYSTEM.md` | שיטת העבודה: מפגשים, שלושה מסלולים, כללי כנות. |
 | `next_session_queue.md` | שאלות פתוחות למפגש הבא. |
-| `triage_50_2026-12-30.md` | מיון 50 כיווני מחקר מול היומן בלבד (לא מול הספרות). |
-| `literature_50_2026-12-30.md` | בדיקת ספרות ממוקדת (~10 כיוונים, 15 חיפושים); לא בדיקת חדשנות. |
-| `track{A,B,C}_*.md` / `.py` | דוחות וסקריפטים לכל מפגש/נושא (87 קבצי `.md`, 68 קבצי `.py` בתיקייה הראשית). |
-| `collatz-lean/` | פרויקט Lean 4 / Mathlib v4.37.1 (32 מודולים, ~17,300 שורות). |
-| `search.c`, `search_checkpoint.txt` | חיפוש חישובי עם נקודת שמירה; הגיע ל־10^10 (ראו למטה). |
-| `trackC_audit_2026-12-30.md` | ביקורת עצמאית: נכונות, חישוב, תיעוד, הערכת פרסום. |
-| `ARCHITECTURE_AUDIT_2026-12-30.md` | ביקורת ארכיטקטורה מאוחדת (30.12): ממצאים מדורגים וסדר תיקונים. |
+| `reports/triage_50_2026-12-30.md` | מיון 50 כיווני מחקר מול היומן בלבד (לא מול הספרות). |
+| `reports/literature_50_2026-12-30.md` | בדיקת ספרות ממוקדת (~10 כיוונים, 15 חיפושים); לא בדיקת חדשנות. |
+| `reports/track-a/`, `reports/track-b/`, `reports/track-c/` | דוחות מפגש/נושא לפי מסלול (85 קבצי `.md`: ‏30/28/27). |
+| `experiments/`, `experiments/track-a/`, `experiments/track-b/`, `experiments/track-c/` | סקריפטי ניסויים ובדיקות (67 קבצי `.py` + 2 קבצי `.c`). |
+| `src/` | `collatz.py`, `cycle_check.py`, `search.c` — כלי הבסיס והחיפוש החישובי. |
+| `data/` | קבצי תוצאות ו־checkpoint (7 קבצים), כולל `data/search_checkpoint.txt` מהחיפוש עד 10^10. |
+| `collatz-lean/` | פרויקט Lean 4 / Mathlib v4.37.1 (34 מודולים, ~17,400 שורות). |
+| `scripts/` | שערי בדיקה: `check_proof_integrity.py`, `regression_checks.py`. |
+| `reports/track-c/trackC_audit_2026-12-30.md` | ביקורת עצמאית: נכונות, חישוב, תיעוד, הערכת פרסום. |
+| `reports/ARCHITECTURE_AUDIT_2026-12-30.md` | ביקורת ארכיטקטורה מאוחדת (30.12): ממצאים מדורגים וסדר תיקונים. |
 | `REFERENCES.md` | מקור לכל קבוע/קלט מצוטט (Barina, Simons–de Weger, Hercher, Tao, Göransson), עם סימון לא־מאומת. |
 | `STATUS.md` | טבלת טענה → סטטוס (Lean/נייר/מחושב/מצוטט/היוריסטי) → ראיה, הערכה עצמאית ותוכנית בדיקת חידוש. |
 | `REPRODUCIBILITY.md`, `requirements.txt` | אינוונטר 69 סקריפטי Python + 3 C: תלויות, seeds, פלט צפוי, בדיקות רגרסיה. |
@@ -42,7 +45,7 @@
 | חסם־קטע של Hercher, Lemma 9 | הוכחו כאן על נייר ופורמלו ב־Lean (`SegmentBound.lean`, `HercherLemma9.lean`), מודולו אותם קלטים מצוטטים. נמצאו פערים/תיקונים להוכחות המודפסות של Hercher (משפט 21 ועוד) — ראו יומן 29.12. |
 | שלילת מחלקות פוטנציאל, דיכוטומיית אוטומט, עיוורון־סימן, חתימת שני־נקודות | **מוכח על נייר** (חלקו עם ביקורת עצמאית וקבועים מפורשים), לא ב־Lean. אלה תוצאות שליליות על שיטות הוכחה, לא שלילת מסלול בורח. |
 | אסימפטוטיקת זנב צפיפות/זמן־עצירה | מעורב: חלק מוכח, חלק מותאם/היוריסטי (למשל `c₂` אינו קבוע נקי). ראו סימוני הסטטוס ביומן בכל מפגש. |
-| חיפוש עד `10^10` | **חישוב בלבד, לא הוכחה**: `search_checkpoint.txt` = `10000000001 9780657630 1132 8528817511 18144594937356598024` (התחלה הבאה, שיא צעדים, שיא גובה). |
+| חיפוש עד `10^10` | **חישוב בלבד, לא הוכחה**: `data/search_checkpoint.txt` = `10000000001 9780657630 1132 8528817511 18144594937356598024` (התחלה הבאה, שיא צעדים, שיא גובה). |
 
 ## קלטים מצוטטים (לא מוכחים כאן)
 
@@ -63,12 +66,12 @@
 ```bash
 # Python 3.12; תלויות נעוצות ב־requirements.txt, אינוונטר מלא ב־REPRODUCIBILITY.md
 # pip install -r requirements.txt
-python3 residue_descent.py                 # שניות
-python3 trackC_signature_2026-12-30.py     # שניות, ALL CHECKS PASSED
-python3 trackA_kqrepro_2026-12-30.py       # ~1 דקה, ALL CHECKS PASSED
+python3 experiments/residue_descent.py                 # שניות
+python3 experiments/track-c/trackC_signature_2026-12-30.py     # שניות, ALL CHECKS PASSED
+python3 experiments/track-a/trackA_kqrepro_2026-12-30.py       # ~1 דקה, ALL CHECKS PASSED
 
 # C search (אל תדרסו את ה־checkpoint האמיתי בבדיקה)
-cc -O2 -Wall -Wextra -o /tmp/search search.c
+cc -O2 -Wall -Wextra -o /tmp/search src/search.c
 /tmp/search 1000000 /tmp/ckpt.txt
 
 # Lean (ייבוא מודולים ספציפיים בלבד; לא כל Mathlib)
@@ -89,4 +92,4 @@ cd collatz-lean && lake build
   (`collatz-lean/.github/workflows/lean_action_ci.yml`) אך מעולם
   לא רץ ואין בו שער `sorryAx` (build עובר גם עם `sorry`) — עד
   שיתוקן, השער הוא grep נקי־הערות + `#print axioms`. ראו
-  `ARCHITECTURE_AUDIT_2026-12-30.md` לסדר התיקונים.
+  `reports/ARCHITECTURE_AUDIT_2026-12-30.md` לסדר התיקונים.

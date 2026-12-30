@@ -2,13 +2,13 @@
 """Fast regression checks against known Collatz examples (seconds).
 
 Covers:
-- collatz.py on textbook values: 27 -> 111 steps, peak 9232;
+- src/collatz.py on textbook values: 27 -> 111 steps, peak 9232;
   97 -> 118 steps; longest chain up to 1000 starts at 871 (178 steps).
-- search_checkpoint.txt records re-verified with exact big-int arithmetic:
+- data/search_checkpoint.txt records re-verified with exact big-int arithmetic:
   the recorded longest-chain start really takes the recorded step count,
   and the recorded peak start really reaches the recorded peak.
   (This checks the two record holders, not the whole search to 10^10.)
-- search.c compiles warning-free (-Wall -Wextra) and, run fresh to 10^6
+- src/search.c compiles warning-free (-Wall -Wextra) and, run fresh to 10^6
   into a temp checkpoint, agrees with an independent Python scan to 10^6
   (longest chain and highest peak). The real checkpoint is never touched.
 
@@ -22,7 +22,7 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "src"))
 import collatz  # noqa: E402
 
 FAILURES = []
@@ -42,15 +42,15 @@ def steps_and_peak(n: int) -> tuple[int, int]:
 
 
 def main() -> int:
-    # Textbook values via collatz.py
+    # Textbook values via src/collatz.py
     check("27 steps/peak", steps_and_peak(27), (111, 9232))
     check("97 steps", steps_and_peak(97)[0], 118)
     check("1 steps/peak", steps_and_peak(1), (0, 1))
     check("longest chain <=1000", collatz.check_range(1000), (871, 178))
 
     # Checkpoint records (format: next_start best_start best_steps
-    # peak_start peak_value — see search.c)
-    fields = (ROOT / "search_checkpoint.txt").read_text().split()
+    # peak_start peak_value — see src/search.c)
+    fields = (ROOT / "data" / "search_checkpoint.txt").read_text().split()
     if len(fields) != 5:
         check("checkpoint field count", len(fields), 5)
     else:
@@ -60,7 +60,7 @@ def main() -> int:
         check(f"checkpoint peak: peak({peak_start})",
               steps_and_peak(peak_start)[1], peak_value)
 
-    # search.c: compile clean, fresh run to 10^6 vs independent Python scan
+    # src/search.c: compile clean, fresh run to 10^6 vs independent Python scan
     limit = 1_000_000
     cache = {1: 0}
     peak_cache = {1: 1}
@@ -92,10 +92,10 @@ def main() -> int:
         ckpt = Path(td) / "ckpt.txt"
         cc = subprocess.run(
             ["cc", "-O2", "-Wall", "-Wextra", "-o", str(exe),
-             str(ROOT / "search.c")],
+             str(ROOT / "src" / "search.c")],
             capture_output=True, text=True,
         )
-        check("search.c compiles warning-free",
+        check("src/search.c compiles warning-free",
               (cc.returncode, cc.stderr.strip()), (0, ""))
         if cc.returncode == 0:
             run = subprocess.run([str(exe), str(limit), str(ckpt)],
@@ -104,10 +104,10 @@ def main() -> int:
             got = ckpt.read_text().split()
             if len(got) == 5:
                 _n, bs, bst, ps, pv = map(int, got)
-                check("search.c longest <=10^6 vs Python", (bs, bst), py_best)
-                check("search.c peak <=10^6 vs Python", (ps, pv), py_peak)
+                check("src/search.c longest <=10^6 vs Python", (bs, bst), py_best)
+                check("src/search.c peak <=10^6 vs Python", (ps, pv), py_peak)
             else:
-                check("search.c checkpoint field count", len(got), 5)
+                check("src/search.c checkpoint field count", len(got), 5)
 
     if FAILURES:
         print(f"\nREGRESSION CHECKS: FAIL ({len(FAILURES)}: {FAILURES})")

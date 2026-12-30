@@ -8,7 +8,7 @@ is the real gate. It fails (exit 1) if any of the following hold:
    are stripped first, line numbers preserved):
    sorry, admit, axiom (declaration), native_decide, unsafe, sorryAx.
    Scans collatz-lean/CollatzLean.lean, collatz-lean/CollatzLean/*.lean,
-   plus the standalone lean/ and audit_bridge_2026-12-30/ .lean files.
+   plus the standalone lean/ and reports/audit_bridge_2026-12-30/ .lean files.
 
 2. `#print axioms` for each headline theorem reports anything other than
    a subset of {propext, Classical.choice, Quot.sound} (in particular
@@ -109,7 +109,7 @@ def strip_comments_and_strings(src: str) -> str:
 def lean_source_files() -> list[Path]:
     files = [LEAN_DIR / "CollatzLean.lean"]
     files += sorted((LEAN_DIR / "CollatzLean").glob("*.lean"))
-    for extra in ("lean", "audit_bridge_2026-12-30"):
+    for extra in ("lean", "reports/audit_bridge_2026-12-30"):
         d = ROOT / extra
         if d.is_dir():
             files += sorted(d.glob("*.lean"))

@@ -36,8 +36,9 @@ venv/
 *.swp
 *.tmp
 
-# GitHub Actions workflow: kept locally only. The Muse GitHub App has
-# contents write access but no workflows permission, so including
-# .github/workflows/ci.yml blocks every snapshot upload with 403.
-# Add the workflow to GitHub manually if CI should run there.
+# GitHub Actions workflows: kept locally only. The Muse GitHub App has
+# contents write access but no workflows permission, so including a file
+# under .github/workflows/ blocks every snapshot upload with 403.
+# Add the workflows to GitHub manually if they should run there.
 .github/workflows/ci.yml
+.github/workflows/reorganize-cleanup.yml
