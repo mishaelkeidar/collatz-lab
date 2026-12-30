@@ -1,0 +1,404 @@
+{
+  "generated": "2026-12-30",
+  "note": "Stable ids exclude line numbers; module-import aggregated per file and gated on distinct_imports growth. See scripts/lean_warnings.py.",
+  "entries": [
+    {
+      "id": "5c30a1362d52f34d",
+      "file": "CollatzLean/BlockCount.lean",
+      "line": null,
+      "col": null,
+      "category": "module-import",
+      "severity": "low",
+      "message": "imports designed for the module system; consider adding `module` (aggregated per file)",
+      "declaration": "",
+      "source": "build",
+      "distinct_imports": [
+        "Mathlib.Data.Finset.Card"
+      ],
+      "occurrences": 98,
+      "status": "justified",
+      "reason": "Lean 4.37/Mathlib module-system migration noise, replayed per import chain; fixing means migrating the file to `module`, a deliberate separate step. Gated on growth of distinct_imports, not on the nondeterministic occurrence count."
+    },
+    {
+      "id": "5701ce753e381740",
+      "file": "CollatzLean/Bridge.lean",
+      "line": null,
+      "col": null,
+      "category": "module-import",
+      "severity": "low",
+      "message": "imports designed for the module system; consider adding `module` (aggregated per file)",
+      "declaration": "",
+      "source": "build",
+      "distinct_imports": [
+        "Mathlib.Tactic.Linarith",
+        "Mathlib.Tactic.Positivity"
+      ],
+      "occurrences": 992,
+      "status": "justified",
+      "reason": "Lean 4.37/Mathlib module-system migration noise, replayed per import chain; fixing means migrating the file to `module`, a deliberate separate step. Gated on growth of distinct_imports, not on the nondeterministic occurrence count."
+    },
+    {
+      "id": "57f25e9e05042571",
+      "file": "CollatzLean/Composition93.lean",
+      "line": null,
+      "col": null,
+      "category": "module-import",
+      "severity": "low",
+      "message": "imports designed for the module system; consider adding `module` (aggregated per file)",
+      "declaration": "",
+      "source": "build",
+      "distinct_imports": [
+        "Mathlib.Tactic.Linarith"
+      ],
+      "occurrences": 6,
+      "status": "justified",
+      "reason": "Lean 4.37/Mathlib module-system migration noise, replayed per import chain; fixing means migrating the file to `module`, a deliberate separate step. Gated on growth of distinct_imports, not on the nondeterministic occurrence count."
+    },
+    {
+      "id": "1de4b3021fee7b45",
+      "file": "CollatzLean/CycleBlocks.lean",
+      "line": null,
+      "col": null,
+      "category": "module-import",
+      "severity": "low",
+      "message": "imports designed for the module system; consider adding `module` (aggregated per file)",
+      "declaration": "",
+      "source": "build",
+      "distinct_imports": [
+        "Mathlib.Algebra.BigOperators.Intervals",
+        "Mathlib.Data.Finset.Sort"
+      ],
+      "occurrences": 3384,
+      "status": "justified",
+      "reason": "Lean 4.37/Mathlib module-system migration noise, replayed per import chain; fixing means migrating the file to `module`, a deliberate separate step. Gated on growth of distinct_imports, not on the nondeterministic occurrence count."
+    },
+    {
+      "id": "77ec2dc8fc0e89ac",
+      "file": "CollatzLean/CycleBound.lean",
+      "line": null,
+      "col": null,
+      "category": "module-import",
+      "severity": "low",
+      "message": "imports designed for the module system; consider adding `module` (aggregated per file)",
+      "declaration": "",
+      "source": "build",
+      "distinct_imports": [
+        "Mathlib.Algebra.BigOperators.Group.Finset.Basic",
+        "Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset",
+        "Mathlib.Algebra.Order.Ring.Pow",
+        "Mathlib.Data.Finset.Max",
+        "Mathlib.Tactic.FieldSimp",
+        "Mathlib.Tactic.Linarith",
+        "Mathlib.Tactic.Ring"
+      ],
+      "occurrences": 262444,
+      "status": "justified",
+      "reason": "Lean 4.37/Mathlib module-system migration noise, replayed per import chain; fixing means migrating the file to `module`, a deliberate separate step. Gated on growth of distinct_imports, not on the nondeterministic occurrence count."
+    },
+    {
+      "id": "91e5939cdefd9e54",
+      "file": "CollatzLean/CycleSBound.lean",
+      "line": null,
+      "col": null,
+      "category": "module-import",
+      "severity": "low",
+      "message": "imports designed for the module system; consider adding `module` (aggregated per file)",
+      "declaration": "",
+      "source": "build",
+      "distinct_imports": [
+        "Mathlib.Algebra.BigOperators.Fin",
+        "Mathlib.Analysis.Complex.ExponentialBounds",
+        "Mathlib.Analysis.SpecialFunctions.Log.Base"
+      ],
+      "occurrences": 10344,
+      "status": "justified",
+      "reason": "Lean 4.37/Mathlib module-system migration noise, replayed per import chain; fixing means migrating the file to `module`, a deliberate separate step. Gated on growth of distinct_imports, not on the nondeterministic occurrence count."
+    },
+    {
+      "id": "7bb38989724c7f0e",
+      "file": "CollatzLean/DeltaEnclosure.lean",
+      "line": null,
+      "col": null,
+      "category": "module-import",
+      "severity": "low",
+      "message": "imports designed for the module system; consider adding `module` (aggregated per file)",
+      "declaration": "",
+      "source": "build",
+      "distinct_imports": [
+        "Mathlib.Analysis.SpecialFunctions.Log.Deriv"
+      ],
+      "occurrences": 320,
+      "status": "justified",
+      "reason": "Lean 4.37/Mathlib module-system migration noise, replayed per import chain; fixing means migrating the file to `module`, a deliberate separate step. Gated on growth of distinct_imports, not on the nondeterministic occurrence count."
+    },
+    {
+      "id": "f38d2bc3f2a76fe1",
+      "file": "CollatzLean/Extra5Assembly.lean",
+      "line": null,
+      "col": null,
+      "category": "module-import",
+      "severity": "low",
+      "message": "imports designed for the module system; consider adding `module` (aggregated per file)",
+      "declaration": "",
+      "source": "build",
+      "distinct_imports": [
+        "Mathlib.Tactic.Linarith",
+        "Mathlib.Tactic.Positivity"
+      ],
+      "occurrences": 36,
+      "status": "justified",
+      "reason": "Lean 4.37/Mathlib module-system migration noise, replayed per import chain; fixing means migrating the file to `module`, a deliberate separate step. Gated on growth of distinct_imports, not on the nondeterministic occurrence count."
+    },
+    {
+      "id": "590d4c03d01834e5",
+      "file": "CollatzLean/Extra5ChainsA.lean",
+      "line": null,
+      "col": null,
+      "category": "module-import",
+      "severity": "low",
+      "message": "imports designed for the module system; consider adding `module` (aggregated per file)",
+      "declaration": "",
+      "source": "build",
+      "distinct_imports": [
+        "Mathlib.Tactic.Linarith",
+        "Mathlib.Tactic.Positivity"
+      ],
+      "occurrences": 88,
+      "status": "justified",
+      "reason": "Lean 4.37/Mathlib module-system migration noise, replayed per import chain; fixing means migrating the file to `module`, a deliberate separate step. Gated on growth of distinct_imports, not on the nondeterministic occurrence count."
+    },
+    {
+      "id": "32c995ece92622dd",
+      "file": "CollatzLean/Extra5ChainsB.lean",
+      "line": null,
+      "col": null,
+      "category": "module-import",
+      "severity": "low",
+      "message": "imports designed for the module system; consider adding `module` (aggregated per file)",
+      "declaration": "",
+      "source": "build",
+      "distinct_imports": [
+        "Mathlib.Tactic.Linarith",
+        "Mathlib.Tactic.Positivity"
+      ],
+      "occurrences": 12,
+      "status": "justified",
+      "reason": "Lean 4.37/Mathlib module-system migration noise, replayed per import chain; fixing means migrating the file to `module`, a deliberate separate step. Gated on growth of distinct_imports, not on the nondeterministic occurrence count."
+    },
+    {
+      "id": "62ea27281f8bf15e",
+      "file": "CollatzLean/ExtraChain.lean",
+      "line": null,
+      "col": null,
+      "category": "module-import",
+      "severity": "low",
+      "message": "imports designed for the module system; consider adding `module` (aggregated per file)",
+      "declaration": "",
+      "source": "build",
+      "distinct_imports": [
+        "Mathlib.Algebra.BigOperators.Group.Finset.Basic",
+        "Mathlib.Algebra.Field.GeomSum",
+        "Mathlib.Algebra.Order.BigOperators.Group.Finset",
+        "Mathlib.Basic.Real.Basic",
+        "Mathlib.Tactic.Linarith",
+        "Mathlib.Tactic.NormNum",
+        "Mathlib.Tactic.Ring"
+      ],
+      "occurrences": 48496,
+      "status": "justified",
+      "reason": "Lean 4.37/Mathlib module-system migration noise, replayed per import chain; fixing means migrating the file to `module`, a deliberate separate step. Gated on growth of distinct_imports, not on the nondeterministic occurrence count."
+    },
+    {
+      "id": "47c1841bca6601a3",
+      "file": "CollatzLean/HercherLemma9.lean",
+      "line": null,
+      "col": null,
+      "category": "module-import",
+      "severity": "low",
+      "message": "imports designed for the module system; consider adding `module` (aggregated per file)",
+      "declaration": "",
+      "source": "build",
+      "distinct_imports": [
+        "Mathlib.Basic.Real.Basic",
+        "Mathlib.Tactic.Linarith"
+      ],
+      "occurrences": 2032,
+      "status": "justified",
+      "reason": "Lean 4.37/Mathlib module-system migration noise, replayed per import chain; fixing means migrating the file to `module`, a deliberate separate step. Gated on growth of distinct_imports, not on the nondeterministic occurrence count."
+    },
+    {
+      "id": "ead1307fd99e1175",
+      "file": "CollatzLean/KqChecker.lean",
+      "line": null,
+      "col": null,
+      "category": "module-import",
+      "severity": "low",
+      "message": "imports designed for the module system; consider adding `module` (aggregated per file)",
+      "declaration": "",
+      "source": "build",
+      "distinct_imports": [
+        "Mathlib.Data.Nat.ModEq",
+        "Mathlib.Tactic.IntervalCases",
+        "Mathlib.Tactic.Linarith",
+        "Mathlib.Tactic.Positivity",
+        "Mathlib.Tactic.Ring"
+      ],
+      "occurrences": 660,
+      "status": "justified",
+      "reason": "Lean 4.37/Mathlib module-system migration noise, replayed per import chain; fixing means migrating the file to `module`, a deliberate separate step. Gated on growth of distinct_imports, not on the nondeterministic occurrence count."
+    },
+    {
+      "id": "b561a18ca8d48747",
+      "file": "CollatzLean/KqExclusion.lean",
+      "line": null,
+      "col": null,
+      "category": "module-import",
+      "severity": "low",
+      "message": "imports designed for the module system; consider adding `module` (aggregated per file)",
+      "declaration": "",
+      "source": "build",
+      "distinct_imports": [
+        "Mathlib.Tactic.Linarith",
+        "Mathlib.Tactic.Positivity",
+        "Mathlib.Tactic.Ring"
+      ],
+      "occurrences": 54,
+      "status": "justified",
+      "reason": "Lean 4.37/Mathlib module-system migration noise, replayed per import chain; fixing means migrating the file to `module`, a deliberate separate step. Gated on growth of distinct_imports, not on the nondeterministic occurrence count."
+    },
+    {
+      "id": "eb9e865aa68cf58c",
+      "file": "CollatzLean/MersenneObstruction.lean",
+      "line": null,
+      "col": null,
+      "category": "module-import",
+      "severity": "low",
+      "message": "imports designed for the module system; consider adding `module` (aggregated per file)",
+      "declaration": "",
+      "source": "build",
+      "distinct_imports": [
+        "Mathlib.Analysis.SpecialFunctions.Log.Basic"
+      ],
+      "occurrences": 6,
+      "status": "justified",
+      "reason": "Lean 4.37/Mathlib module-system migration noise, replayed per import chain; fixing means migrating the file to `module`, a deliberate separate step. Gated on growth of distinct_imports, not on the nondeterministic occurrence count."
+    },
+    {
+      "id": "36223646ddaf665a",
+      "file": "CollatzLean/MlocChain.lean",
+      "line": null,
+      "col": null,
+      "category": "module-import",
+      "severity": "low",
+      "message": "imports designed for the module system; consider adding `module` (aggregated per file)",
+      "declaration": "",
+      "source": "build",
+      "distinct_imports": [
+        "Mathlib.Tactic.Linarith",
+        "Mathlib.Tactic.Positivity"
+      ],
+      "occurrences": 292,
+      "status": "justified",
+      "reason": "Lean 4.37/Mathlib module-system migration noise, replayed per import chain; fixing means migrating the file to `module`, a deliberate separate step. Gated on growth of distinct_imports, not on the nondeterministic occurrence count."
+    },
+    {
+      "id": "a2c62e735fef2a95",
+      "file": "CollatzLean/NegativeCycleEq.lean",
+      "line": null,
+      "col": null,
+      "category": "module-import",
+      "severity": "low",
+      "message": "imports designed for the module system; consider adding `module` (aggregated per file)",
+      "declaration": "",
+      "source": "build",
+      "distinct_imports": [
+        "Mathlib.Algebra.BigOperators.Group.Finset.Basic",
+        "Mathlib.Algebra.BigOperators.Ring.Finset",
+        "Mathlib.Data.Finset.Max",
+        "Mathlib.Tactic.Linarith",
+        "Mathlib.Tactic.LinearCombination",
+        "Mathlib.Tactic.Ring"
+      ],
+      "occurrences": 180,
+      "status": "justified",
+      "reason": "Lean 4.37/Mathlib module-system migration noise, replayed per import chain; fixing means migrating the file to `module`, a deliberate separate step. Gated on growth of distinct_imports, not on the nondeterministic occurrence count."
+    },
+    {
+      "id": "0237fbadb509631f",
+      "file": "CollatzLean/NegativeCycles.lean",
+      "line": null,
+      "col": null,
+      "category": "module-import",
+      "severity": "low",
+      "message": "imports designed for the module system; consider adding `module` (aggregated per file)",
+      "declaration": "",
+      "source": "build",
+      "distinct_imports": [
+        "Mathlib.Algebra.Ring.Int.Defs",
+        "Mathlib.Algebra.Ring.Parity",
+        "Mathlib.Logic.Function.Iterate"
+      ],
+      "occurrences": 168,
+      "status": "justified",
+      "reason": "Lean 4.37/Mathlib module-system migration noise, replayed per import chain; fixing means migrating the file to `module`, a deliberate separate step. Gated on growth of distinct_imports, not on the nondeterministic occurrence count."
+    },
+    {
+      "id": "63b7a0a721a279f7",
+      "file": "CollatzLean/PaperInputs93.lean",
+      "line": null,
+      "col": null,
+      "category": "module-import",
+      "severity": "low",
+      "message": "imports designed for the module system; consider adding `module` (aggregated per file)",
+      "declaration": "",
+      "source": "build",
+      "distinct_imports": [
+        "Mathlib.Tactic.Linarith"
+      ],
+      "occurrences": 6,
+      "status": "justified",
+      "reason": "Lean 4.37/Mathlib module-system migration noise, replayed per import chain; fixing means migrating the file to `module`, a deliberate separate step. Gated on growth of distinct_imports, not on the nondeterministic occurrence count."
+    },
+    {
+      "id": "d75c3da2c62cf5f3",
+      "file": "CollatzLean/Rotation.lean",
+      "line": null,
+      "col": null,
+      "category": "module-import",
+      "severity": "low",
+      "message": "imports designed for the module system; consider adding `module` (aggregated per file)",
+      "declaration": "",
+      "source": "build",
+      "distinct_imports": [
+        "Mathlib.Data.Nat.Prime.Basic"
+      ],
+      "occurrences": 6,
+      "status": "justified",
+      "reason": "Lean 4.37/Mathlib module-system migration noise, replayed per import chain; fixing means migrating the file to `module`, a deliberate separate step. Gated on growth of distinct_imports, not on the nondeterministic occurrence count."
+    },
+    {
+      "id": "276362bd8a339a83",
+      "file": "CollatzLean/SegmentBound.lean",
+      "line": null,
+      "col": null,
+      "category": "module-import",
+      "severity": "low",
+      "message": "imports designed for the module system; consider adding `module` (aggregated per file)",
+      "declaration": "",
+      "source": "build",
+      "distinct_imports": [
+        "Mathlib.Algebra.BigOperators.Group.Finset.Basic",
+        "Mathlib.Algebra.Order.Field.Basic",
+        "Mathlib.Basic.Real.Basic",
+        "Mathlib.Tactic.FieldSimp",
+        "Mathlib.Tactic.IntervalCases",
+        "Mathlib.Tactic.Linarith",
+        "Mathlib.Tactic.Positivity",
+        "Mathlib.Tactic.Ring"
+      ],
+      "occurrences": 8128,
+      "status": "justified",
+      "reason": "Lean 4.37/Mathlib module-system migration noise, replayed per import chain; fixing means migrating the file to `module`, a deliberate separate step. Gated on growth of distinct_imports, not on the nondeterministic occurrence count."
+    }
+  ]
+}

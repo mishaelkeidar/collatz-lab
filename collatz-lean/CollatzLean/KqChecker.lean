@@ -236,9 +236,9 @@ theorem kqIter_advance : ∀ (n f : ℕ) (stack : List (ℕ × ℕ)),
       have hfuel : n + 1 + f + 1 = (n + f + 1) + 1 := by omega
       rw [hfuel, kqIter_succ_cons, kqAdvance_succ_cons]
       by_cases hp : kqPrune M r
-      · rw [if_pos hp, if_pos hp]
+      · rw [ite_eq_left hp, ite_eq_left hp]
         exact ih f rest
-      · rw [if_neg hp, if_neg hp]
+      · rw [ite_eq_right hp, ite_eq_right hp]
         exact ih f _
 
 /-! ## 2. Kernel-fast form of the pruning test
@@ -317,8 +317,8 @@ theorem kqV2_lt_of_lt_pow : ∀ (fuel n : ℕ), 0 < n → n < 2 ^ fuel →
     intro n hn hlt
     rw [kqV2_succ]
     by_cases hodd : n % 2 = 1
-    · rw [if_pos hodd]; omega
-    · rw [if_neg hodd]
+    · rw [ite_eq_left hodd]; omega
+    · rw [ite_eq_right hodd]
       have hn2pos : 0 < n / 2 := by
         have : n % 2 = 0 := by
           have h := Nat.mod_two_eq_zero_or_one n; omega
@@ -339,7 +339,7 @@ theorem kqV2_spec : ∀ (fuel n : ℕ), 0 < n → kqV2 fuel n < fuel →
     intro n hn hlt
     rw [kqV2_succ] at hlt ⊢
     by_cases hodd : n % 2 = 1
-    · rw [if_pos hodd]
+    · rw [ite_eq_left hodd]
       constructor
       · simp
       · intro hdvd
@@ -347,7 +347,7 @@ theorem kqV2_spec : ∀ (fuel n : ℕ), 0 < n → kqV2 fuel n < fuel →
           have h := Nat.dvd_iff_mod_eq_zero.mp hdvd
           simpa using h
         omega
-    · rw [if_neg hodd] at hlt ⊢
+    · rw [ite_eq_right hodd] at hlt ⊢
       have hnmod : n % 2 = 0 := by
         have h := Nat.mod_two_eq_zero_or_one n; omega
       have hn2pos : 0 < n / 2 := by omega
@@ -424,7 +424,7 @@ theorem kqFirstGe_spec {lo M r : ℕ} (hr : r < 2 ^ M) :
       _ = (lo / mod) * mod + lo % mod := by ring
   have hmodlt : lo % mod < mod := Nat.mod_lt _ hmodpos
   by_cases hcase : r < lo % mod
-  · rw [if_pos hcase]
+  · rw [ite_eq_left hcase]
     refine ⟨?_, by omega, by omega⟩
     have hmodeq : (lo / mod) * mod + r + mod ≡ r [MOD mod] := by
       have h1 : (lo / mod) * mod + r + mod = ((lo / mod) + 1) * mod + r := by
@@ -432,16 +432,16 @@ theorem kqFirstGe_spec {lo M r : ℕ} (hr : r < 2 ^ M) :
       rw [h1]
       have h0 : ((lo / mod) + 1) * mod ≡ 0 [MOD mod] :=
         Nat.modEq_zero_iff_dvd.mpr (dvd_mul_left mod _)
-      simpa using h0.add_right r
+      exact (h0.add_right r).trans (by rw [zero_add])
     have h := hmodeq
     rw [Nat.ModEq, Nat.mod_eq_of_lt hr] at h
     exact h
-  · rw [if_neg hcase]
+  · rw [ite_eq_right hcase]
     refine ⟨?_, by omega, by omega⟩
     have hmodeq : (lo / mod) * mod + r ≡ r [MOD mod] := by
       have h0 : (lo / mod) * mod ≡ 0 [MOD mod] :=
         Nat.modEq_zero_iff_dvd.mpr (dvd_mul_left mod _)
-      simpa using h0.add_right r
+      exact (h0.add_right r).trans (by rw [zero_add])
     have h := hmodeq
     rw [Nat.ModEq, Nat.mod_eq_of_lt hr] at h
     exact h
@@ -528,7 +528,7 @@ theorem kqStep_spec {M r b b' k ell num den : ℕ}
     (hr : r < 2 ^ M) (hdet : r + 1 < 2 ^ M) (hbmod : b % 2 ^ M = r)
     (hk : 2 ^ k ∣ b + 1 ∧ ¬ 2 ^ (k + 1) ∣ b + 1)
     (heq : 2 ^ (k + ell) * b' = 3 ^ k * b + (3 ^ k - 2 ^ k))
-    (hb'odd : b' % 2 = 1) (hb'pos : 0 < b')
+    (hb'odd : b' % 2 = 1) (_hb'pos : 0 < b')
     (hbound : den * b ≤ num) (hden : 0 < den) :
     let s := kqStep M r num den
     s.2.2.2 * b' ≤ s.2.2.1 ∧ 0 < s.2.2.2 ∧ s.1 < 2 ^ s.2.1
@@ -636,7 +636,7 @@ theorem kqStep_spec {M r b b' k ell num den : ℕ}
   -- Case split on `bMod = 1` (ℓ-large) versus determined `ℓ`.
   have hellc_le : ellc ≤ ell ∧ ellc ≤ Pa := by
     by_cases hb1 : bMod = 1
-    · rw [hellc_eq, if_pos hb1]
+    · rw [hellc_eq, ite_eq_left hb1]
       constructor
       · -- `2 ^ Pa ∣ 2 ^ ell * b'`, `b'` odd, so `Pa ≤ ell`.
         have h : 2 ^ ell * b' + 1 ≡ 0 + 1 [MOD 2 ^ Pa] := by
@@ -646,7 +646,7 @@ theorem kqStep_spec {M r b b' k ell num den : ℕ}
         exact kqLe_of_dvd_pow_two_mul_odd
           (Nat.modEq_zero_iff_dvd.mp h0) hb'odd
       · exact le_refl Pa
-    · rw [hellc_eq, if_neg hb1]
+    · rw [hellc_eq, ite_eq_right hb1]
       have hbMod1_pos : 0 < bMod - 1 := by omega
       have hlt : kqV2 (Pa + 1) (bMod - 1) < Pa + 1 := by
         apply kqV2_lt_of_lt_pow _ _ hbMod1_pos
@@ -702,7 +702,7 @@ theorem kqStep_spec {M r b b' k ell num den : ℕ}
   have hres : b' % 2 ^ (Pa - ellc)
       = ((aRes * 3 ^ k - 1) / 2 ^ ellc) % 2 ^ (Pa - ellc) := by
     by_cases hb1 : bMod = 1
-    · have hellcPa : ellc = Pa := by rw [hellc_eq, if_pos hb1]
+    · have hellcPa : ellc = Pa := by rw [hellc_eq, ite_eq_left hb1]
       rw [hellcPa]
       simp only [Nat.sub_self, pow_zero, Nat.mod_one]
     · have hellc_eq_ell : ellc = ell := by
@@ -710,7 +710,7 @@ theorem kqStep_spec {M r b b' k ell num den : ℕ}
         -- `¬ 2 ^ (ellc + 1) ∣ 2 ^ ell * b'` force equality; the
         -- latter is the transfer already used above, repeated here
         -- in the form needed.
-        rw [hellc_eq, if_neg hb1]
+        rw [hellc_eq, ite_eq_right hb1]
         have hbMod1_pos : 0 < bMod - 1 := by omega
         have hlt : kqV2 (Pa + 1) (bMod - 1) < Pa + 1 := by
           apply kqV2_lt_of_lt_pow _ _ hbMod1_pos
@@ -825,7 +825,7 @@ theorem kqPrune_sound (d : KqData) {M r : ℕ} (hr : r < 2 ^ M)
     (hbmod : d.b0 % 2 ^ M = r) (hprune : kqPrune M r = true) : False := by
   unfold kqPrune at hprune
   by_cases hdet : r + 1 < 2 ^ M
-  · rw [if_pos hdet] at hprune
+  · rw [ite_eq_left hdet] at hprune
     obtain ⟨hkOf, -⟩ := kqKOf_eq hr hdet hbmod d.hk0
     dsimp only [] at hprune
     rw [hkOf] at hprune
@@ -835,7 +835,7 @@ theorem kqPrune_sound (d : KqData) {M r : ℕ} (hr : r < 2 ^ M)
     by_cases hT : kqHiB d.k0 < f
     · have hwin2 := d.hwin.2
       omega
-    · rw [if_neg hT] at hprune
+    · rw [ite_eq_right hT] at hprune
       set U0 := f + ((kqHiB d.k0 - f) / 2 ^ M) * 2 ^ M with hU0
       have hb0_le_U0 : d.b0 ≤ U0 :=
         kqLe_lastGe hr d.hwin.1 d.hwin.2 hbmod
@@ -855,9 +855,9 @@ theorem kqPrune_sound (d : KqData) {M r : ℕ} (hr : r < 2 ^ M)
         have hle2 := Nat.le_of_mul_le_mul_left hle hden1
         have hthr1 := d.hthr1
         omega
-      · rw [if_neg hthr] at hprune
+      · rw [ite_eq_right hthr] at hprune
         by_cases hdet1 : 0 < s1.2.1 ∧ s1.1 + 1 < 2 ^ s1.2.1
-        · rw [if_pos hdet1] at hprune
+        · rw [ite_eq_left hdet1] at hprune
           set s2 := kqStep s1.2.1 s1.1 s1.2.2.1 s1.2.2.2 with hs2
           have hspec2 := kqStep_spec (num := s1.2.2.1) (den := s1.2.2.2)
             hres1_lt hdet1.2 hres1 d.hk1 d.heq1 d.hb2odd d.hb2pos
@@ -876,9 +876,9 @@ theorem kqPrune_sound (d : KqData) {M r : ℕ} (hr : r < 2 ^ M)
           have hle2 := Nat.le_of_mul_le_mul_left hle hden2
           have hthr2' := d.hthr2
           omega
-        · rw [if_neg hdet1] at hprune
+        · rw [ite_eq_right hdet1] at hprune
           exact Bool.false_ne_true hprune
-  · rw [if_neg hdet] at hprune
+  · rw [ite_eq_right hdet] at hprune
     have hlt : kqGhi < kqFirstGe kqGlo M r := of_decide_eq_true hprune
     have hf_le : kqFirstGe kqGlo M r ≤ d.b0 :=
       kqFirstGe_le_of_mem hr
@@ -909,7 +909,7 @@ theorem kqIter_sound (d : KqData) :
       rw [kqIter_succ_cons] at hiter
       have hr : r < 2 ^ M := hlt (M, r) (by simp)
       by_cases hp : kqPrune M r
-      · rw [if_pos hp] at hiter
+      · rw [ite_eq_left hp] at hiter
         obtain ⟨p, hp_mem, hp_eq⟩ := hmem
         cases hp_mem with
         | head =>
@@ -918,7 +918,7 @@ theorem kqIter_sound (d : KqData) :
           exact ih rest hiter
             (fun q hq => hlt q (List.mem_cons_of_mem _ hq))
             ⟨p, htail, hp_eq⟩
-      · rw [if_neg hp] at hiter
+      · rw [ite_eq_right hp] at hiter
         obtain ⟨p, hp_mem, hp_eq⟩ := hmem
         apply ih ((M + 1, r) :: (M + 1, r + 2 ^ M) :: rest) hiter
         · intro q hq

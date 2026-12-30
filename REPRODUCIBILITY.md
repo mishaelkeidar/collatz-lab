@@ -34,6 +34,7 @@
 | שיאי checkpoint 10^10 | חישוב big-int עצמאי | 9,780,657,630 → 1,132 צעדים; 8,528,817,511 → פסגה 18,144,594,937,356,598,024 |
 | Lean כותרות | `lake build` + `#print axioms` | רק `propext`/`Classical.choice`/`Quot.sound`; לעולם לא `sorryAx` |
 | בקרת ביצועי Lean | `python3 scripts/lean_perf_guard.py --check` לפני קימפול; קימפול רק ב־`--build <target> --timeout 600` | אין ממצאי HIGH; חריגת זמן/זיכרון נהרגת ומדווחת (`data/lean_perf_report.json`, בסיס ב־`data/lean_perf_baseline.json`) |
+| בקרת אזהרות Lean | `python3 scripts/lean_warnings.py --build --clean --report` לסריקה מלאה; `--log <build.log> --check` מול הבסיס | אין אזהרות חדשות/קריטיות; בסיס ב־`reports/warnings_baseline.json`, דוח ב־`reports/WARNING_AUDIT.md`, היסטוריה ב־`data/lean_warnings_history.json` |
 | בקרות שליליות בכלל | מחזור טריוויאלי, מחזורי 3n−1 (5/17), שליליים | חייבות להיחסם/להיכשל מהסיבה הנכונה בכל מנגנון חדש (כלל פרויקט) |
 
 ## אקראיות ו־seeds

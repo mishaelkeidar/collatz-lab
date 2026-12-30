@@ -30,7 +30,7 @@ the next local minimum `b' = accel^[k] b`, and with
 `2 ^ (k + ℓ) * b' = 3 ^ k * b + (3 ^ k - 2 ^ k)`, `b'` odd
 positive, and `¬ 2 ^ (k + 1) ∣ b + 1` (so `k = v₂ (b + 1)`). -/
 theorem block_transition {b k : ℕ} (hbodd : b % 2 = 1) (hbpos : 0 < b)
-    (hkpos : 1 ≤ k) (hdvd : 2 ^ k ∣ b + 1)
+    (hkpos : 1 ≤ k) (_hdvd : 2 ^ k ∣ b + 1)
     (hrun : ∀ t < k - 1, accelExp (accel^[t] b) = 1)
     (hterm : 2 ≤ accelExp (accel^[k - 1] b)) :
     ∃ ell, 1 ≤ ell ∧ ¬ 2 ^ (k + 1) ∣ b + 1

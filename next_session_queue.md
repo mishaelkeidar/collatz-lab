@@ -50,3 +50,13 @@ Task for 14:00 session: formalize "infinite continuation conditions" precisely (
    קריטריון נקודה־שנייה+דבק, או פורמליזציית תעודת סוג II.
 6. תיעוד/חישוב: READMEs ו־REPRODUCIBILITY מיושנים, סימון
    דוחות עדכני/היסטורי/מוחלף, checkpoint אטומי+checksum.
+
+## פתוח — בקרת אזהרות Lean (30.12 לילה)
+
+1. מעבר הדרגתי ל־`module` ב־21 קבצי CollatzLean עם רעש
+   module-import (בסיס: reports/warnings_baseline.json) —
+   קובץ־קובץ עם בנייה מלאה, לא השתקה.
+2. הוספת צעד האזהרות ל־ci.yml ב־GitHub ידנית (שורות מדויקות
+   בדוח המפגש); עד אז CI שם אינו אוכף אזהרות.
+3. שקילת lint driver / הרצת לינטרים על תת־קבוצה (missingDocs
+   ב־Basic נמצא בבדיקת מודול בודד) בלי בנייה מלאה של 20+ דקות.

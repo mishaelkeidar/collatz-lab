@@ -54,6 +54,11 @@
   הגדרה קיימת בלי בדיקה כזו.
 - בנייה ורגרסיה אוטומטיות בכל מפגש, עם בקרת ביצועים
   (`scripts/lean_perf_guard.py`, ראו SYSTEM.md).
+- אזהרות קומפיילר מנוהלות מול בסיס
+  (`scripts/lean_warnings.py`, `reports/warnings_baseline.json`,
+  דוח `reports/WARNING_AUDIT.md`): קריטי נכשל תמיד, אזהרה חדשה
+  היא regression, רעש module-import מאוגד לפי קובץ, אין השתקה
+  גורפת ואין שינוי משפטים כדי להסיר אזהרה. פרטים ב־SYSTEM.md.
 
 ## 4. ביקורת חישובית
 

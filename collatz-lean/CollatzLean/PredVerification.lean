@@ -150,7 +150,7 @@ theorem gt_of_merge_into_cycle {K : ℕ} (hK : 1 ≤ K) {x : ℕ → ℕ}
     {s j : ℕ} (hmerge : accel^[s] q = x j) :
     X0 < q := by
   by_contra hle
-  push_neg at hle
+  push Not at hle
   obtain ⟨t, ht⟩ := hV q hqodd hqpos hle
   have hne := cycle_ne_one_of_exists_ne_one hK hstep hperiod hnontriv
   apply hne (j + t)

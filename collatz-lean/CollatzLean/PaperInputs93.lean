@@ -356,7 +356,7 @@ theorem K_eq_plateauK0_of_farey92 {A K : ℕ} {E : ℝ}
     have ht2 : t < 2 := by
       -- Explicit: t ≥ 2 would give K = q*t ≥ 2*q > 344*10^18 > K.
       by_contra ht2ge
-      push_neg at ht2ge
+      push Not at ht2ge
       have h2q : 205632218873398596256 * 2
           ≤ 205632218873398596256 * t :=
         Nat.mul_le_mul_left _ ht2ge

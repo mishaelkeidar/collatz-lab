@@ -4178,3 +4178,22 @@ perf guard PASS לפני קימפול; מודול 12.1ש׳, שורש 15.6ש׳.
 2^{3H+4}−5); תעודות קיימות רק לסוגי מיזוג/מחזוריות־לבסוף,
 כלומר ניסוח מחדש עם ערך־סיווג וקריטריון נקודה־שנייה+דבק.
 תוקנו README ופסקת ההערכה ב־STATUS. אין הוכחה, צד בורח פתוח.
+
+## 2026-12-30 לילה — מנגנון בקרת אזהרות Lean
+
+נבנה `scripts/lean_warnings.py` (סריקה, סיווג חומרה, בסיס,
+זיהוי regression, דוח) עם `reports/warnings_baseline.json`,
+`reports/WARNING_AUDIT.md` והיסטוריה ב־
+`data/lean_warnings_history.json`; כלל קבוע ב־SYSTEM.md
+ו־RESEARCH_SYSTEM.md, צעד CI ב־ci.yml המקומי (הוספה ל־GitHub
+ידנית). ביקורת ראשונה מבנייה נקייה: 337,833 שורות אזהרה,
+מהן 337,752 רעש module-import של Mathlib (מאוגד בבסיס לפי
+קובץ, נשער על גידול ייבואים ייחודיים) ו־81 אמיתיות
+(24 deprecated, 51 unused-tactic, 2 simpa, 2 unused-variable,
+1 style; קריטי 0). כל ה־81 תוקנו בקבוצות (ite_eq_left/right,
+push Not, הסרת `<;> omega` שלא רץ, שמות `_`, haveI→have,
+simpa→exact+zero_add) בלי לשנות משפטים; בנייה סופית: רק
+21 רשומות module-import מוצדקות, אפס חדשות/קריטיות. שער
+שלמות, perf guard ו־regression PASS; בדיקת־נגד סינתטית
+(sorry+deprecated) נכשלת כנדרש. `lake lint` בלי driver;
+builtin linter.all חרג מ־20 דקות ואינו שער.

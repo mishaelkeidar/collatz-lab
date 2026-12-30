@@ -269,7 +269,7 @@ theorem cyclic_counting_le {D s : ℝ} (hD : 1 ≤ D) (_hs : 0 ≤ s) :
       have hr1 : 1 ≤ r := by omega
       obtain ⟨m', rfl⟩ : ∃ m', m = m' + 1 := ⟨m - 1, by omega⟩
       have hm' : 1 ≤ m' := by omega
-      haveI : NeZero m' := ⟨by omega⟩
+      have : NeZero m' := ⟨by omega⟩
       obtain ⟨b, -, hbmin⟩ := Finset.exists_min_image Finset.univ x
         ⟨⟨0, by omega⟩, Finset.mem_univ _⟩
       have hb_le_s : x b ≤ s := le_trans (hbmin b₀ (Finset.mem_univ b₀)) hb₀.2
