@@ -9,22 +9,22 @@
 
 | קובץ | מה יש בו |
 |---|---|
-| `proof_notes.md` | היומן האחד (3,931 שורות נכון ל־30.12.2026). **קראו מהסוף להתחלה** — תחילת הקובץ היא סטטוס מ־28.12 ואינה מעודכנת. |
+| `proof_notes.md` | היומן האחד (4,166 שורות נכון לערב 30.12.2026). **קראו מהסוף להתחלה** — תחילת הקובץ היא סטטוס מ־28.12 ואינה מעודכנת. |
 | `SYSTEM.md` | שיטת העבודה: מפגשים, שלושה מסלולים, כללי כנות. |
 | `next_session_queue.md` | שאלות פתוחות למפגש הבא. |
 | `reports/triage_50_2026-12-30.md` | מיון 50 כיווני מחקר מול היומן בלבד (לא מול הספרות). |
 | `reports/literature_50_2026-12-30.md` | בדיקת ספרות ממוקדת (~10 כיוונים, 15 חיפושים); לא בדיקת חדשנות. |
-| `reports/track-a/`, `reports/track-b/`, `reports/track-c/` | דוחות מפגש/נושא לפי מסלול (85 קבצי `.md`: ‏30/28/27). |
-| `experiments/`, `experiments/track-a/`, `experiments/track-b/`, `experiments/track-c/` | סקריפטי ניסויים ובדיקות (67 קבצי `.py` + 2 קבצי `.c`). |
+| `reports/track-a/`, `reports/track-b/`, `reports/track-c/` | דוחות מפגש/נושא לפי מסלול (96 קבצי `.md` במסלולים נכון לערב 30.12.2026: ‏34/32/30; 104 בכל `reports/`). |
+| `experiments/`, `experiments/track-a/`, `experiments/track-b/`, `experiments/track-c/` | סקריפטי ניסויים ובדיקות (76 קבצי `.py` + 2 קבצי `.c` נכון לערב 30.12.2026). |
 | `src/` | `collatz.py`, `cycle_check.py`, `search.c` — כלי הבסיס והחיפוש החישובי. |
-| `data/` | קבצי תוצאות ו־checkpoint (7 קבצים), כולל `data/search_checkpoint.txt` מהחיפוש עד 10^10. |
-| `collatz-lean/` | פרויקט Lean 4 / Mathlib v4.37.1 (34 מודולים, ~17,400 שורות). |
-| `scripts/` | שערי בדיקה: `check_proof_integrity.py`, `regression_checks.py`. |
+| `data/` | קבצי תוצאות ו־checkpoint (9 קבצים נכון לערב 30.12.2026), כולל `data/search_checkpoint.txt` מהחיפוש עד 10^10. |
+| `collatz-lean/` | פרויקט Lean 4 / Mathlib v4.37.1 (36 מודולים + שורש, 18,540 שורות נכון לערב 30.12.2026). |
+| `scripts/` | שערי בדיקה: `lean_perf_guard.py`, `check_proof_integrity.py`, `regression_checks.py`. |
 | `reports/track-c/trackC_audit_2026-12-30.md` | ביקורת עצמאית: נכונות, חישוב, תיעוד, הערכת פרסום. |
 | `reports/ARCHITECTURE_AUDIT_2026-12-30.md` | ביקורת ארכיטקטורה מאוחדת (30.12): ממצאים מדורגים וסדר תיקונים. |
 | `REFERENCES.md` | מקור לכל קבוע/קלט מצוטט (Barina, Simons–de Weger, Hercher, Tao, Göransson), עם סימון לא־מאומת. |
 | `STATUS.md` | טבלת טענה → סטטוס (Lean/נייר/מחושב/מצוטט/היוריסטי) → ראיה, הערכה עצמאית ותוכנית בדיקת חידוש. |
-| `REPRODUCIBILITY.md`, `requirements.txt` | אינוונטר 69 סקריפטי Python + 3 C: תלויות, seeds, פלט צפוי, בדיקות רגרסיה. |
+| `REPRODUCIBILITY.md`, `requirements.txt` | אינוונטר 69 סקריפטי Python + 3 C (נכון לבוקר 30.12.2026; נוספו סקריפטים מאז): תלויות, seeds, פלט צפוי, בדיקות רגרסיה. |
 
 ## סטטוס התוצאות העיקריות (30.12.2026)
 
@@ -40,8 +40,8 @@
 | טענה | סטטוס מדויק |
 |---|---|
 | `m_loc ≥ 92` | **Lean, מותנה** (`m_loc_ge_92_of_cited_inputs`): מודולו פתיחת Simons–de Weger, נוסחת החסם העליון שלהם, ו־`hmin`/`hpred` ב־`2^71` (על נייר: האימות המצוטט + אי־טריוויאליות המחזור). |
-| `m_loc ≥ 93` | **Lean, מותנה** (`m_loc_ge_93_of_cited` ב־`KqExclusion.lean`): כמו למעלה, **ועוד שני קלטי־נייר מפורשים** — `hKq92` (`m_loc=92 ⟹ K=q`) ו־`hTwin92` (חלון־T במינימום הקטן ביותר). החדשנות מול הספרות לא נבדקה. **אזהרת ביקורת:** `hTwin92` בממשקו הנוכחי חזק מהקלט על נייר וספיקותו לא נבדקה — ייתכן שהמשפט אינו ישים בדיוק במקרה `m_loc=92` עד להחלשתו; ואין משפט הרכבה אחד מהקלטים המצוטטים עד 93. |
-| המרת אימות סטנדרטי→מואץ | **Lean** (`VerificationConversion.lean`): `StandardVerification (2^71) → CitedVerification (2^71)`. ההרכבה המלאה למשפט אחד מהאימות המצוטט עד `m_loc≥93` טרם נכתבה. |
+| `m_loc ≥ 93` | **Lean, מותנה** (`m_loc_ge_93_of_cited` ב־`KqExclusion.lean`): כמו למעלה, **ועוד שני קלטי־נייר מפורשים** — `hKq92` (`m_loc=92 ⟹ K=q`) ו־`hTwin92` (חלון־T במינימום הקטן ביותר). החדשנות מול הספרות לא נבדקה. `hTwin92` הוחלש לממשק הקשור למחזור (`hn_mem`/`hsum_T`/`K=plateauK0`), וקיים משפט הרכבה אחד `m_loc_ge_93_of_standardVerification` (`Composition93.lean`) מהאימות המצוטט ואי־הטריוויאליות, עם `hmin`/`hpred` נגזרים בפנים; נותרו קלטי Simons–de Weger ושני קלטי־הנייר. |
+| המרת אימות סטנדרטי→מואץ | **Lean** (`VerificationConversion.lean`): `StandardVerification (2^71) → CitedVerification (2^71)`. ההרכבה המלאה למשפט אחד מהאימות המצוטט עד `m_loc≥93` היא `Composition93.lean` (ראו שורה למעלה). |
 | חסם־קטע של Hercher, Lemma 9 | הוכחו כאן על נייר ופורמלו ב־Lean (`SegmentBound.lean`, `HercherLemma9.lean`), מודולו אותם קלטים מצוטטים. נמצאו פערים/תיקונים להוכחות המודפסות של Hercher (משפט 21 ועוד) — ראו יומן 29.12. |
 | שלילת מחלקות פוטנציאל, דיכוטומיית אוטומט, עיוורון־סימן, חתימת שני־נקודות | **מוכח על נייר** (חלקו עם ביקורת עצמאית וקבועים מפורשים), לא ב־Lean. אלה תוצאות שליליות על שיטות הוכחה, לא שלילת מסלול בורח. |
 | אסימפטוטיקת זנב צפיפות/זמן־עצירה | מעורב: חלק מוכח, חלק מותאם/היוריסטי (למשל `c₂` אינו קבוע נקי). ראו סימוני הסטטוס ביומן בכל מפגש. |
@@ -88,8 +88,10 @@ cd collatz-lean && lake build
 - אין הוכחה; צד המחזורים מותנה, צד הבורחים פתוח לגמרי.
 - חדשנות לא נבדקה: לפני כל טענת "חדש" נדרשת בדיקת ספרות מלאה
   (Hercher/Simons–de Weger והמשכיהם, עדכוני Barina, arXiv/MathSciNet).
-- אין עדיין: מילון מונחים, changelog, או git. CI קיים
-  (`collatz-lean/.github/workflows/lean_action_ci.yml`) אך מעולם
-  לא רץ ואין בו שער `sorryAx` (build עובר גם עם `sorry`) — עד
-  שיתוקן, השער הוא grep נקי־הערות + `#print axioms`. ראו
-  `reports/ARCHITECTURE_AUDIT_2026-12-30.md` לסדר התיקונים.
+- מילון סימונים קנוני ב־`STATUS.md`; אין changelog נפרד.
+  git מקומי קיים ומסונכרן ל־GitHub (ראו `SYSTEM.md`), אך
+  קובצי workflow אינם נכתבים לאפליקציה — `.github/workflows/ci.yml`
+  מקומי ודורש הוספה ידנית ב־GitHub כדי לרוץ שם. מקומית השערים
+  הם `scripts/lean_perf_guard.py --check`,
+  `scripts/check_proof_integrity.py` (כולל שער אקסיומות/`sorryAx`)
+  ו־`scripts/regression_checks.py`.
