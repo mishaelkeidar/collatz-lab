@@ -459,7 +459,22 @@ theorem farey_certificate_constants :
     ∧ 325919355854421968365 * 7941964418702608664581
       = 12587715785705330118969 * 205632218873398596256 + 1
     ∧ Nat.Coprime 12587715785705330118969 7941964418702608664581 := by
-  refine ⟨by norm_num, by norm_num, by decide⟩
+  have hdet : 12587715785705330118969 * 7736332199829210068325
+      = 12261796429850908150604 * 7941964418702608664581 + 1 := by norm_num
+  -- Coprimality from the determinant (Bezout), not kernel `decide`
+  -- on ~10^22 literals (see scripts/lean_perf_guard.py).
+  have hcop : Nat.Coprime 12587715785705330118969 7941964418702608664581 := by
+    unfold Nat.Coprime
+    apply Nat.dvd_one.mp
+    have h1 : Nat.gcd 12587715785705330118969 7941964418702608664581
+        ∣ 12587715785705330118969 * 7736332199829210068325 :=
+      dvd_mul_of_dvd_left (Nat.gcd_dvd_left _ _) _
+    have h2 : Nat.gcd 12587715785705330118969 7941964418702608664581
+        ∣ 12261796429850908150604 * 7941964418702608664581 :=
+      dvd_mul_of_dvd_right (Nat.gcd_dvd_right _ _) _
+    have hsub := Nat.dvd_sub h1 h2
+    rwa [hdet, Nat.add_sub_cancel_left] at hsub
+  refine ⟨by norm_num, by norm_num, hcop⟩
 
 /-- Coarse evaluation of the cited Simons–de Weger upper bound
 at `m_loc = 91` with `δ ≤ 317 / 200`:

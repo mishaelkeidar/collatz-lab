@@ -322,7 +322,23 @@ theorem K_eq_plateauK0_of_farey92 {A K : ℕ} {E : ℝ}
       have huZ1 : (1 : ℤ) ≤ u := by exact_mod_cast hu1
       have hvZ1 : (1 : ℤ) ≤ v := by exact_mod_cast hv1
       exfalso
-      omega
+      -- Explicit case split + linarith: `omega` here scans a context
+      -- full of ~10^20 coefficients and does not finish in reasonable
+      -- time (see scripts/lean_perf_guard.py).
+      have hsepq2Z : (344000000000000000000 : ℤ)
+          < 205632218873398596256 + 2 * 127940101513462006853 := by
+        norm_num
+      have hsep2qqZ : (344000000000000000000 : ℤ)
+          < 2 * 205632218873398596256 + 127940101513462006853 := by
+        norm_num
+      rcases lt_or_eq_of_le hu1 with hu2 | hu1'
+      · have huZ2 : (2 : ℤ) ≤ u := by exact_mod_cast hu2
+        linarith [hKident, hKupperZ, huZ2, hvZ1, hsepq2Z]
+      · rcases lt_or_eq_of_le hv1 with hv2 | hv1'
+        · have hvZ2 : (2 : ℤ) ≤ v := by exact_mod_cast hv2
+          have huZ1' : (1 : ℤ) ≤ u := huZ1
+          linarith [hKident, hKupperZ, huZ1', hvZ2, hsep2qqZ]
+        · exact hcase ⟨hu1'.symm, hv1'.symm⟩
   · -- Case `A*q = p*K`: coprimality gives `q ∣ K`, and
     -- `q ≤ K < 2*q` forces `K = q`.
     have hdvd : 205632218873398596256
@@ -335,14 +351,28 @@ theorem K_eq_plateauK0_of_farey92 {A K : ℕ} {E : ℝ}
       rcases Nat.eq_zero_or_pos t with h | h
       · subst h
         simp at ht
-        omega
+        exact (ne_of_gt hKpos ht).elim
       · exact h
     have ht2 : t < 2 := by
-      unfold plateauK0 at hK0
-      omega
-    have ht' : t = 1 := by omega
+      -- Explicit: t ≥ 2 would give K = q*t ≥ 2*q > 344*10^18 > K.
+      by_contra ht2ge
+      push_neg at ht2ge
+      have h2q : 205632218873398596256 * 2
+          ≤ 205632218873398596256 * t :=
+        Nat.mul_le_mul_left _ ht2ge
+      have hsep : 344 * 10 ^ 18 < 205632218873398596256 * 2 := by
+        have h : 344 * 10 ^ 18 < 2 * 205632218873398596256 := hsep2q
+        rwa [mul_comm] at h
+      rw [ht] at hKupper'
+      -- Explicit chain (omega scans the huge-coefficient context).
+      have hchain : 344 * 10 ^ 18 < 344000000000000000000 :=
+        lt_of_lt_of_le (lt_of_lt_of_le hsep h2q) (le_of_lt hKupper')
+      rw [h18] at hchain
+      exact (lt_irrefl _ hchain).elim
+    have ht' : t = 1 :=
+      Nat.le_antisymm (Nat.lt_succ_iff.mp ht2) ht1
     unfold plateauK0
-    omega
+    rw [ht, ht', mul_one]
   · -- Case `A*q > p*K`: `A/K - p/q ≥ 1/(K*q) > 1/10^41 ≥ E`,
     -- contradicting `A/K < log₂ 3 + E < p/q + E`.
     exfalso
@@ -353,13 +383,12 @@ theorem K_eq_plateauK0_of_farey92 {A K : ℕ} {E : ℝ}
       (show (0 : ℝ) < K * 205632218873398596256 by positivity)
     have e1 : (A : ℝ) / K * (K * 205632218873398596256)
         = A * 205632218873398596256 := by
-      rw [mul_assoc, div_mul_cancel₀ _ (ne_of_gt hKposR)]
+      rw [← mul_assoc, div_mul_cancel₀ _ (ne_of_gt hKposR)]
     have e2 : (325919355854421968365 / 205632218873398596256
           + 1 / 10 ^ 41 : ℝ) * (K * 205632218873398596256)
         = 325919355854421968365 * K
           + 1 / 10 ^ 41 * (K * 205632218873398596256) := by
       field_simp
-      ring
     rw [e1, e2] at hmul
     have hgap : (325919355854421968365 : ℝ) * K + 1
         ≤ A * 205632218873398596256 := by
@@ -372,7 +401,12 @@ theorem K_eq_plateauK0_of_farey92 {A K : ℕ} {E : ℝ}
       linarith [hcast]
     have h41 : (10 : ℕ) ^ 41
         = 100000000000000000000000000000000000000000 := by norm_num
-    have hKq : K * 205632218873398596256 < 10 ^ 41 := by omega
+    have hKq : K * 205632218873398596256 < 10 ^ 41 := by
+      -- Explicit: K < 344*10^18 and (344*10^18)*q < 10^41 (hprod).
+      calc K * 205632218873398596256
+          < (344 * 10 ^ 18) * 205632218873398596256 :=
+            Nat.mul_lt_mul_of_pos_right hKupper (by norm_num)
+        _ < 10 ^ 41 := hprod
     have heps : (1 / 10 ^ 41 : ℝ) * (K * 205632218873398596256) < 1 := by
       rw [div_mul_eq_mul_div, one_mul, div_lt_one (by norm_num)]
       have hcast : ((K * 205632218873398596256 : ℕ) : ℝ)

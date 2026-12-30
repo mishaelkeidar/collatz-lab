@@ -184,6 +184,18 @@ def main() -> int:
     args = ap.parse_args()
 
     problems = token_scan()
+    # Compile-performance gate: no HIGH perf findings (e.g. kernel
+    # `decide` on Coprime/gcd of huge literals, full Mathlib import).
+    # See scripts/lean_perf_guard.py; incident 2026-12-30 (3h+ compile).
+    perf = subprocess.run(
+        [sys.executable, str(ROOT / "scripts" / "lean_perf_guard.py"),
+         "--check"], capture_output=True, text=True)
+    if perf.returncode != 0:
+        problems.append("lean perf guard HIGH findings:\n" +
+                        "\n".join(l for l in perf.stdout.splitlines()
+                                  if l.startswith("[HIGH]")))
+    else:
+        print("[gate] lean perf guard: PASS (no HIGH findings)")
     if args.skip_lean:
         print("[gate] axiom check skipped (--skip-lean)")
     else:

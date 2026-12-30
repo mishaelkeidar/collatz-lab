@@ -1,0 +1,12 @@
+{
+  "runs": [
+    {
+      "target": "(whole project)",
+      "seconds": 53.0,
+      "status": "ok"
+    }
+  ],
+  "regressions": [],
+  "timeout_s": 900,
+  "mem_gb": 5.0
+}
