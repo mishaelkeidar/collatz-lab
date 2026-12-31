@@ -42,6 +42,12 @@ jobs:
           python -m pip check
           python -c 'import mpmath, numpy, scipy, sympy; print("Python numerical dependencies import successfully")'
 
+      - name: Python unit tests
+        run: python -m unittest discover --start-directory tests --pattern 'test_*.py' --verbose
+
+      - name: Python bytecode compilation
+        run: python -m compileall -q src scripts tests
+
       - name: Install pinned elan release
         shell: bash
         run: |
@@ -78,6 +84,10 @@ jobs:
             --timeout 5400 \
             --mem-gb 8 \
             --log "$RUNNER_TEMP/lean-build.log"
+
+      - name: Lean declaration smoke tests
+        working-directory: collatz-lean
+        run: lake env lean CollatzLean/CISmoke.lean
 
       - name: Lean warnings vs baseline
         run: python3 scripts/lean_warnings.py --log "$RUNNER_TEMP/lean-build.log" --check
