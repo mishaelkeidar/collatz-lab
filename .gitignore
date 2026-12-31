@@ -1,4 +1,4 @@
-# Lean / Lake build artifacts (Mathlib cache is ~7.7 GB — never commit)
+# Lean / Lake build artifacts (Mathlib cache is large; never commit)
 .lake/
 **/.lake/
 *.olean
@@ -35,10 +35,3 @@ venv/
 *~
 *.swp
 *.tmp
-
-# GitHub Actions workflows: kept locally only. The Muse GitHub App has
-# contents write access but no workflows permission, so including a file
-# under .github/workflows/ blocks every snapshot upload with 403.
-# Add the workflows to GitHub manually if they should run there.
-.github/workflows/ci.yml
-.github/workflows/reorganize-cleanup.yml
