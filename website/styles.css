@@ -42,3 +42,33 @@
 .notation-card p{font-size:11px;line-height:1.7;color:var(--muted);margin:0}
 .notation-card sup{font-size:.75em}
 @media(max-width:800px){.notation-grid{grid-template-columns:1fr}}
+
+
+/* Responsive, accessible navigation */
+.menu-toggle{display:none;align-items:center;justify-content:center;flex-direction:column;gap:5px;width:44px;height:44px;padding:0;border:1px solid var(--line);border-radius:10px;background:#101a2d;color:var(--text);cursor:pointer}
+.menu-toggle span{display:block;width:18px;height:2px;border-radius:2px;background:currentColor;transition:transform .2s ease,opacity .2s ease}
+.menu-toggle:hover{border-color:var(--cyan)}
+.menu-toggle:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.menu-toggle[aria-expanded="true"] span:first-child{transform:translateY(7px) rotate(45deg)}
+.menu-toggle[aria-expanded="true"] span:nth-child(2){opacity:0}
+.menu-toggle[aria-expanded="true"] span:last-child{transform:translateY(-7px) rotate(-45deg)}
+@media(max-width:800px){
+  .topbar{height:76px;min-height:76px;flex-wrap:nowrap;gap:12px;padding-inline:5vw;position:sticky}
+  .repo-link{order:1;margin-left:auto}
+  .menu-toggle{display:inline-flex;flex:0 0 44px;order:2;margin-left:0}
+  #primary-navigation{position:absolute;top:100%;left:0;right:0;z-index:20;display:flex;flex-direction:column;align-items:stretch;gap:0;padding:8px max(5vw,20px) 14px;background:rgba(8,13,26,.98);border-bottom:1px solid var(--line);box-shadow:0 18px 32px #0008;visibility:hidden;opacity:0;transform:translateY(-8px);pointer-events:none;transition:opacity .18s ease,transform .18s ease,visibility .18s}
+  #primary-navigation.is-open{visibility:visible;opacity:1;transform:translateY(0);pointer-events:auto}
+  #primary-navigation a{display:block;padding:12px 4px;border-bottom:1px solid #ffffff12;font-size:13px}
+  #primary-navigation a:last-child{border-bottom:0}
+  .repo-link{white-space:nowrap}
+}
+@media(max-width:480px){
+  .topbar{padding-inline:16px}
+  .brand{font-size:10px;gap:8px}
+  .brand-mark{width:30px;height:30px}
+  .repo-link{display:none}
+  #primary-navigation{padding-inline:20px}
+}
+@media(prefers-reduced-motion:reduce){
+  .menu-toggle span,#primary-navigation{transition:none}
+}

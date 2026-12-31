@@ -12,7 +12,11 @@
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="topbar">
     <a class="brand" href="#home" aria-label="Collatz Lab home"><span class="brand-mark">C</span><span>COLLATZ <b>LAB</b></span></a>
-    <nav aria-label="Primary navigation">
+
+    <button class="menu-toggle" type="button" aria-label="Open navigation menu" aria-controls="primary-navigation" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+    <nav id="primary-navigation" aria-label="Primary navigation">
       <a href="#explore">Explore</a><a href="#research">Research</a><a href="./research/">Research paths</a><a href="./dashboard.html">Data & performance</a><a href="#claims">Claim ledger</a><a href="#notation">Notation</a><a href="#lab">3D Lab</a>
     </nav>
     <a class="repo-link" href="https://github.com/mishaelkeidar/collatz-lab" target="_blank" rel="noreferrer">GitHub <span aria-hidden="true">↗</span></a>
@@ -129,6 +133,7 @@
     <div class="section-wrap integrity-banner"><span class="integrity-icon">!</span><div><b>Research integrity comes first.</b><p>No proof of the Collatz conjecture is claimed. Conditional bounds, finite computations, paper arguments and Lean-verified statements are not interchangeable.</p></div><a href="https://github.com/mishaelkeidar/collatz-lab/blob/main/STATUS.md">Read full status ↗</a></div>
   </main>
   <footer class="footer section-wrap"><a class="brand" href="#home"><span class="brand-mark">C</span><span>COLLATZ <b>LAB</b></span></a><span>Computational mathematics · Lean 4 formalization</span><a href="https://github.com/mishaelkeidar/collatz-lab">View repository ↗</a></footer>
+  <script src="./nav.js" defer></script>
   <script src="./app.js"></script>
 </body>
 </html>
