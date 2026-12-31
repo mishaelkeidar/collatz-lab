@@ -1,3 +1,5 @@
+![Collatz Lab banner](assets/collatz-lab-banner.svg)
+
 # Collatz Lab
 
 **Computational experiments and formal verification around the Collatz conjecture.**
