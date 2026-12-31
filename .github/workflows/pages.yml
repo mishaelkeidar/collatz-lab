@@ -45,6 +45,7 @@ jobs:
           test -s website/data/metrics.json
           test -s website/dashboard.html
           test -s website/dashboard.js
+          node --check website/dashboard.js
           grep -q '<main' website/index.html
           grep -q 'id="main"' website/index.html
           grep -q 'id="claims"' website/index.html
