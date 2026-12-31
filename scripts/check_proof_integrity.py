@@ -107,13 +107,18 @@ def strip_comments_and_strings(src: str) -> str:
 
 
 def lean_source_files() -> list[Path]:
-    files = [LEAN_DIR / "CollatzLean.lean"]
-    files += sorted((LEAN_DIR / "CollatzLean").glob("*.lean"))
-    for extra in ("lean", "reports/audit_bridge_2026-12-30"):
-        d = ROOT / extra
-        if d.is_dir():
-            files += sorted(d.glob("*.lean"))
-    return [f for f in files if f.is_file()]
+    # Recurse through every project source root so a nested module cannot
+    # bypass the proof-token scan. Exclude Lake's downloaded package/build
+    # tree: those dependencies are pinned separately by lake-manifest.json.
+    files = []
+    for base in (LEAN_DIR, ROOT / "lean",
+                 ROOT / "reports" / "audit_bridge_2026-12-30"):
+        if base.is_dir():
+            files.extend(
+                path for path in base.rglob("*.lean")
+                if ".lake" not in path.parts and path.is_file()
+            )
+    return sorted(set(files))
 
 
 def token_scan() -> list[str]:
