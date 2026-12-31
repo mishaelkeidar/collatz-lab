@@ -1,0 +1,86 @@
+name: Deploy website
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "website/**"
+      - ".github/workflows/pages.yml"
+  pull_request:
+    paths:
+      - "website/**"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: true
+
+jobs:
+  package:
+    name: Validate and package static site
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Validate website and research snapshot
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s website/index.html
+          test -s website/styles.css
+          test -s website/app.js
+          test -s website/data/claims.json
+          grep -q '<main' website/index.html
+          grep -q 'id="main"' website/index.html
+          grep -q 'id="claims"' website/index.html
+          grep -q 'prefers-reduced-motion' website/styles.css
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+
+          snapshot = json.loads(Path("website/data/claims.json").read_text())
+          assert snapshot["schema_version"] == "1.0.0"
+          assert snapshot["source"]["file"] == "STATUS.md"
+          claims = snapshot["claims"]
+          assert claims, "claim snapshot must not be empty"
+          ids = [claim["id"] for claim in claims]
+          assert len(ids) == len(set(ids)), "claim IDs must be unique"
+          required = {"title", "status_label", "summary", "evidence", "caveats", "artifacts"}
+          for claim in claims:
+              assert required <= claim.keys(), f"missing fields in {claim.get('id')}"
+              assert claim["evidence"] and claim["caveats"], f"incomplete evidence record: {claim['id']}"
+              for artifact in claim["artifacts"]:
+                  path = Path(artifact["path"])
+                  assert not path.is_absolute() and ".." not in path.parts
+          print(f"Validated {len(claims)} research claims")
+          PY
+
+      - name: Upload GitHub Pages artifact
+        uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
+        with:
+          path: website
+
+  deploy:
+    name: Deploy to GitHub Pages
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: package
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4

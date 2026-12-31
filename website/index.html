@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080d1a">
+  <meta name="description" content="Explore the Collatz conjecture through exact interactive trajectories, visual experiments, and carefully qualified research.">
+  <title>Collatz Lab — Explore the unknown</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="topbar">
+    <a class="brand" href="#home" aria-label="Collatz Lab home"><span class="brand-mark">C</span><span>COLLATZ <b>LAB</b></span></a>
+    <nav aria-label="Primary navigation">
+      <a href="#explore">Explore</a><a href="#research">Research</a><a href="#claims">Claim ledger</a><a href="#notation">Notation</a><a href="#lab">3D Lab</a>
+    </nav>
+    <a class="repo-link" href="https://github.com/mishaelkeidar/collatz-lab" target="_blank" rel="noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+  </header>
+
+  <main id="main">
+    <section class="hero section-wrap" id="home">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="pulse"></span> COMPUTATIONAL MATHEMATICS · OPEN RESEARCH</p>
+        <h1>Explore the<br><span>unknown.</span></h1>
+        <p class="hero-lede">A visual journey into one of mathematics’ simplest questions — and its remarkably elusive answer.</p>
+        <p class="hero-note">The Collatz conjecture remains an open problem. This lab is an exploration platform, not a claimed proof.</p>
+        <div class="hero-actions"><a class="button primary" href="#explore">Start exploring <span>→</span></a><a class="button secondary" href="#research">Enter the research</a></div>
+      </div>
+      <div class="hero-art" aria-label="Abstract visualization of a branching mathematical trajectory">
+        <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="orbit orbit-three"></div>
+        <div class="hero-core">3n + 1</div><span class="orbit-label label-a">ODD</span><span class="orbit-label label-b">EVEN</span><span class="orbit-label label-c">1</span>
+        <div class="hero-caption">ONE RULE. INFINITE QUESTIONS.</div>
+      </div>
+    </section>
+
+    <section class="section-wrap intro-strip">
+      <div><span class="eyebrow">THE QUESTION</span><h2>Can every positive integer<br>eventually reach <em>one?</em></h2></div>
+      <p>Take any positive whole number. If it is even, divide it by two. If it is odd, multiply it by three and add one. Repeat. The conjecture says you will always reach 1.</p>
+    </section>
+
+    <section class="section-wrap section-block" id="explore">
+      <div class="section-heading"><div><p class="eyebrow">01 / INTERACTIVE EXPLORER</p><h2>Watch a number unfold.</h2></div><p>Exact integer arithmetic. Your browser computes this trajectory locally.</p></div>
+      <div class="explorer-panel">
+        <div class="explorer-controls">
+          <label for="start-number">Starting number</label>
+          <div class="input-row"><input id="start-number" type="text" inputmode="numeric" value="27" autocomplete="off" spellcheck="false"><button id="run-button" class="button primary">Explore <span>→</span></button></div>
+          <div class="control-meta"><label for="step-limit">Step limit <output id="step-limit-value">500</output></label><input id="step-limit" type="range" min="25" max="2000" step="25" value="500"></div>
+          <div class="playback"><button id="play-button" class="button secondary" disabled>▶ Play</button><button id="step-button" class="button secondary" disabled>Step</button><button id="reset-button" class="button ghost" disabled>Reset</button></div>
+          <p id="explorer-message" class="helper" role="status" aria-live="polite">Enter a positive integer to begin. Try 27.</p>
+          <div class="rule-card"><b>THE RULE</b><span>Even: n ÷ 2</span><span>Odd: 3n + 1</span></div>
+        </div>
+        <div class="explorer-visual">
+          <div class="metric-row">
+            <div class="metric"><span>STEPS</span><strong id="metric-steps">—</strong></div>
+            <div class="metric"><span>PEAK</span><strong id="metric-peak">—</strong></div>
+            <div class="metric"><span>STATUS</span><strong id="metric-status" class="status-text">READY</strong></div>
+          </div>
+          <div class="chart-wrap"><canvas id="trajectory-chart" role="img" aria-label="Trajectory chart will appear after calculating a starting number"></canvas><div class="chart-axis"><span>START</span><span>ITERATIONS →</span><span>END / LIMIT</span></div></div>
+          <div class="sequence-head"><span>TRAJECTORY</span><button id="copy-button" class="text-button" disabled>Copy sequence ↗</button></div>
+          <div id="sequence" class="sequence" aria-live="polite">Your sequence will appear here.</div>
+        </div>
+      </div>
+      <p class="disclaimer"><span>ⓘ</span> Reaching 1 for a tested starting value is a finite observation, not a proof that every positive integer reaches 1. Reaching the step limit says nothing about what happens afterward.</p>
+    </section>
+
+    <section class="section-wrap section-block" id="lab">
+      <div class="section-heading"><div><p class="eyebrow">02 / SPATIAL PLAYGROUND</p><h2>See the structure differently.</h2></div><p>A first spatial view of the selected trajectory. Select a point to inspect its iteration.</p></div>
+      <div class="spatial-panel">
+        <div class="spatial-copy"><span class="tag">3D PREVIEW · INTERACTIVE</span><h3>A trajectory,<br>in another dimension.</h3><p>This foundation uses a lightweight perspective projection. A later 3D milestone will add a full navigable scene, camera controls and larger research datasets.</p><div class="spatial-legend"><span><i class="dot cyan"></i>Trajectory</span><span><i class="dot violet"></i>Selected point</span></div><p id="point-detail" class="point-detail">Run an experiment, then select a point in the scene.</p></div>
+        <div class="spatial-canvas-wrap"><canvas id="spatial-canvas" role="img" aria-label="Perspective visualization of the calculated Collatz trajectory"></canvas><div class="scene-hint">DRAG TO ROTATE · SCROLL TO ZOOM</div></div>
+      </div>
+    </section>
+
+    <section class="section-wrap section-block" id="research">
+      <div class="section-heading"><div><p class="eyebrow">03 / THE RESEARCH</p><h2>Curiosity, with rigor.</h2></div><p>Explore the work while keeping every result in its proper evidence category.</p></div>
+      <div class="research-grid">
+        <a class="research-card" href="https://github.com/mishaelkeidar/collatz-lab/blob/main/STATUS.md"><span class="card-index">A / CLAIM LEDGER</span><h3>What is known?</h3><p>Documented claims, exact hypotheses, evidence classes and limitations.</p><span class="card-arrow">Open status ledger ↗</span></a>
+        <a class="research-card" href="https://github.com/mishaelkeidar/collatz-lab/tree/main/collatz-lean"><span class="card-index">B / FORMALIZATION</span><h3>Proofs in Lean.</h3><p>Formal definitions, lemmas and conditional theorems checked by Lean 4.</p><span class="card-arrow">Explore Lean files ↗</span></a>
+        <a class="research-card" href="https://github.com/mishaelkeidar/collatz-lab/tree/main/experiments"><span class="card-index">C / EXPERIMENTS</span><h3>Reproducible computation.</h3><p>Finite searches, scripts, reports and the boundaries of computational evidence.</p><span class="card-arrow">Browse experiments ↗</span></a>
+      </div>
+    </section>
+
+    <section class="section-wrap section-block claims-section" id="claims">
+      <div class="section-heading"><div><p class="eyebrow">04 / EVIDENCE & QUALIFICATIONS</p><h2>The claim ledger.</h2></div><p>A readable, filterable snapshot of the canonical research status. Each result keeps its assumptions visible.</p></div>
+      <div class="claims-toolbar">
+        <label for="claim-filter">Evidence category</label>
+        <select id="claim-filter">
+          <option value="all">All evidence categories</option>
+          <option value="lean">Lean-verified</option>
+          <option value="conditional">Conditional / cited inputs</option>
+          <option value="finite">Finite computation</option>
+          <option value="paper">Paper-level argument</option>
+          <option value="open">Open / unresolved</option>
+        </select>
+        <span id="claim-count" class="claim-count" aria-live="polite">Loading claim snapshot…</span>
+      </div>
+      <div id="claim-ledger" class="claim-grid" aria-live="polite">
+        <p class="claims-loading">Loading the research snapshot…</p>
+      </div>
+      <div class="claim-source"><span>CANONICAL SOURCE</span><a href="https://github.com/mishaelkeidar/collatz-lab/blob/main/STATUS.md" target="_blank" rel="noreferrer">STATUS.md ↗</a><span id="claim-source-meta">Snapshot provenance will appear here.</span></div>
+      <p class="disclaimer"><span>ⓘ</span> This website snapshot is a curated view, not an independent mathematical verification. The repository’s STATUS.md and cited artifacts remain authoritative.</p>
+    </section>
+
+
+    
+
+
+    <section class="section-wrap section-block notation-section" id="notation">
+      <div class="section-heading"><div><p class="eyebrow">05 / MATHEMATICAL LANGUAGE</p><h2>Notation, made navigable.</h2></div><p>A compact guide to symbols used in the research record. Definitions follow the repository's canonical STATUS.md; similarly named quantities are kept distinct.</p></div>
+      <div class="notation-grid">
+        <article class="notation-card"><code>T(x)</code><h3>Accelerated Collatz map</h3><p>For odd positive x, T(x) = (3x + 1) / 2<sup>v₂(3x + 1)</sup>. It maps odd integers to odd integers.</p></article>
+        <article class="notation-card"><code>α = log₂ 3</code><h3>Logarithmic growth constant</h3><p>The base-2 logarithm of 3. It is distinct from the survival-set dimension δ*.</p></article>
+        <article class="notation-card"><code>δ* ≈ 0.9499555</code><h3>Survival-set dimension</h3><p>The dimension recorded for the survival set in Z₂. Do not confuse it with α or with a rate constant.</p></article>
+        <article class="notation-card"><code>ρ_stage ≈ 0.8637443</code><h3>Stage rate</h3><p>A rate measured per stage in the repository's notation. It is not the accelerated-step rate.</p></article>
+        <article class="notation-card"><code>ρ_acc ≈ 0.9465046</code><h3>Accelerated-step rate</h3><p>Defined as 2<sup>−I(α)</sup>, and measured per accelerated step.</p></article>
+        <article class="notation-card"><code>r_bit ≈ 0.9659066</code><h3>Bit-budget rate</h3><p>Defined as 2<sup>(δ*−1)</sup>. Its clock is a bit budget, not a stage or accelerated step.</p></article>
+        <article class="notation-card"><code>K_odd</code><h3>Odd elements in a cycle</h3><p>The number of odd elements in the accelerated cycle. Keep this separate from m_loc.</p></article>
+        <article class="notation-card"><code>m_loc</code><h3>Location-level count</h3><p>The number of terminating-run steps with aᵢ ≥ 2. STATUS.md records a Lean location-level equivalence with the local-minimum count used in the literature; the extended-cycle bridge is paper-level.</p></article>
+        <article class="notation-card"><code>q_Farey</code><h3>Farey-chain level</h3><p>The exact level 205,632,218,873,398,596,256 used in the documented 92/93 chain.</p></article>
+        <article class="notation-card"><code>X_ver = 2⁷¹</code><h3>Cited verification threshold</h3><p>An external verification input cited by the project. It is not the same as x₀, the minimal-counterexample threshold.</p></article>
+      </div>
+      <p class="disclaimer"><span>ⓘ</span> These are research-specific conventions, not universal notation. For full definitions, collisions and qualifications, consult STATUS.md and the Track C notation report.</p>
+      <div class="claim-links"><a href="https://github.com/mishaelkeidar/collatz-lab/blob/main/STATUS.md">Canonical status ↗</a><a href="https://github.com/mishaelkeidar/collatz-lab/blob/main/reports/track-c/trackC_notation_2026-12-30_2000.md">Full notation report ↗</a></div>
+    </section>
+
+    <div class="section-wrap integrity-banner"><span class="integrity-icon">!</span><div><b>Research integrity comes first.</b><p>No proof of the Collatz conjecture is claimed. Conditional bounds, finite computations, paper arguments and Lean-verified statements are not interchangeable.</p></div><a href="https://github.com/mishaelkeidar/collatz-lab/blob/main/STATUS.md">Read full status ↗</a></div>
+  </main>
+  <footer class="footer section-wrap"><a class="brand" href="#home"><span class="brand-mark">C</span><span>COLLATZ <b>LAB</b></span></a><span>Computational mathematics · Lean 4 formalization</span><a href="https://github.com/mishaelkeidar/collatz-lab">View repository ↗</a></footer>
+  <script src="./app.js"></script>
+</body>
+</html>
