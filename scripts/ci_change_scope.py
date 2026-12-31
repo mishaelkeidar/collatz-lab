@@ -9,7 +9,6 @@ from __future__ import annotations
 import argparse
 import os
 import subprocess
-from pathlib import PurePosixPath
 
 
 def classify(paths: list[str]) -> dict[str, bool]:
@@ -24,9 +23,7 @@ def classify(paths: list[str]) -> dict[str, bool]:
     full = False
 
     for raw in normalized:
-        path = PurePosixPath(raw)
-        parts = path.parts
-        name = path.name
+        name = raw.rsplit('/', 1)[-1]
 
         # CI policy, proof-gate logic, and build-control code are themselves
         # trusted infrastructure: any edit gets the complete validation.
@@ -49,7 +46,7 @@ def classify(paths: list[str]) -> dict[str, bool]:
         ):
             full = True
 
-        if raw.startswith(("src/", "tests/")) or raw == "data/search_checkpoint.txt":
+        if raw.startswith(("src/", "tests/", "data/")):
             python = True
 
         # Dependency and Python runtime changes require the full matrix.
@@ -111,8 +108,8 @@ def main() -> int:
     output = os.environ.get("GITHUB_OUTPUT")
     if output:
         with open(output, "a", encoding="utf-8") as stream:
-            stream.write(f"run_python={str(result['python']).lower()}\\n")
-            stream.write(f"run_lean={str(result['lean']).lower()}\\n")
+            stream.write(f"run_python={str(result['python']).lower()}\n")
+            stream.write(f"run_lean={str(result['lean']).lower()}\n")
     return 0
 
 
