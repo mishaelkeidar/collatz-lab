@@ -59,10 +59,10 @@ jobs:
           python3 scripts/lean_perf_guard.py --build \
             --timeout 5400 \
             --mem-gb 8 \
-            --log /tmp/lean-build.log
+            --log "$RUNNER_TEMP/lean-build.log"
 
       - name: Lean warnings vs baseline
-        run: python3 scripts/lean_warnings.py --log /tmp/lean-build.log --check
+        run: python3 scripts/lean_warnings.py --log "$RUNNER_TEMP/lean-build.log" --check
 
       - name: Proof-integrity gate
         run: python3 scripts/check_proof_integrity.py
@@ -82,7 +82,7 @@ jobs:
         with:
           name: collatz-ci-diagnostics
           path: |
-            /tmp/lean-build.log
+            ${{ runner.temp }}/lean-build.log
             ${{ runner.temp }}/collatz-lean-perf-report.json
           if-no-files-found: warn
           retention-days: 14
