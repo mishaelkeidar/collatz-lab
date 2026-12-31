@@ -11,6 +11,8 @@ The public-facing interactive website for Collatz Lab.
 - Clear distinction between finite observations and mathematical proof.
 - Filterable claim ledger, mathematical notation guide, and a dedicated Research Paths hub summarizing Tracks A/B/C with links to source reports and primary artifacts.
 - Links to the canonical repository research ledger, Lean formalization and experiments.
+- Provenance-aware Data & Performance dashboard with generated read-only metrics, warning-history chart, and live public GitHub Actions status.
+- Metrics snapshots are generated during Pages packaging from canonical repository files; source blob SHAs and snapshot freshness are exposed. Stale claim snapshots are explicitly flagged.
 
 ## Run locally
 

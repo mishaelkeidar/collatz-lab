@@ -31,6 +31,9 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Generate provenance-aware metrics snapshot
+        run: python3 scripts/build_website_metrics.py
+
       - name: Validate website and research snapshot
         shell: bash
         run: |
@@ -39,6 +42,10 @@ jobs:
           test -s website/styles.css
           test -s website/app.js
           test -s website/data/claims.json
+          test -s website/data/metrics.json
+          test -s website/dashboard.html
+          test -s website/dashboard.js
+          node --check website/dashboard.js
           grep -q '<main' website/index.html
           grep -q 'id="main"' website/index.html
           grep -q 'id="claims"' website/index.html
@@ -47,6 +54,10 @@ jobs:
           import json
           from pathlib import Path
 
+          metrics = json.loads(Path("website/data/metrics.json").read_text())
+          assert metrics["schema_version"] == "1.0.0"
+          assert metrics["snapshot_kind"] == "generated_read_only_metrics"
+          assert metrics["sources"] and metrics["source_commit"]
           snapshot = json.loads(Path("website/data/claims.json").read_text())
           assert snapshot["schema_version"] == "1.0.0"
           assert snapshot["source"]["file"] == "STATUS.md"
