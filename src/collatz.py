@@ -28,6 +28,8 @@ def steps_to_one(n: int, cache: dict[int, int]) -> int:
     מחשב כמה צעדים לוקח להגיע ל־1, עם זיכרון מטמון (memoization)
     כדי לא לחשב שוב מסלולים שכבר חושבו.
     """
+    if n <= 0:
+        raise ValueError("המספר חייב להיות שלם חיובי")
     if n == 1:
         return 0
     if n in cache:
@@ -52,6 +54,8 @@ def check_range(limit: int) -> tuple[int, int]:
     בודק שכל המספרים מ־1 עד limit מגיעים ל־1.
     מחזיר את מספר ההתחלה עם השרשרת הארוכה ביותר ואת אורכה בצעדים.
     """
+    if limit <= 0:
+        raise ValueError("הגבול חייב להיות שלם חיובי")
     cache: dict[int, int] = {1: 0}
     longest_start, longest_steps = 1, 0
 
