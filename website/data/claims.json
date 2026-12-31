@@ -59,6 +59,10 @@
         {
           "label": "References and cited inputs",
           "path": "REFERENCES.md"
+        },
+        {
+          "label": "Lean composition theorem",
+          "path": "collatz-lean/CollatzLean/Composition93.lean"
         }
       ]
     },
@@ -135,7 +139,7 @@
         },
         {
           "label": "Lean formalization",
-          "path": "collatz-lean/Collatz/NegativeCycles.lean"
+          "path": "collatz-lean/CollatzLean/NegativeCycles.lean"
         }
       ]
     },
