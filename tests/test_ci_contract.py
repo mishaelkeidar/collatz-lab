@@ -46,14 +46,18 @@ class CIContractTests(unittest.TestCase):
         self.assertIn("exit 1", block)
 
     def test_feature_branches_are_checked_by_pr_not_duplicate_push_runs(self) -> None:
-        triggers = re.search(
-            r"(?ms)^on:\\n(.*?)(?=^permissions:\\n)", self.workflow
+        start = self.workflow.index("\\non:")
+        end = self.workflow.index("\\npermissions:")
+        triggers = self.workflow[start:end]
+        push = triggers.split("  pull_request:", 1)[0]
+        pull_request = triggers.split("  pull_request:", 1)[1].split(
+            "  workflow_dispatch:", 1
+        )[0]
+        self.assertIn("  push:\\n    branches:\\n      - main", push)
+        self.assertIn(
+            "  pull_request:\\n    branches:\\n      - main", pull_request
         )
-        self.assertIsNotNone(triggers, "workflow trigger policy is missing")
-        block = triggers.group(1)
-        self.assertRegex(block, r"(?ms)^  push:\\n    branches:\\n      - main$")
-        self.assertRegex(block, r"(?ms)^  pull_request:\\n    branches:\\n      - main$")
-        self.assertIn("  workflow_dispatch:", block)
+        self.assertIn("  workflow_dispatch:", triggers)
 
     def test_dependency_lock_audit_is_narrowly_triggered_and_manual(self) -> None:
         lock_workflow = (ROOT / ".github" / "workflows" / "p1-lock-bootstrap.yml").read_text(
