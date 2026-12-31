@@ -20,6 +20,8 @@ class WebsiteMetricsGeneratorTests(unittest.TestCase):
             self.assertEqual(len(snapshot["sources"]), 4)
             self.assertTrue(snapshot["source_commit"])
             self.assertGreater(snapshot["research"]["claim_count"], 0)
+            self.assertIn("claim_snapshot_current", snapshot["research"])
+            self.assertTrue(snapshot["research"]["status_last_changed_commit"])
             self.assertTrue(snapshot["limitations"])
         finally:
             if previous is None:
