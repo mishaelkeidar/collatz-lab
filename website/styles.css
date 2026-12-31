@@ -32,3 +32,13 @@
 .claims-loading{color:var(--muted);font-size:12px;padding:20px}
 .claim-empty{grid-column:1/-1;padding:24px;border:1px dashed #34445e;border-radius:12px;color:var(--muted);font-size:12px}
 @media(max-width:800px){.claim-grid{grid-template-columns:1fr}.claim-count{margin-left:0;width:100%}}
+
+/* Research notation guide */
+.notation-section{padding-top:52px}
+.notation-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.notation-card{padding:19px 21px;border:1px solid var(--line);border-radius:12px;background:linear-gradient(145deg,#111d31,#0b1424);min-width:0}
+.notation-card code{display:inline-block;color:var(--cyan);font:13px var(--mono);overflow-wrap:anywhere}
+.notation-card h3{font-size:14px;margin:10px 0 6px}
+.notation-card p{font-size:11px;line-height:1.7;color:var(--muted);margin:0}
+.notation-card sup{font-size:.75em}
+@media(max-width:800px){.notation-grid{grid-template-columns:1fr}}
