@@ -1,12 +1,3 @@
-# CI for the Collatz research project.
-#
-# NOTE (30 Dec 2026): the project lives on GitHub as mishaelkeidar/collatz-lab,
-# but the Muse GitHub App has no workflows permission, so this file is
-# gitignored locally and must be added to GitHub manually to run there.
-# The same gate also runs locally:
-#   cd collatz-lean && lake build
-#   python3 scripts/check_proof_integrity.py
-#   python3 scripts/regression_checks.py
 name: CI
 
 on:
@@ -14,39 +5,87 @@ on:
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
+concurrency:
+  group: collatz-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   lean-and-gates:
     runs-on: ubuntu-latest
     timeout-minutes: 120
+    permissions:
+      contents: read
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - name: Install elan (Lean toolchain manager)
+      - name: Install pinned elan release
+        shell: bash
         run: |
-          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
-            | sh -s -- -y --default-toolchain none
+          set -euo pipefail
+          elan_archive="$RUNNER_TEMP/elan-v4.5.0-x86_64-unknown-linux-gnu.tar.gz"
+          curl --fail --silent --show-error --location \
+            --proto '=https' --proto-redir '=https' --tlsv1.2 \
+            https://github.com/leanprover/elan/releases/download/v4.5.0/elan-x86_64-unknown-linux-gnu.tar.gz \
+            --output "$elan_archive"
+          echo "797beeb1244d07a6887942f85b32b5c03339c5a69adbb24ffa6ca747eb6bd5e4  $elan_archive" \
+            | sha256sum --check --strict
+          tar --extract --gzip --file "$elan_archive" --directory "$RUNNER_TEMP"
+          test -x "$RUNNER_TEMP/elan-init"
+          "$RUNNER_TEMP/elan-init" -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
 
-      # Toolchain version comes from collatz-lean/lean-toolchain
-      # (leanprover/lean4:v4.37.1); elan installs it on first use there.
       - name: Show pinned toolchain
         run: cat collatz-lean/lean-toolchain
 
-      - name: Fetch Mathlib cache and build
+      - name: Fetch Mathlib cache (optional optimization)
         working-directory: collatz-lean
+        shell: bash
         run: |
-          lake exe cache get || true   # prebuilt Mathlib oleans if available
-          lake build 2>&1 | tee /tmp/lean-build.log
-          test ${PIPESTATUS[0]} -eq 0
+          set -euo pipefail
+          if ! timeout 900s lake exe cache get; then
+            echo "::warning::Mathlib cache retrieval failed; the controlled source build will continue."
+          fi
 
-      - name: Lean perf guard (no kernel decide on huge gcd/Coprime, no full Mathlib import)
-        run: python3 scripts/lean_perf_guard.py --check
+      - name: Controlled Lean build (timeout and process-tree memory guard)
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/lean_perf_guard.py --build \
+            --timeout 5400 \
+            --mem-gb 8 \
+            --log "$RUNNER_TEMP/lean-build.log"
 
-      - name: Lean warnings vs baseline (fail on new/critical warnings)
-        run: python3 scripts/lean_warnings.py --log /tmp/lean-build.log --check --report
+      - name: Lean warnings vs baseline
+        run: python3 scripts/lean_warnings.py --log "$RUNNER_TEMP/lean-build.log" --check
 
-      - name: Proof-integrity gate (sorry/admit/axiom/native_decide/unsafe + axioms)
+      - name: Proof-integrity gate
         run: python3 scripts/check_proof_integrity.py
 
-      - name: Regression checks (known examples, checkpoint records, search.c)
+      - name: Regression checks
         run: python3 scripts/regression_checks.py
+
+      - name: Cleanup safety regression tests
+        run: python3 scripts/test_cleanup_old_root.py
+
+      - name: Proof-scan coverage regression test
+        run: python3 scripts/test_proof_scan_coverage.py
+
+      - name: Lean build-guard failure-mode tests
+        run: python3 scripts/test_lean_perf_guard.py
+
+      - name: Upload build diagnostics
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: collatz-ci-diagnostics
+          path: |
+            ${{ runner.temp }}/lean-build.log
+            ${{ runner.temp }}/collatz-lean-perf-report.json
+          if-no-files-found: warn
+          retention-days: 14

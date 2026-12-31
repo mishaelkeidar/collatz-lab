@@ -3,8 +3,8 @@
 # audit_bridge_2026-12-30/ directory) after the reorganized copies under
 # reports/, experiments/, src/ and data/ have been uploaded to GitHub.
 # Run from the repository root (the reorganize-cleanup workflow does).
-# Every new location is verified to exist before anything is deleted;
-# already-absent old paths are skipped, so re-running is safe.
+# Every replacement is verified to exist AND match the old file byte-for-byte
+# before anything is staged; already-absent old paths are skipped, so reruns are safe.
 set -euo pipefail
 
 PAIRS=(
@@ -180,16 +180,33 @@ PAIRS=(
   "triage_50_2026-12-30.md:reports/triage_50_2026-12-30.md"
 )
 
-missing=0
+# Preflight every destination and compare every still-present source before
+# staging ANY deletion. Existence alone is insufficient: a stale or partial
+# copy must never replace the only remaining copy of research data.
+problems=0
 for pair in "${PAIRS[@]}"; do
+  old="${pair%%:*}"
   new="${pair#*:}"
+
   if [[ ! -f "$new" ]]; then
-    echo "MISSING new location: $new" >&2
-    missing=1
+    echo "MISSING replacement: $new (source: $old)" >&2
+    problems=1
+    continue
+  fi
+
+  if [[ -e "$old" || -L "$old" ]]; then
+    if [[ ! -f "$old" ]]; then
+      echo "INVALID source (not a regular file): $old" >&2
+      problems=1
+    elif ! cmp -s -- "$old" "$new"; then
+      echo "CONTENT MISMATCH: $old != $new; refusing all deletions." >&2
+      problems=1
+    fi
   fi
 done
-if [[ "$missing" -ne 0 ]]; then
-  echo "Aborting: reorganized copies are not all present; nothing deleted." >&2
+
+if [[ "$problems" -ne 0 ]]; then
+  echo "Aborting: replacement preflight failed; nothing deleted or staged." >&2
   exit 1
 fi
 
