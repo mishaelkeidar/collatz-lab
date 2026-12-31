@@ -1,5 +1,6 @@
 # One-time cleanup. This workflow is intentionally manual and main-only.
-# scripts/cleanup_old_root.sh verifies every replacement before staging deletions.
+# It creates a dedicated maintenance branch; protected main is never pushed directly.
+# Open a pull request from the generated branch to main to preserve branch protection.
 name: Reorganize cleanup
 
 on:
@@ -23,21 +24,47 @@ jobs:
           ref: main
           persist-credentials: true
 
-      - name: Remove pre-reorganization root copies
+      - name: Verify replacements and stage old-copy deletions
         shell: bash
         run: |
           set -euo pipefail
           bash scripts/cleanup_old_root.sh
 
-      - name: Commit and push deletions
+      - name: Commit cleanup on a dedicated branch
+        id: cleanup
         shell: bash
         run: |
           set -euo pipefail
+          if git diff --cached --quiet; then
+            echo "Nothing to delete; old root copies are already gone."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if git diff --cached --quiet; then
-            echo "Nothing to delete; old root copies already gone."
-          else
-            git commit -m "Remove pre-reorganization root copies (moved to reports/, experiments/, src/, data/)"
-            git push origin HEAD:main
-          fi
+          git switch -c "maintenance/reorganize-cleanup-${GITHUB_RUN_ID}"
+          git commit -m "Remove pre-reorganization root copies (moved to reports/, experiments/, src/, data/)"
+
+          cleanup_branch="maintenance/reorganize-cleanup-${GITHUB_RUN_ID}"
+          git push origin "HEAD:refs/heads/${cleanup_branch}"
+          echo "branch=${cleanup_branch}" >> "$GITHUB_OUTPUT"
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Publish pull request instructions
+        if: steps.cleanup.outputs.changed == 'true'
+        shell: bash
+        env:
+          CLEANUP_BRANCH: ${{ steps.cleanup.outputs.branch }}
+        run: |
+          set -euo pipefail
+          {
+            echo "### Cleanup branch created"
+            echo
+            echo "Branch: `$CLEANUP_BRANCH`"
+            echo
+            echo "Open a pull request from this branch into `main`:"
+            echo "https://github.com/${GITHUB_REPOSITORY}/compare/main...${CLEANUP_BRANCH}?expand=1"
+            echo
+            echo "The pull request will run the normal CI checks and remain subject to the main-protection ruleset."
+          } >> "$GITHUB_STEP_SUMMARY"
