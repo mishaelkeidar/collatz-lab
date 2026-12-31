@@ -15,7 +15,7 @@
 1. Python preflight: syntax compilation, CI guard self-tests, Lean compile-risk scan, and regression checks.
 2. Lean build: installs the versioned Elan release after SHA-256 verification, follows the pinned `lean-toolchain` and `lake-manifest.json`, builds Lean, checks warning regressions, and audits proof integrity/axioms.
 
-The workflow uses read-only repository permissions, pinned third-party Action commit SHAs, per-ref concurrency cancellation, explicit job timeouts, and a short-lived diagnostics artifact. It does not commit, push, or alter research data.
+The workflow uses read-only repository permissions, Node 24-compatible third-party Actions pinned to full commit SHAs, per-ref concurrency cancellation, explicit job timeouts, and a short-lived diagnostics artifact. It does not commit, push, or alter research data.
 
 Run the fast local gates with:
 
