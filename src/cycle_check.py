@@ -34,11 +34,15 @@ def compositions(total: int, parts: int):
 
 
 def v2(n: int) -> int:
+    if n <= 0:
+        raise ValueError("v2 is defined here only for positive integers")
     return (n & -n).bit_length() - 1
 
 
 def find_cycles(m: int):
     """מחזיר (מספר הרכבים שנבדקו, רשימת מחזורים שנמצאו)."""
+    if m <= 0:
+        raise ValueError("cycle period must be a positive integer")
     a_min = math.floor(m * math.log2(3)) + 1
     a_max = 2 if m == 1 else math.floor(m * math.log2(10 / 3))
     tested, found = 0, []
