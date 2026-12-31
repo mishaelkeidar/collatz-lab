@@ -4,6 +4,9 @@ on:
   push:
     branches:
       - ci/p1.1-dependency-locking
+  pull_request:
+    branches:
+      - main
 
 permissions:
   contents: read
