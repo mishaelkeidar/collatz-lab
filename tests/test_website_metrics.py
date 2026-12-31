@@ -1,7 +1,6 @@
 import json
 import subprocess
 import sys
-import tempfile
 import unittest
 from pathlib import Path
 
@@ -18,11 +17,15 @@ class WebsiteMetricsGeneratorTests(unittest.TestCase):
             self.assertEqual(snapshot["schema_version"], "1.0.0")
             self.assertEqual(snapshot["snapshot_kind"], "generated_read_only_metrics")
             self.assertEqual(len(snapshot["sources"]), 4)
-            self.assertTrue(snapshot["source_commit"])
+            self.assertTrue(all(len(source["blob_sha"]) == 40 for source in snapshot["sources"]))
+            self.assertEqual(len(snapshot["source_commit"]), 40)
             self.assertGreater(snapshot["research"]["claim_count"], 0)
             self.assertIn("claim_snapshot_current", snapshot["research"])
             self.assertTrue(snapshot["research"]["status_last_changed_commit"])
             self.assertTrue(snapshot["limitations"])
+            dates = [item["date"] for item in snapshot["lean"]["warning_history"]]
+            self.assertEqual(dates, sorted(dates))
+            self.assertEqual(snapshot["lean"]["warning_latest"]["date"], dates[-1])
         finally:
             if previous is None:
                 output.unlink(missing_ok=True)
@@ -36,10 +39,18 @@ class WebsiteMetricsGeneratorTests(unittest.TestCase):
             "data/lean_perf_report.json",
             "data/lean_warnings_history.json",
         ]
-        before = {p: subprocess.check_output(["git", "hash-object", p], cwd=ROOT, text=True).strip() for p in paths}
+        before = {path: subprocess.check_output(["git", "hash-object", path], cwd=ROOT, text=True).strip() for path in paths}
         subprocess.run([sys.executable, "scripts/build_website_metrics.py"], cwd=ROOT, check=True)
-        after = {p: subprocess.check_output(["git", "hash-object", p], cwd=ROOT, text=True).strip() for p in paths}
+        after = {path: subprocess.check_output(["git", "hash-object", path], cwd=ROOT, text=True).strip() for path in paths}
         self.assertEqual(before, after)
+
+    def test_dashboard_has_required_live_and_accessible_controls(self):
+        html = (ROOT / "website/dashboard.html").read_text(encoding="utf-8")
+        script = (ROOT / "website/dashboard.js").read_text(encoding="utf-8")
+        for element_id in ["summary", "perf-rows", "warning-chart", "warning-data", "live-meta", "live-refresh", "runs", "provenance"]:
+            self.assertIn(f'id="{element_id}"', html)
+        for required in ["setInterval(loadLiveRuns, LIVE_REFRESH_MS)", "aria-label", "Refresh now"]:
+            self.assertIn(required, script + html)
 
 
 if __name__ == "__main__":
