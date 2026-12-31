@@ -122,9 +122,9 @@ The following is a compact orientation only. **[STATUS.md](STATUS.md) is authori
 
 | Result | Current evidence | Essential qualification |
 |---|---|---|
-| (m_{loc} \geq 92) for a non-trivial cycle | Lean-verified, conditional | Depends on cited verification and Simons–de Weger inputs. |
-| (m_{loc} \geq 93) for a non-trivial cycle | Lean-verified, conditional, plus one paper input | The remaining paper input is hTwin92; exact interfaces are documented in STATUS.md. |
-| (m_{loc} \geq 94) | Conditional; not Lean-verified | Depends on finite exhaustive computation, paper arguments, and cited inputs; novelty is not established. |
+| $m_{loc} \\geq 92$ for a non-trivial cycle | Lean-verified, conditional | Depends on cited verification and Simons–de Weger inputs. |
+| $m_{loc} \\geq 93$ for a non-trivial cycle | Lean-verified, conditional, plus one paper input | The remaining paper input is hTwin92; exact interfaces are documented in STATUS.md. |
+| $m_{loc} \\geq 94$ | Conditional; not Lean-verified | Depends on finite exhaustive computation, paper arguments, and cited inputs; novelty is not established. |
 | Selected structural and obstruction results | Mixed: paper proofs / Lean / computation | Each result has its own scope. Obstructing a proof method does not exclude divergent trajectories. |
 | Search through $10^{10}$ | Finite computation only | A finite search is not a proof of the conjecture. |
 
@@ -133,7 +133,7 @@ Here $m_{loc}$ is the number of terminating-run blocks in a cycle under this rep
 <details>
 <summary><strong>⚠️ Read the mathematical caveats before quoting a bound</strong></summary>
 
-- The (m_{loc} \geq 94) statement is **not** a Lean theorem.
+- The $m_{loc} \\geq 94$ statement is **not** a Lean theorem.
 - Conditional results inherit the assumptions and correctness obligations of their cited inputs.
 - Finite computations establish only the checked finite cases.
 - An obstruction to a proposed proof strategy is not a proof that a counterexample exists or cannot exist.
