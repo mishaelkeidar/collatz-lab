@@ -2,7 +2,7 @@
   "use strict";
   const $ = (id) => document.getElementById(id);
   const repo = "mishaelkeidar/collatz-lab";
-  const LIVE_REFRESH_MS = 60_000;
+  const LIVE_REFRESH_MS = 5 * 60_000;
   const fmt = (value) => Number(value).toLocaleString("en-US");
   let liveRequest = null;
 
@@ -194,7 +194,7 @@
         if (!response.ok) throw new Error("GitHub API returned HTTP " + response.status);
         const payload = await response.json();
         const runs = payload.workflow_runs || [];
-        $("live-meta").textContent = "Public GitHub Actions API · last checked " + new Date().toLocaleTimeString() + " · refreshes every 60 seconds";
+        $("live-meta").textContent = "Public GitHub Actions API · last checked " + new Date().toLocaleTimeString() + " · refreshes every 5 minutes";
         if (!runs.length) {
           $("runs").textContent = "No workflow runs returned by GitHub.";
           return;
