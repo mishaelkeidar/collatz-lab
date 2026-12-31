@@ -67,14 +67,14 @@ jobs:
   # a skipped (and potentially merge-permissive) required check.
   lean-and-gates:
     needs: portable-tests
-    if: always()
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     permissions:
       contents: read
     steps:
       - name: Require cross-platform checks
-        if: always()
+        if: ${{ !cancelled() }}
         shell: bash
         env:
           PORTABLE_RESULT: ${{ needs.portable-tests.result }}
