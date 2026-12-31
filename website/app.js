@@ -70,5 +70,36 @@
   scene.addEventListener("lostpointercapture",()=>{state.drag=false;});
   scene.addEventListener("wheel",e=>{e.preventDefault();state.zoom=Math.max(.55,Math.min(1.8,state.zoom*(e.deltaY<0?1.08:.92)));drawScene();},{passive:false});
   window.addEventListener("resize",()=>{drawChart();drawScene();});
+
+  const evidenceLabels={lean_verified:"Lean-verified",cited_conditional:"Cited input",paper_input:"Paper input",paper_proof:"Paper proof",finite_computation:"Finite computation",heuristic:"Heuristic",open:"Open"};
+  const claimFilters={lean:["lean_verified"],conditional:["cited_conditional","paper_input"],finite:["finite_computation"],paper:["paper_proof","paper_input"],open:["open"]};
+  function renderClaims(snapshot){
+    const target=$("claim-ledger"),filter=$("claim-filter").value,claims=snapshot.claims;
+    const visible=claims.filter(c=>filter==="all"||(claimFilters[filter]||[]).some(tag=>c.evidence.includes(tag)));
+    $("claim-count").textContent=visible.length+" of "+claims.length+" claims";
+    target.replaceChildren();
+    if(!visible.length){const p=document.createElement("p");p.className="claim-empty";p.textContent="No claims in this evidence category.";target.append(p);return;}
+    visible.forEach(claim=>{
+      const card=document.createElement("article");card.className="claim-card"+(claim.category==="open"?" open-claim":"");
+      const badge=document.createElement("span");badge.className="claim-status";badge.textContent=claim.status_label;card.append(badge);
+      const title=document.createElement("h3");title.textContent=claim.title;card.append(title);
+      const summary=document.createElement("p");summary.textContent=claim.summary;card.append(summary);
+      const tags=document.createElement("div");tags.className="claim-evidence";claim.evidence.forEach(tag=>{const chip=document.createElement("span");chip.textContent=evidenceLabels[tag]||tag;tags.append(chip);});card.append(tags);
+      const details=document.createElement("details"),toggle=document.createElement("summary");toggle.textContent="Assumptions & limitations";details.append(toggle);
+      const list=document.createElement("ul");claim.caveats.forEach(note=>{const li=document.createElement("li");li.textContent=note;list.append(li);});details.append(list);
+      const links=document.createElement("div");links.className="claim-links";claim.artifacts.forEach(item=>{const a=document.createElement("a");a.href="https://github.com/mishaelkeidar/collatz-lab/blob/main/"+item.path;a.target="_blank";a.rel="noreferrer";a.textContent=item.label+" ↗";links.append(a);});details.append(links);card.append(details);target.append(card);
+    });
+    $("claim-source-meta").textContent="Snapshot reviewed "+snapshot.source.last_reviewed+" · source "+snapshot.source.file+" @ "+snapshot.source.commit.slice(0,7);
+  }
+  let claimSnapshot=null;
+  async function loadClaims(){
+    try{const response=await fetch("./data/claims.json",{cache:"no-store"});if(!response.ok)throw new Error("HTTP "+response.status);
+      const snapshot=await response.json();if(snapshot.schema_version!=="1.0.0"||!Array.isArray(snapshot.claims))throw new Error("Unsupported schema");
+      claimSnapshot=snapshot;renderClaims(snapshot);
+    }catch(error){const target=$("claim-ledger");target.replaceChildren();const p=document.createElement("p");p.className="claim-empty";p.textContent="Claim snapshot unavailable. Please consult canonical STATUS.md.";target.append(p);$("claim-count").textContent="Snapshot unavailable";$("claim-source-meta").textContent="Canonical STATUS.md remains authoritative.";}
+  }
+  $("claim-filter").addEventListener("change",()=>{if(claimSnapshot)renderClaims(claimSnapshot);});
+
   run();
+  loadClaims();
 })();
