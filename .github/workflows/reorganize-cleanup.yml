@@ -1,38 +1,43 @@
-# One-time cleanup after the 30 Dec 2026 reorganization: the reorganized
-# copies under reports/, experiments/, src/ and data/ were uploaded by
-# snapshot sync (which cannot delete), so the pre-reorganization copies at
-# the repository root are still on GitHub. Run this workflow manually once
-# the new copies are present on main; it verifies every new location exists
-# (scripts/cleanup_old_root.sh) before removing any old file, then commits
-# and pushes the deletions.
-#
-# NOTE: like ci.yml, this file is gitignored locally because the Muse
-# GitHub App has no workflows permission; add it to GitHub manually.
+# One-time cleanup. This workflow is intentionally manual and main-only.
+# scripts/cleanup_old_root.sh verifies every replacement before staging deletions.
 name: Reorganize cleanup
 
 on:
   workflow_dispatch:
 
-permissions:
-  contents: write
+concurrency:
+  group: collatz-reorganize-cleanup-main
+  cancel-in-progress: false
 
 jobs:
   cleanup-old-root:
+    if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: write
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout main
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: main
+          persist-credentials: true
 
       - name: Remove pre-reorganization root copies
-        run: bash scripts/cleanup_old_root.sh
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash scripts/cleanup_old_root.sh
 
       - name: Commit and push deletions
+        shell: bash
         run: |
+          set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           if git diff --cached --quiet; then
             echo "Nothing to delete; old root copies already gone."
           else
             git commit -m "Remove pre-reorganization root copies (moved to reports/, experiments/, src/, data/)"
-            git push
+            git push origin HEAD:main
           fi
