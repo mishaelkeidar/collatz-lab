@@ -71,9 +71,18 @@
     <section class="section-wrap section-block" id="lab">
       <div class="section-heading"><div><p class="eyebrow">02 / SPATIAL PLAYGROUND</p><h2>See the structure differently.</h2></div><p>A first spatial view of the selected trajectory. Select a point to inspect its iteration.</p></div>
       <div class="spatial-panel">
-        <div class="spatial-copy"><span class="tag">3D PREVIEW · INTERACTIVE</span><h3>A trajectory,<br>in another dimension.</h3><p>This foundation uses a lightweight perspective projection. A later 3D milestone will add a full navigable scene, camera controls and larger research datasets.</p><div class="spatial-legend"><span><i class="dot cyan"></i>Trajectory</span><span><i class="dot violet"></i>Selected point</span></div><p id="point-detail" class="point-detail">Run an experiment, then select a point in the scene.</p></div>
-        <div class="spatial-canvas-wrap"><canvas id="spatial-canvas" role="img" aria-label="Perspective visualization of the calculated Collatz trajectory"></canvas><div class="scene-hint">DRAG TO ROTATE · SCROLL TO ZOOM</div></div>
+        <div class="spatial-copy">
+          <span class="tag">NATIVE WEBGL · INTERACTIVE 3D</span><h3>Explore the trajectory in three dimensions.</h3>
+          <p>Each point is an exact value from the browser-computed trajectory. Display coordinates: iteration, normalized log-value and parity layer. This is a visualization, not a mathematical embedding.</p>
+          <div class="spatial-legend"><span><i class="dot cyan"></i>Even values</span><span><i class="dot violet"></i>Odd values</span><span><i class="dot amber"></i>Selected point</span></div>
+          <label class="scene-control-label" for="spatial-mode">Visualization mode</label><select id="spatial-mode" class="scene-select"><option value="3d">3D orbit scene</option><option value="2d">Accessible 2D plot</option></select>
+          <label class="scene-control-label" for="scene-point">Select iteration <output id="scene-point-value">—</output></label><input id="scene-point" class="scene-slider" type="range" min="0" max="0" value="0" disabled>
+          <button id="scene-reset" class="button secondary scene-reset" type="button">Reset camera</button>
+          <p id="point-detail" class="point-detail" aria-live="polite">Run an experiment, then select a point in the scene.</p><p id="scene-status" class="scene-status" role="status" aria-live="polite">Preparing the visualization…</p>
+        </div>
+        <div class="spatial-canvas-wrap"><canvas id="spatial-canvas" tabindex="0" role="img" aria-label="Interactive 3D Collatz trajectory. Arrow keys orbit, plus and minus zoom, Home resets, Page Up and Page Down select points." aria-describedby="scene-help"></canvas><canvas id="spatial-fallback" hidden role="img" aria-label="Accessible two-dimensional Collatz trajectory plot"></canvas><div id="scene-help" class="scene-hint">DRAG TO ORBIT · SCROLL TO ZOOM · ARROWS / + / − / HOME</div></div>
       </div>
+      <p class="disclaimer"><span>ⓘ</span> Display mapping: x = normalized iteration, y = normalized log₁₀(value), z = parity layer (even −0.34, odd +0.34). Normalization is computed within this finite trajectory; distances and shapes have no independent number-theoretic meaning. Up to 1,800 points are rendered.</p>
     </section>
 
     <section class="section-wrap section-block" id="research">
@@ -134,6 +143,7 @@
   </main>
   <footer class="footer section-wrap"><a class="brand" href="#home"><span class="brand-mark">C</span><span>COLLATZ <b>LAB</b></span></a><span>Computational mathematics · Lean 4 formalization</span><a href="https://github.com/mishaelkeidar/collatz-lab">View repository ↗</a></footer>
   <script src="./nav.js" defer></script>
+  <script src="./spatial.js"></script>
   <script src="./app.js"></script>
 </body>
 </html>

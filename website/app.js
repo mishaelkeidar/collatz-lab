@@ -2,8 +2,8 @@
   const $ = (id) => document.getElementById(id);
   const input = $("start-number"), runButton = $("run-button"), limitInput = $("step-limit");
   const playButton = $("play-button"), stepButton = $("step-button"), resetButton = $("reset-button"), copyButton = $("copy-button");
-  const chart = $("trajectory-chart"), scene = $("spatial-canvas");
-  const state = { values: [], current: 0, timer: null, drag: false, lastX: 0, rotation: 0, zoom: 1, selected: -1 };
+  const chart = $("trajectory-chart");
+  const state = { values: [], current: 0, timer: null };
   const maxDigits = 100;
   const fmt = (n) => n.toString();
   const logMagnitude = (n) => { const digits=fmt(n); const head=digits.slice(0,14); return Math.log10(Number(head)) + Math.max(0,digits.length-14); };
@@ -38,21 +38,15 @@
     ctx.beginPath();logs.forEach((v,i)=>{const x=pad+i*dx,y=h-pad-(max===min?.5:(v-min)/(max-min))*(h-2*pad);i?ctx.lineTo(x,y):ctx.moveTo(x,y);});
     ctx.strokeStyle="#62d8f4";ctx.lineWidth=2*devicePixelRatio;ctx.shadowColor="#62d8f4";ctx.shadowBlur=8*devicePixelRatio;ctx.stroke();ctx.shadowBlur=0;
   }
-  function drawScene(){
-    const ctx=scene.getContext("2d"),w=scene.width=Math.max(300,scene.clientWidth*devicePixelRatio),h=scene.height=Math.max(260,scene.clientHeight*devicePixelRatio);
-    ctx.clearRect(0,0,w,h);const vals=state.values;if(!vals.length)return;
-    const count=Math.min(vals.length,180),logs=vals.slice(0,count).map(logMagnitude);
-    const max=Math.max(...logs,1),cx=w/2,cy=h/2,scale=Math.min(w,h)*.34*state.zoom;
-    const pts=logs.map((v,i)=>{const a=i*.19+state.rotation,r=scale*(.22+.72*(v/max));return{x:cx+Math.cos(a)*r,y:cy+Math.sin(a)*r*.58,z:i};});
-    ctx.strokeStyle="#62d8f455";ctx.lineWidth=1.5*devicePixelRatio;ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.stroke();
-    pts.forEach((p,i)=>{ctx.beginPath();ctx.arc(p.x,p.y,(i===state.selected?5:2.2)*devicePixelRatio,0,Math.PI*2);ctx.fillStyle=i===state.selected?"#a78bfa":"#62d8f4";ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=(i===state.selected?14:5)*devicePixelRatio;ctx.fill();ctx.shadowBlur=0;});
-  }
+  function drawScene(){ if(window.CollatzSpatial) window.CollatzSpatial.setProgress(state.current); }
+  window.addEventListener("resize",drawChart);
   function stop(){if(state.timer){clearInterval(state.timer);state.timer=null;}playButton.textContent="▶ Play";}
   function advance(){if(state.current<state.values.length-1){state.current++;updateMetrics();}else stop();}
   function run(){
     stop();const raw=input.value.trim();
     if(!/^\d+$/.test(raw)||raw.length>maxDigits||BigInt(raw)<1n){setMessage("Enter a positive integer with up to 100 digits.",true);return;}
-    const result=calculate(BigInt(raw),Number(limitInput.value));state.values=result.values;state.current=0;state.selected=0;
+    const result=calculate(BigInt(raw),Number(limitInput.value));state.values=result.values;state.current=0;
+    if(window.CollatzSpatial) window.CollatzSpatial.setTrajectory(state.values,(index)=>{state.current=index;updateMetrics();});
     [playButton,stepButton,resetButton,copyButton].forEach(b=>b.disabled=false);
     setMessage(result.reached?"This trajectory reached 1. A finite observation, not a general proof.": "Calculated "+(result.values.length-1)+" steps. The limit is not evidence of divergence.");
     updateMetrics();
@@ -63,13 +57,7 @@
   stepButton.addEventListener("click",()=>{stop();advance();});
   resetButton.addEventListener("click",()=>{stop();state.current=0;updateMetrics();});
   copyButton.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(state.values.map(fmt).join("\n"));copyButton.textContent="Copied ✓";setTimeout(()=>copyButton.textContent="Copy sequence ↗",1400);}catch{setMessage("Clipboard access is unavailable in this browser.",true);}});
-  scene.addEventListener("pointerdown",e=>{state.drag=true;state.lastX=e.clientX;scene.setPointerCapture(e.pointerId);});
-  scene.addEventListener("pointermove",e=>{if(state.drag){state.rotation+=(e.clientX-state.lastX)*.008;state.lastX=e.clientX;drawScene();}});
-  scene.addEventListener("pointerup",e=>{state.drag=false;const rect=scene.getBoundingClientRect(),x=(e.clientX-rect.left)*devicePixelRatio,y=(e.clientY-rect.top)*devicePixelRatio;let best=-1,dist=Infinity;const count=Math.min(state.values.length,180),logs=state.values.slice(0,count).map(logMagnitude),max=Math.max(...logs,1),w=scene.width,h=scene.height,cx=w/2,cy=h/2,scale=Math.min(w,h)*.34*state.zoom;logs.forEach((v,i)=>{const a=i*.19+state.rotation,r=scale*(.22+.72*(v/max)),d=Math.hypot(cx+Math.cos(a)*r-x,cy+Math.sin(a)*r*.58-y);if(d<dist){dist=d;best=i;}});if(best>=0&&dist<35*devicePixelRatio){state.selected=best;$("point-detail").textContent="Iteration "+best+" · value "+fmt(state.values[best]);drawScene();}});
-  scene.addEventListener("pointercancel",()=>{state.drag=false;});
-  scene.addEventListener("lostpointercapture",()=>{state.drag=false;});
-  scene.addEventListener("wheel",e=>{e.preventDefault();state.zoom=Math.max(.55,Math.min(1.8,state.zoom*(e.deltaY<0?1.08:.92)));drawScene();},{passive:false});
-  window.addEventListener("resize",()=>{drawChart();drawScene();});
+
 
   const evidenceLabels={lean_verified:"Lean-verified",cited_conditional:"Cited input",paper_input:"Paper input",paper_proof:"Paper proof",finite_computation:"Finite computation",heuristic:"Heuristic",open:"Open"};
   const claimFilters={lean:["lean_verified"],conditional:["cited_conditional","paper_input"],finite:["finite_computation"],paper:["paper_proof","paper_input"],open:["open"]};
