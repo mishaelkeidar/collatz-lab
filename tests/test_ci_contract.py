@@ -58,8 +58,8 @@ class CIContractTests(unittest.TestCase):
         start = self.workflow.index("\non:")
         end = self.workflow.index("\npermissions:")
         triggers = self.workflow[start:end]
-        self.assertIn("  push:\n    branches:\n      - main", triggers)
-        self.assertIn("  pull_request:\n    branches:\n      - main", triggers)
+        self.assertRegex(triggers, r"(?s)  push:\s+branches:\s*(?:\\[main\\]|-\\s+main)")
+        self.assertRegex(triggers, r"(?s)  pull_request:\s+branches:\s*(?:\\[main\\]|-\\s+main)")
         self.assertIn("  workflow_dispatch:", triggers)
 
     def test_lock_bootstrap_is_narrow_and_manual(self) -> None:
