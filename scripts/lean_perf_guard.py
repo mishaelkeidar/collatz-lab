@@ -63,7 +63,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 LEAN_DIR = ROOT / "collatz-lean"
 BASELINE = ROOT / "data" / "lean_perf_baseline.json"
-REPORT_JSON = ROOT / "data" / "lean_perf_report.json"
+REPORT_JSON = Path(os.environ.get("RUNNER_TEMP", "/tmp")) / "collatz-lean-perf-report.json"
 
 SEVERITY_WEIGHT = {"HIGH": 25, "MEDIUM": 5, "LOW": 1, "INFO": 0}
 
@@ -320,7 +320,7 @@ def print_scan_report(result: dict) -> None:
 
 
 def controlled_build(targets: list[str], timeout: int, mem_gb: float,
-                     update_baseline: bool) -> int:
+                     update_baseline: bool, log_path: Path) -> int:
     env = dict(os.environ)
     elan_bin = str(Path.home() / ".elan" / "bin")
     if elan_bin not in env.get("PATH", ""):
@@ -331,27 +331,62 @@ def controlled_build(targets: list[str], timeout: int, mem_gb: float,
         # memory is enforced by the RSS watchdog below instead.
         os.setsid()
 
-    def tree_rss_kb(root_pid: int) -> int:
-        # Max single-process RSS in the tree (summing RSS double-counts
-        # shared mmap'd oleans across lake's parallel jobs).
-        total, seen = 0, {root_pid}
-        try:
-            for entry in Path("/proc").iterdir():
-                if not entry.name.isdigit():
+    def tree_memory_kb(root_pid: int) -> int:
+        """Sum proportional set size (PSS) for the full descendant tree.
+
+        PSS apportions shared mmap pages, avoiding the large over-count
+        produced by summing RSS for Lean workers that share oleans.  Build
+        the parent map first, then expand descendants to a fixed point so
+        /proc iteration order cannot omit grandchildren.
+        """
+        proc_root = Path("/proc")
+        if not proc_root.is_dir():
+            raise RuntimeError("Linux /proc is required for build memory monitoring")
+        parents = {}
+        for entry in proc_root.iterdir():
+            if not entry.name.isdigit():
+                continue
+            try:
+                raw = (entry / "stat").read_text()
+                # comm is parenthesized and may itself contain spaces.
+                fields = raw[raw.rfind(")") + 2:].split()
+                parents[int(entry.name)] = int(fields[1])  # field 4: PPID
+            except (OSError, ValueError, IndexError):
+                continue
+
+        descendants = {root_pid}
+        changed = True
+        while changed:
+            changed = False
+            for pid, ppid in parents.items():
+                if ppid in descendants and pid not in descendants:
+                    descendants.add(pid)
+                    changed = True
+
+        total = 0
+        for pid in descendants:
+            proc = proc_root / str(pid)
+            try:
+                text = (proc / "smaps_rollup").read_text()
+                match = re.search(r"(?m)^Pss:\\s+(\\d+)\\s+kB$", text)
+                if match:
+                    total += int(match.group(1))
                     continue
-                try:
-                    stat = (entry / "stat").read_text().split()
-                    if int(stat[3]) in seen or int(entry.name) == root_pid:
-                        seen.add(int(entry.name))
-                        for line in (entry / "status").read_text().splitlines():
-                            if line.startswith("VmRSS:"):
-                                total = max(total, int(line.split()[1]))
-                except (OSError, ValueError, IndexError):
-                    continue
-        except OSError:
-            pass
+            except OSError:
+                pass
+            try:
+                for line in (proc / "status").read_text().splitlines():
+                    if line.startswith("VmRSS:"):
+                        total += int(line.split()[1])
+                        break
+            except (OSError, ValueError, IndexError):
+                continue
         return total
 
+    if timeout <= 0 or mem_gb <= 0:
+        raise ValueError("timeout and mem-gb must be positive")
+    log_path.parent.mkdir(parents=True, exist_ok=True)
+    log_path.write_text("", encoding="utf-8")
     runs = []
     ok = True
     for target in targets or [None]:
@@ -359,7 +394,7 @@ def controlled_build(targets: list[str], timeout: int, mem_gb: float,
         label = target or "(whole project)"
         print(f"Building {label} (timeout {timeout}s, mem {mem_gb} GB) ...",
               flush=True)
-        start = time.time()
+        start = time.monotonic()
         proc = subprocess.Popen(cmd, cwd=LEAN_DIR, env=env,
                                 stdout=subprocess.PIPE,
                                 stderr=subprocess.STDOUT, text=True,
@@ -372,17 +407,28 @@ def controlled_build(targets: list[str], timeout: int, mem_gb: float,
                     else f"exit {proc.returncode}"
                 break
             except subprocess.TimeoutExpired:
-                if time.time() - start > timeout:
-                    os.killpg(proc.pid, signal.SIGKILL)
+                if time.monotonic() - start > timeout:
+                    try:
+                        os.killpg(proc.pid, signal.SIGKILL)
+                    except ProcessLookupError:
+                        pass
                     out, _ = proc.communicate()
                     status = f"TIMEOUT after {timeout}s (killed)"
                     break
-                if tree_rss_kb(proc.pid) > mem_gb * 1024**2:
-                    os.killpg(proc.pid, signal.SIGKILL)
+                if tree_memory_kb(proc.pid) > mem_gb * 1024**2:
+                    try:
+                        os.killpg(proc.pid, signal.SIGKILL)
+                    except ProcessLookupError:
+                        pass
                     out, _ = proc.communicate()
                     status = f"MEMORY LIMIT {mem_gb} GB exceeded (killed)"
                     break
-        elapsed = time.time() - start
+        elapsed = time.monotonic() - start
+        with log_path.open("a", encoding="utf-8") as log:
+            log.write(f"\\n===== {label}: {status} ({elapsed:.1f}s) =====\\n")
+            log.write(out)
+            if not out.endswith("\\n"):
+                log.write("\\n")
         runs.append({"target": label, "seconds": round(elapsed, 1),
                      "status": status})
         print(f"  {label}: {elapsed:.1f}s, {status}")
@@ -408,7 +454,8 @@ def controlled_build(targets: list[str], timeout: int, mem_gb: float,
     REPORT_JSON.write_text(json.dumps(
         {"runs": runs, "regressions": regressions,
          "timeout_s": timeout, "mem_gb": mem_gb}, indent=2))
-    print(f"Report: {REPORT_JSON.relative_to(ROOT)}")
+    print(f"Report: {REPORT_JSON}")
+    print(f"Build log: {log_path}")
 
     if update_baseline and ok:
         for run in runs:
@@ -431,6 +478,8 @@ def main() -> int:
     ap.add_argument("--mem-gb", type=float, default=5.0,
                     help="memory rlimit per build, GB (default 5)")
     ap.add_argument("--update-baseline", action="store_true")
+    ap.add_argument("--log", type=Path, default=Path("/tmp/collatz-lean-build.log"),
+                    help="write complete controlled-build output to this file")
     args = ap.parse_args()
 
     if args.build is not None:
@@ -441,7 +490,7 @@ def main() -> int:
                   "first (see above).")
             return 1
         return controlled_build(args.build, args.timeout, args.mem_gb,
-                                args.update_baseline)
+                                args.update_baseline, args.log)
 
     result = scan()
     if args.json:
