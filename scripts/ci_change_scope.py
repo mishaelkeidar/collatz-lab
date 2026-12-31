@@ -13,7 +13,12 @@ from pathlib import PurePosixPath
 
 
 def classify(paths: list[str]) -> dict[str, bool]:
-    normalized = [p.replace("\\", "/").lstrip("./") for p in paths]
+    normalized = []
+    for item in paths:
+        item = item.replace("\\", "/")
+        if item.startswith("./"):
+            item = item[2:]
+        normalized.append(item)
     python = False
     lean = False
     full = False
