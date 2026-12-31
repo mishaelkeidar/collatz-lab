@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080d1a">
+  <meta name="description" content="Explore the Collatz conjecture through exact interactive trajectories, visual experiments, and carefully qualified research.">
+  <title>Collatz Lab — Explore the unknown</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="topbar">
+    <a class="brand" href="#home" aria-label="Collatz Lab home"><span class="brand-mark">C</span><span>COLLATZ <b>LAB</b></span></a>
+    <nav aria-label="Primary navigation">
+      <a href="#explore">Explore</a><a href="#research">Research</a><a href="#lab">3D Lab</a>
+    </nav>
+    <a class="repo-link" href="https://github.com/mishaelkeidar/collatz-lab" target="_blank" rel="noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+  </header>
+
+  <main id="main">
+    <section class="hero section-wrap" id="home">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="pulse"></span> COMPUTATIONAL MATHEMATICS · OPEN RESEARCH</p>
+        <h1>Explore the<br><span>unknown.</span></h1>
+        <p class="hero-lede">A visual journey into one of mathematics’ simplest questions — and its remarkably elusive answer.</p>
+        <p class="hero-note">The Collatz conjecture remains an open problem. This lab is an exploration platform, not a claimed proof.</p>
+        <div class="hero-actions"><a class="button primary" href="#explore">Start exploring <span>→</span></a><a class="button secondary" href="#research">Enter the research</a></div>
+      </div>
+      <div class="hero-art" aria-label="Abstract visualization of a branching mathematical trajectory">
+        <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="orbit orbit-three"></div>
+        <div class="hero-core">3n + 1</div><span class="orbit-label label-a">ODD</span><span class="orbit-label label-b">EVEN</span><span class="orbit-label label-c">1</span>
+        <div class="hero-caption">ONE RULE. INFINITE QUESTIONS.</div>
+      </div>
+    </section>
+
+    <section class="section-wrap intro-strip">
+      <div><span class="eyebrow">THE QUESTION</span><h2>Can every positive integer<br>eventually reach <em>one?</em></h2></div>
+      <p>Take any positive whole number. If it is even, divide it by two. If it is odd, multiply it by three and add one. Repeat. The conjecture says you will always reach 1.</p>
+    </section>
+
+    <section class="section-wrap section-block" id="explore">
+      <div class="section-heading"><div><p class="eyebrow">01 / INTERACTIVE EXPLORER</p><h2>Watch a number unfold.</h2></div><p>Exact integer arithmetic. Your browser computes this trajectory locally.</p></div>
+      <div class="explorer-panel">
+        <div class="explorer-controls">
+          <label for="start-number">Starting number</label>
+          <div class="input-row"><input id="start-number" type="text" inputmode="numeric" value="27" autocomplete="off" spellcheck="false"><button id="run-button" class="button primary">Explore <span>→</span></button></div>
+          <div class="control-meta"><label for="step-limit">Step limit <output id="step-limit-value">500</output></label><input id="step-limit" type="range" min="25" max="2000" step="25" value="500"></div>
+          <div class="playback"><button id="play-button" class="button secondary" disabled>▶ Play</button><button id="step-button" class="button secondary" disabled>Step</button><button id="reset-button" class="button ghost" disabled>Reset</button></div>
+          <p id="explorer-message" class="helper" role="status" aria-live="polite">Enter a positive integer to begin. Try 27.</p>
+          <div class="rule-card"><b>THE RULE</b><span>Even: n ÷ 2</span><span>Odd: 3n + 1</span></div>
+        </div>
+        <div class="explorer-visual">
+          <div class="metric-row">
+            <div class="metric"><span>STEPS</span><strong id="metric-steps">—</strong></div>
+            <div class="metric"><span>PEAK</span><strong id="metric-peak">—</strong></div>
+            <div class="metric"><span>STATUS</span><strong id="metric-status" class="status-text">READY</strong></div>
+          </div>
+          <div class="chart-wrap"><canvas id="trajectory-chart" role="img" aria-label="Trajectory chart will appear after calculating a starting number"></canvas><div class="chart-axis"><span>START</span><span>ITERATIONS →</span><span>END / LIMIT</span></div></div>
+          <div class="sequence-head"><span>TRAJECTORY</span><button id="copy-button" class="text-button" disabled>Copy sequence ↗</button></div>
+          <div id="sequence" class="sequence" aria-live="polite">Your sequence will appear here.</div>
+        </div>
+      </div>
+      <p class="disclaimer"><span>ⓘ</span> Reaching 1 for a tested starting value is a finite observation, not a proof that every positive integer reaches 1. Reaching the step limit says nothing about what happens afterward.</p>
+    </section>
+
+    <section class="section-wrap section-block" id="lab">
+      <div class="section-heading"><div><p class="eyebrow">02 / SPATIAL PLAYGROUND</p><h2>See the structure differently.</h2></div><p>A first spatial view of the selected trajectory. Select a point to inspect its iteration.</p></div>
+      <div class="spatial-panel">
+        <div class="spatial-copy"><span class="tag">3D PREVIEW · INTERACTIVE</span><h3>A trajectory,<br>in another dimension.</h3><p>This foundation uses a lightweight perspective projection. A later 3D milestone will add a full navigable scene, camera controls and larger research datasets.</p><div class="spatial-legend"><span><i class="dot cyan"></i>Trajectory</span><span><i class="dot violet"></i>Selected point</span></div><p id="point-detail" class="point-detail">Run an experiment, then select a point in the scene.</p></div>
+        <div class="spatial-canvas-wrap"><canvas id="spatial-canvas" role="img" aria-label="Perspective visualization of the calculated Collatz trajectory"></canvas><div class="scene-hint">DRAG TO ROTATE · SCROLL TO ZOOM</div></div>
+      </div>
+    </section>
+
+    <section class="section-wrap section-block" id="research">
+      <div class="section-heading"><div><p class="eyebrow">03 / THE RESEARCH</p><h2>Curiosity, with rigor.</h2></div><p>Explore the work while keeping every result in its proper evidence category.</p></div>
+      <div class="research-grid">
+        <a class="research-card" href="https://github.com/mishaelkeidar/collatz-lab/blob/main/STATUS.md"><span class="card-index">A / CLAIM LEDGER</span><h3>What is known?</h3><p>Documented claims, exact hypotheses, evidence classes and limitations.</p><span class="card-arrow">Open status ledger ↗</span></a>
+        <a class="research-card" href="https://github.com/mishaelkeidar/collatz-lab/tree/main/collatz-lean"><span class="card-index">B / FORMALIZATION</span><h3>Proofs in Lean.</h3><p>Formal definitions, lemmas and conditional theorems checked by Lean 4.</p><span class="card-arrow">Explore Lean files ↗</span></a>
+        <a class="research-card" href="https://github.com/mishaelkeidar/collatz-lab/tree/main/experiments"><span class="card-index">C / EXPERIMENTS</span><h3>Reproducible computation.</h3><p>Finite searches, scripts, reports and the boundaries of computational evidence.</p><span class="card-arrow">Browse experiments ↗</span></a>
+      </div>
+      <div class="integrity-banner"><span class="integrity-icon">!</span><div><b>Research integrity comes first.</b><p>No proof of the Collatz conjecture is claimed. Conditional bounds, finite computations, paper arguments and Lean-verified statements are not interchangeable.</p></div><a href="https://github.com/mishaelkeidar/collatz-lab/blob/main/STATUS.md">Read full status ↗</a></div>
+    </section>
+  </main>
+  <footer class="footer section-wrap"><a class="brand" href="#home"><span class="brand-mark">C</span><span>COLLATZ <b>LAB</b></span></a><span>Computational mathematics · Lean 4 formalization</span><a href="https://github.com/mishaelkeidar/collatz-lab">View repository ↗</a></footer>
+  <script src="./app.js"></script>
+</body>
+</html>
