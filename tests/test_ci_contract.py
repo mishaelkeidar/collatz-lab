@@ -46,16 +46,16 @@ class CIContractTests(unittest.TestCase):
         self.assertIn("exit 1", block)
 
     def test_feature_branches_are_checked_by_pr_not_duplicate_push_runs(self) -> None:
-        start = self.workflow.index("\\non:")
-        end = self.workflow.index("\\npermissions:")
+        start = self.workflow.index("\non:")
+        end = self.workflow.index("\npermissions:")
         triggers = self.workflow[start:end]
         push = triggers.split("  pull_request:", 1)[0]
         pull_request = triggers.split("  pull_request:", 1)[1].split(
             "  workflow_dispatch:", 1
         )[0]
-        self.assertIn("  push:\\n    branches:\\n      - main", push)
+        self.assertIn("  push:\n    branches:\n      - main", push)
         self.assertIn(
-            "  pull_request:\\n    branches:\\n      - main", pull_request
+            "  pull_request:\n    branches:\n      - main", pull_request
         )
         self.assertIn("  workflow_dispatch:", triggers)
 
