@@ -159,7 +159,7 @@ flowchart TD
 - **Lean safeguards:** bounded build execution, diagnostics, proof-integrity checks, and performance-policy validation.
 - **Protected main:** changes flow through pull requests and required checks.
 
-See [CI workflow](.github/workflows/ci.yml), [CI architecture notes](docs/CI_ARCHITECTURE.md), and [Actions history](https://github.com/mishaelkeidar/collatz-lab/actions).
+See [CI workflow](.github/workflows/ci.yml), [Website architecture](docs/WEBSITE_PRODUCT_SPEC.md), and [Actions history](https://github.com/mishaelkeidar/collatz-lab/actions).
 
 ## 🗺️ Repository map
 
