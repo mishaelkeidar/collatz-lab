@@ -80,6 +80,59 @@ def run_guard(home: Path, runner_temp: Path, child_pid_file: Path,
     return status
 
 
+
+def test_failed_target_does_not_skip_following_target(root: Path) -> None:
+    home = root / "target-home"
+    runner_temp = root / "target-runner-temp"
+    runner_temp.mkdir()
+    fake_bin = home / ".elan" / "bin"
+    fake_bin.mkdir(parents=True)
+    target_log = root / "targets.log"
+    fake_lake = fake_bin / "lake"
+    fake_lake.write_text(
+        "#!/bin/bash\n"
+        "set -euo pipefail\n"
+        "printf '%s\\n' \"$2\" >> \"$FAKE_TARGET_LOG\"\n"
+        "case \"$2\" in\n"
+        "  fail-target) exit 17 ;;\n"
+        "  recover-target) exit 0 ;;\n"
+        "  *) exit 99 ;;\n"
+        "esac\n",
+        encoding="utf-8",
+    )
+    fake_lake.chmod(0o755)
+
+    env = dict(os.environ)
+    env.update({
+        "HOME": str(home),
+        "RUNNER_TEMP": str(runner_temp),
+        "FAKE_TARGET_LOG": str(target_log),
+        "PATH": str(fake_bin) + os.pathsep + "/usr/bin:/bin",
+    })
+    log_path = runner_temp / "multi-target.log"
+    result = subprocess.run(
+        [sys.executable, str(GUARD), "--build", "fail-target", "recover-target",
+         "--timeout", "5", "--mem-gb", "8", "--log", str(log_path)],
+        cwd=ROOT, env=env, text=True, capture_output=True, timeout=30,
+    )
+    if result.returncode == 0:
+        raise SystemExit("FAIL: failed target unexpectedly produced a successful build")
+    if target_log.read_text(encoding="utf-8").splitlines() != [
+        "fail-target", "recover-target"
+    ]:
+        raise SystemExit("FAIL: a failed target prevented the next target from running")
+
+    report = json.loads(
+        (runner_temp / "collatz-lean-perf-report.json").read_text(encoding="utf-8")
+    )
+    statuses = [run["status"] for run in report["runs"]]
+    if statuses != ["exit 17", "ok"]:
+        raise SystemExit(f"FAIL: unexpected per-target recovery statuses: {statuses!r}")
+    log = log_path.read_text(encoding="utf-8")
+    if "fail-target: exit 17" not in log or "recover-target: ok" not in log:
+        raise SystemExit("FAIL: multi-target build log did not preserve both outcomes")
+
+
 def main() -> int:
     with tempfile.TemporaryDirectory(prefix="collatz-lean-guard-test-") as temp:
         root = Path(temp)
@@ -98,6 +151,8 @@ def main() -> int:
         )
         if not memory_status.startswith("MEMORY LIMIT"):
             raise SystemExit(f"FAIL: memory test produced status {memory_status!r}")
+
+        test_failed_target_does_not_skip_following_target(root)
 
     print("PASS: timeout and process-tree memory limits terminate fake lake and child processes")
     return 0
