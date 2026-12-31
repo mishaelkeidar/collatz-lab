@@ -49,13 +49,9 @@ class CIContractTests(unittest.TestCase):
         start = self.workflow.index("\non:")
         end = self.workflow.index("\npermissions:")
         triggers = self.workflow[start:end]
-        push = triggers.split("  pull_request:", 1)[0]
-        pull_request = triggers.split("  pull_request:", 1)[1].split(
-            "  workflow_dispatch:", 1
-        )[0]
-        self.assertIn("  push:\n    branches:\n      - main", push)
+        self.assertIn("  push:\n    branches:\n      - main", triggers)
         self.assertIn(
-            "  pull_request:\n    branches:\n      - main", pull_request
+            "  pull_request:\n    branches:\n      - main", triggers
         )
         self.assertIn("  workflow_dispatch:", triggers)
 
