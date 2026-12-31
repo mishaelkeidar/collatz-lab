@@ -29,12 +29,14 @@ What this tool does
    report; the tool never moves or edits proof code automatically.
 
 2. Controlled build (`--build [TARGET ...]`): runs `lake build` under a
-   hard wall-clock timeout and a proportional-memory watchdog, in its own process
-   group so a runaway compile is killed whole.  Times each target,
-   writes a performance report (stdout + data/lean_perf_report.json),
+   hard wall-clock timeout and a sampled process-tree memory watchdog (PSS,
+   with RSS fallback; sampled every 5 seconds). It runs in its own process
+   group so a detected overrun can be killed as a group. The memory watchdog
+   is sampled, not an OS-enforced hard cgroup limit. Times each target,
+   writes a performance report to `$RUNNER_TEMP` (or `/tmp` outside CI),
    and compares against data/lean_perf_baseline.json when present,
-   flagging material regressions (>3x slower and >120 s additional time).  `--update-baseline`
-   records the current timings as the new baseline.
+   flagging material regressions (>3x slower AND >120 s additional time).
+   `--update-baseline` records the current timings as the new baseline.
 
 The guard NEVER modifies, removes or weakens proofs.  It only detects,
 warns, recommends, and stops over-limit compile processes.  Every
