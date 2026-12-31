@@ -328,7 +328,7 @@ def controlled_build(targets: list[str], timeout: int, mem_gb: float,
 
     def limits():
         # NOTE: RLIMIT_AS breaks Lean (it mmaps gigabytes of oleans);
-        # memory is enforced by the RSS watchdog below instead.
+        # memory is enforced by the PSS process-tree watchdog below instead.
         os.setsid()
 
     def tree_memory_kb(root_pid: int) -> int:
@@ -385,6 +385,8 @@ def controlled_build(targets: list[str], timeout: int, mem_gb: float,
 
     if timeout <= 0 or mem_gb <= 0:
         raise ValueError("timeout and mem-gb must be positive")
+    if not Path("/proc").is_dir():
+        raise RuntimeError("controlled build requires Linux /proc for memory monitoring")
     log_path.parent.mkdir(parents=True, exist_ok=True)
     log_path.write_text("", encoding="utf-8")
     runs = []
@@ -476,7 +478,7 @@ def main() -> int:
     ap.add_argument("--timeout", type=int, default=900,
                     help="per-target wall-clock limit, seconds (default 900)")
     ap.add_argument("--mem-gb", type=float, default=5.0,
-                    help="memory rlimit per build, GB (default 5)")
+                    help="PSS process-tree memory budget per build, GB (default 5)")
     ap.add_argument("--update-baseline", action="store_true")
     ap.add_argument("--log", type=Path, default=Path("/tmp/collatz-lean-build.log"),
                     help="write complete controlled-build output to this file")
