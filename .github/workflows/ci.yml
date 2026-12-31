@@ -48,7 +48,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          if ! lake exe cache get; then
+          if ! timeout 900s lake exe cache get; then
             echo "::warning::Mathlib cache retrieval failed; the controlled source build will continue."
           fi
 
