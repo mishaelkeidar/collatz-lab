@@ -41,15 +41,20 @@ jobs:
           test -s website/index.html
           test -s website/styles.css
           test -s website/app.js
+          test -s website/spatial.js
           test -s website/data/claims.json
           test -s website/data/metrics.json
           test -s website/dashboard.html
           test -s website/dashboard.js
           node --check website/dashboard.js
+          node --check website/spatial.js
+          node --check website/app.js
           grep -q '<main' website/index.html
           grep -q 'id="main"' website/index.html
           grep -q 'id="claims"' website/index.html
           grep -q 'prefers-reduced-motion' website/styles.css
+          grep -q 'id="spatial-mode"' website/index.html
+          grep -q 'id="spatial-fallback"' website/index.html
           python3 - <<'PY'
           import json
           from pathlib import Path
