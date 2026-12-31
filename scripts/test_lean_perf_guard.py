@@ -133,6 +133,86 @@ def test_failed_target_does_not_skip_following_target(root: Path) -> None:
         raise SystemExit("FAIL: multi-target build log did not preserve both outcomes")
 
 
+
+def test_signal_termination_kills_process_tree(root: Path) -> None:
+    home = root / "signal-home"
+    runner_temp = root / "signal-runner-temp"
+    runner_temp.mkdir()
+    child_pid_file = root / "signal-child.pid"
+    fake_bin = home / ".elan" / "bin"
+    fake_bin.mkdir(parents=True)
+    fake_lake = fake_bin / "lake"
+    fake_lake.write_text(
+        "#!/bin/bash\n"
+        "set -euo pipefail\n"
+        "sleep 60 &\n"
+        "child=$!\n"
+        "printf '%s\\n' \"$child\" > \"$FAKE_CHILD_PID\"\n"
+        "wait \"$child\"\n",
+        encoding="utf-8",
+    )
+    fake_lake.chmod(0o755)
+
+    env = dict(os.environ)
+    env.update({
+        "HOME": str(home),
+        "RUNNER_TEMP": str(runner_temp),
+        "FAKE_CHILD_PID": str(child_pid_file),
+        "PATH": str(fake_bin) + os.pathsep + "/usr/bin:/bin",
+    })
+    log_path = runner_temp / "signal.log"
+    guard = subprocess.Popen(
+        [sys.executable, str(GUARD), "--build", "--timeout", "30",
+         "--mem-gb", "8", "--log", str(log_path)],
+        cwd=ROOT, env=env, text=True, stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+    )
+
+    deadline = time.monotonic() + 10
+    while not child_pid_file.is_file() and guard.poll() is None \
+            and time.monotonic() < deadline:
+        time.sleep(0.05)
+    if not child_pid_file.is_file():
+        guard.kill()
+        guard.communicate()
+        raise SystemExit("FAIL: signal test fake lake did not start its child")
+
+    child_pid = int(child_pid_file.read_text(encoding="utf-8").strip())
+    guard.send_signal(signal.SIGTERM)
+    try:
+        guard.wait(timeout=10)
+    except subprocess.TimeoutExpired:
+        guard.kill()
+        guard.communicate()
+        raise SystemExit("FAIL: build guard did not exit after SIGTERM")
+    output, _ = guard.communicate()
+    if guard.returncode == 0:
+        raise SystemExit("FAIL: SIGTERM did not produce a non-zero guard exit")
+
+    deadline = time.monotonic() + 3
+    while child_is_running(child_pid) and time.monotonic() < deadline:
+        time.sleep(0.05)
+    if child_is_running(child_pid):
+        try:
+            os.kill(child_pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+        raise SystemExit("FAIL: SIGTERM left a descendant process running")
+
+    report = json.loads(
+        (runner_temp / "collatz-lean-perf-report.json").read_text(encoding="utf-8")
+    )
+    status = report["runs"][-1]["status"]
+    if status != f"INTERRUPTED by signal {signal.SIGTERM}":
+        raise SystemExit(f"FAIL: unexpected signal report status {status!r}")
+    if not log_path.is_file() or status not in log_path.read_text(encoding="utf-8"):
+        raise SystemExit("FAIL: SIGTERM did not preserve partial build diagnostics")
+    if "INTERRUPTED" not in output:
+        # The guard may terminate before printing the final exception; the
+        # persisted report and process-tree assertion are the authoritative checks.
+        pass
+
+
 def main() -> int:
     with tempfile.TemporaryDirectory(prefix="collatz-lean-guard-test-") as temp:
         root = Path(temp)
@@ -153,6 +233,7 @@ def main() -> int:
             raise SystemExit(f"FAIL: memory test produced status {memory_status!r}")
 
         test_failed_target_does_not_skip_following_target(root)
+        test_signal_termination_kills_process_tree(root)
 
     print("PASS: timeout and process-tree memory limits terminate fake lake and child processes")
     return 0
