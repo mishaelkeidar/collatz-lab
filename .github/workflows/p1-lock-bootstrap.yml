@@ -9,7 +9,6 @@ on:
       - requirements.in
       - requirements.lock
       - requirements.txt
-      - .github/workflows/p1-lock-bootstrap.yml
   pull_request:
     branches:
       - main
@@ -18,7 +17,7 @@ on:
       - requirements.in
       - requirements.lock
       - requirements.txt
-      - .github/workflows/p1-lock-bootstrap.yml
+  workflow_dispatch:
 
 permissions:
   contents: read
