@@ -164,8 +164,7 @@ def test_signal_termination_kills_process_tree(root: Path) -> None:
     guard = subprocess.Popen(
         [sys.executable, str(GUARD), "--build", "--timeout", "30",
          "--mem-gb", "8", "--log", str(log_path)],
-        cwd=ROOT, env=env, text=True, stdout=subprocess.PIPE,
-        stderr=subprocess.STDOUT,
+        cwd=ROOT, env=env, stdout=subprocess.DEVNULL,
     )
 
     deadline = time.monotonic() + 10
@@ -231,7 +230,7 @@ def main() -> int:
         test_failed_target_does_not_skip_following_target(root)
         test_signal_termination_kills_process_tree(root)
 
-    print("PASS: timeout and process-tree memory limits terminate fake lake and child processes")
+    print("PASS: timeout, memory, failure recovery, and SIGTERM process-tree cleanup")
     return 0
 
 
