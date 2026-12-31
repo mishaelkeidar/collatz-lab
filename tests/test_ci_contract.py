@@ -36,7 +36,7 @@ class CIContractTests(unittest.TestCase):
         self.assertRegex(block, r"(?m)^\s+needs: portable-tests$")
         self.assertRegex(block, r"(?m)^\s+if: always\(\)$")
         aggregate_step = block.split("      - name: Require cross-platform checks", 1)[1].split("      - name: Checkout", 1)[0]
-        self.assertIn("if: always()", aggregate_step)
+        self.assertIn("if: ${{ !cancelled() }}", aggregate_step)
         self.assertIn(
             "PORTABLE_RESULT: ${{ needs.portable-tests.result }}", block
         )
