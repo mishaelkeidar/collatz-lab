@@ -19,7 +19,9 @@ The project has two connected entry points: an approachable interactive explorer
 
 | Start here | What you'll find |
 |---|---|
-| **[Website preview — current development branch](https://htmlpreview.github.io/?https://github.com/mishaelkeidar/collatz-lab/blob/feat/collatz-lab-explorer-foundation/website/index.html)** | View the in-progress interactive site without waiting for a merge (external HTMLPreview service). |\n| **[Website source](https://github.com/mishaelkeidar/collatz-lab/tree/feat/collatz-lab-explorer-foundation/website)** | Browse the current HTML, styles, scripts and claim snapshot. |\n| **[Published website](https://mishaelkeidar.github.io/collatz-lab/)** | Public GitHub Pages site after the website PR is merged and Pages is enabled. |
+| **[Website preview — current development branch](https://htmlpreview.github.io/?https://github.com/mishaelkeidar/collatz-lab/blob/feat/collatz-lab-explorer-foundation/website/index.html)** | View the in-progress interactive site without waiting for a merge (external HTMLPreview service). |
+| **[Website source](https://github.com/mishaelkeidar/collatz-lab/tree/feat/collatz-lab-explorer-foundation/website)** | Browse the current HTML, styles, scripts and claim snapshot. |
+| **[Published website](https://mishaelkeidar.github.io/collatz-lab/)** | Public GitHub Pages site after the website PR is merged and Pages is enabled. |
 | **[Research status](STATUS.md)** | The canonical claim ledger, evidence classes, dependencies and mathematical caveats. |
 | **[Website architecture](docs/WEBSITE_PRODUCT_SPEC.md)** | Product vision, data contracts, accessibility and delivery roadmap. |
 | **[CI workflow](https://github.com/mishaelkeidar/collatz-lab/actions/workflows/ci.yml)** | Required engineering checks and their run history. |
