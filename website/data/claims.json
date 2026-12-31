@@ -1,0 +1,193 @@
+{
+  "schema_version": "1.0.0",
+  "snapshot_kind": "curated_status_snapshot",
+  "source": {
+    "file": "STATUS.md",
+    "ref": "main",
+    "commit": "c16b89e9ff75042d8c987eedc13164a44c3af8d1",
+    "last_reviewed": "2026-12-30",
+    "note": "Curated from the canonical status ledger. STATUS.md remains authoritative; review this snapshot whenever that file changes."
+  },
+  "claims": [
+    {
+      "id": "mloc-92",
+      "title": "m_loc ≥ 92 for a non-trivial cycle",
+      "category": "conditional-lean",
+      "status_label": "Lean-verified + cited-conditional",
+      "evidence": [
+        "lean_verified",
+        "cited_conditional"
+      ],
+      "summary": "The repository records a Lean theorem deriving this bound from explicitly stated external verification and Simons–de Weger inputs.",
+      "caveats": [
+        "Depends on the cited 2^71 verification and the cited Simons–de Weger inputs, including their upper-bound formula.",
+        "The claim is conditional on those inputs; Lean formalization does not independently prove the external verification.",
+        "Read STATUS.md and REFERENCES.md for exact interfaces and source qualifications."
+      ],
+      "artifacts": [
+        {
+          "label": "Canonical claim ledger",
+          "path": "STATUS.md"
+        },
+        {
+          "label": "References and cited inputs",
+          "path": "REFERENCES.md"
+        }
+      ]
+    },
+    {
+      "id": "mloc-93",
+      "title": "m_loc ≥ 93",
+      "category": "conditional-lean",
+      "status_label": "Lean-verified + cited-conditional + one paper input",
+      "evidence": [
+        "lean_verified",
+        "cited_conditional",
+        "paper_input"
+      ],
+      "summary": "The repository records a Lean composition theorem for the 93 bound, conditional on the cited 92-level inputs and the additional hTwin92 paper input.",
+      "caveats": [
+        "The additional hTwin92 window-T input is a paper argument, not a Lean theorem.",
+        "The status ledger records a Lean location-level equivalence with the Hercher/SdW m notation; the K+L extension bridge is paper-level.",
+        "This is not an unconditional cycle exclusion or a proof of the Collatz conjecture."
+      ],
+      "artifacts": [
+        {
+          "label": "Canonical claim ledger",
+          "path": "STATUS.md"
+        },
+        {
+          "label": "References and cited inputs",
+          "path": "REFERENCES.md"
+        }
+      ]
+    },
+    {
+      "id": "mloc-94",
+      "title": "m_loc ≥ 94",
+      "category": "conditional-computation",
+      "status_label": "Conditional · not Lean-verified · novelty unestablished",
+      "evidence": [
+        "finite_computation",
+        "paper_proof",
+        "cited_conditional"
+      ],
+      "summary": "The status ledger presents this as a conditional consequence combining exhaustive finite computations, paper arguments and cited inputs.",
+      "caveats": [
+        "The K=q exclusion uses a corrected exhaustive computation with 5,030,331 nodes and zero survivors; the ledger explicitly says there is no Lean certificate for this computation.",
+        "The combined result depends on paper-level arguments and the cited verification/input set.",
+        "It is not a Lean theorem and is not claimed as novel; a June 2026 Zenodo preprint by Wang is noted as a prior claim whose validity has not been verified."
+      ],
+      "artifacts": [
+        {
+          "label": "Canonical claim ledger",
+          "path": "STATUS.md"
+        },
+        {
+          "label": "Track A computation report",
+          "path": "reports/track-a/trackA_kq93_2026-12-30_night.md"
+        }
+      ]
+    },
+    {
+      "id": "odd-cycle-bound",
+      "title": "K ≥ 72,057,431,991 odd elements in a non-trivial cycle",
+      "category": "paper-computation",
+      "status_label": "Paper proof + exact computation + cited condition",
+      "evidence": [
+        "paper_proof",
+        "finite_computation",
+        "cited_conditional"
+      ],
+      "summary": "A rational-arithmetic Farey/fraction argument and exact computation establish the recorded bound, conditional on the cited 2^71 verification.",
+      "caveats": [
+        "The ledger explicitly says this is not the literature record: Hercher Corollary 29 together with Bařina already gives K > 1.375×10^11 as a cited result.",
+        "A temporary 2^73 verification claim is hypothetical and is not an input to any theorem."
+      ],
+      "artifacts": [
+        {
+          "label": "Canonical claim ledger",
+          "path": "STATUS.md"
+        },
+        {
+          "label": "Track A report",
+          "path": "reports/track-a/trackA_2026-12-29_am.md"
+        }
+      ]
+    },
+    {
+      "id": "negative-cycles",
+      "title": "Three known negative cycles",
+      "category": "lean",
+      "status_label": "Lean-verified existence and minimal periods",
+      "evidence": [
+        "lean_verified"
+      ],
+      "summary": "The existence and minimal periods of the three listed negative cycles are formally checked in NegativeCycles.lean.",
+      "caveats": [
+        "The assertion that no other negative cycles exist is explicitly marked as a conjecture, not a proved result.",
+        "These are negative-integer cycles and do not settle the positive-integer Collatz conjecture."
+      ],
+      "artifacts": [
+        {
+          "label": "Canonical claim ledger",
+          "path": "STATUS.md"
+        },
+        {
+          "label": "Lean formalization",
+          "path": "collatz-lean/Collatz/NegativeCycles.lean"
+        }
+      ]
+    },
+    {
+      "id": "finite-search",
+      "title": "Search through 10^10",
+      "category": "finite",
+      "status_label": "Finite computation only",
+      "evidence": [
+        "finite_computation"
+      ],
+      "summary": "The repository records a finite computational search up to 10^10; this is not a proof for all positive integers.",
+      "caveats": [
+        "The checkpoint is not a certificate that every value in the interval reached 1 independently of the run.",
+        "The status ledger notes a non-atomic checkpoint limitation.",
+        "Finite verification of a range cannot exclude a larger counterexample."
+      ],
+      "artifacts": [
+        {
+          "label": "Canonical claim ledger",
+          "path": "STATUS.md"
+        },
+        {
+          "label": "Search implementation",
+          "path": "src/search.c"
+        }
+      ]
+    },
+    {
+      "id": "collatz-open",
+      "title": "The Collatz conjecture",
+      "category": "open",
+      "status_label": "Open · no proof claimed",
+      "evidence": [
+        "open"
+      ],
+      "summary": "The project has not proved the conjecture and has not ruled out a single divergent positive-integer trajectory.",
+      "caveats": [
+        "Conditional lower bounds for non-trivial cycles do not settle the possibility of divergent trajectories.",
+        "Obstructions to particular proof methods do not prove that a divergent trajectory exists or cannot exist.",
+        "No novelty claim is made; the literature review remains incomplete."
+      ],
+      "artifacts": [
+        {
+          "label": "Canonical claim ledger",
+          "path": "STATUS.md"
+        },
+        {
+          "label": "Research references",
+          "path": "REFERENCES.md"
+        }
+      ]
+    }
+  ]
+}
