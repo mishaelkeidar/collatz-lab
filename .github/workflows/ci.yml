@@ -2,6 +2,8 @@ name: CI
 
 on:
   push:
+    branches:
+      - main
   pull_request:
   workflow_dispatch:
 
@@ -136,6 +138,7 @@ jobs:
           persist-credentials: false
 
       - name: Restore Lean and Mathlib build cache
+        id: lean-cache
         uses: actions/cache@0400d5f644dc74513175e3cd8d07132dd4860809 # v4.2.4
         with:
           path: |
@@ -165,6 +168,7 @@ jobs:
         run: cat collatz-lean/lean-toolchain
 
       - name: Fetch missing Mathlib cache entries
+        if: steps.lean-cache.outputs.cache-hit != 'true'
         working-directory: collatz-lean
         shell: bash
         run: |
