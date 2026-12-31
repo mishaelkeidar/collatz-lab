@@ -234,6 +234,14 @@ jobs:
             echo "::error::Repository integrity gates did not succeed: $REPOSITORY_RESULT"
             exit 1
           }
+          [[ "$RUN_PYTHON" == "true" || "$RUN_PYTHON" == "false" ]] || {
+            echo "::error::Python validation scope output is missing or invalid."
+            exit 1
+          }
+          [[ "$RUN_LEAN" == "true" || "$RUN_LEAN" == "false" ]] || {
+            echo "::error::Lean validation scope output is missing or invalid."
+            exit 1
+          }
           if [[ "$RUN_PYTHON" == "true" && "$PYTHON_RESULT" != "success" ]]; then
             echo "::error::Python validation was required but did not succeed: $PYTHON_RESULT"
             exit 1
