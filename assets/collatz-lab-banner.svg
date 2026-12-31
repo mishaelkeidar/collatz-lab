@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="520" viewBox="0 0 1600 520" role="img" aria-labelledby="title desc">
+<title id="title">Collatz Lab</title>
+<desc id="desc">A dark scientific banner showing an abstract Collatz trajectory descending through glowing mathematical nodes.</desc>
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#07111f"/><stop offset=".55" stop-color="#101b32"/><stop offset="1" stop-color="#080d19"/></linearGradient>
+  <linearGradient id="line" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#55d6ff"/><stop offset=".55" stop-color="#8b7cff"/><stop offset="1" stop-color="#e0a6ff"/></linearGradient>
+  <radialGradient id="glow"><stop offset="0" stop-color="#62dfff" stop-opacity=".34"/><stop offset="1" stop-color="#62dfff" stop-opacity="0"/></radialGradient>
+  <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M48 0H0V48" fill="none" stroke="#9bb7d8" stroke-opacity=".08" stroke-width="1"/></pattern>
+  <filter id="blur"><feGaussianBlur stdDeviation="18"/></filter>
+  <filter id="soft"><feGaussianBlur stdDeviation="4"/></filter>
+</defs>
+<rect width="1600" height="520" fill="url(#bg)"/><rect width="1600" height="520" fill="url(#grid)"/>
+<circle cx="1240" cy="245" r="250" fill="url(#glow)" filter="url(#blur)"/>
+<g opacity=".22" stroke="#8ba9d2" fill="none"><path d="M900 40L1490 40M900 480L1490 480M960 0V520M1080 0V520M1200 0V520M1320 0V520M1440 0V520"/><circle cx="1240" cy="250" r="180"/><circle cx="1240" cy="250" r="125"/><circle cx="1240" cy="250" r="70"/></g>
+<g transform="translate(850 30)">
+<path d="M65 85L205 145L330 95L455 205L575 160L690 265L600 380L470 330L340 420L220 345L95 420L20 300L115 225L65 85" fill="none" stroke="url(#line)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".95"/>
+<path d="M65 85L205 145L330 95L455 205L575 160L690 265L600 380L470 330L340 420L220 345L95 420L20 300L115 225L65 85" fill="none" stroke="#6ddfff" stroke-width="16" opacity=".18" filter="url(#soft)"/>
+<g fill="#0c1b2e" stroke="#7be2ff" stroke-width="4"><circle cx="65" cy="85" r="13"/><circle cx="205" cy="145" r="10"/><circle cx="330" cy="95" r="12"/><circle cx="455" cy="205" r="14"/><circle cx="575" cy="160" r="10"/><circle cx="690" cy="265" r="15"/><circle cx="600" cy="380" r="11"/><circle cx="470" cy="330" r="13"/><circle cx="340" cy="420" r="9"/><circle cx="220" cy="345" r="13"/><circle cx="95" cy="420" r="10"/><circle cx="20" cy="300" r="12"/><circle cx="115" cy="225" r="9"/></g>
+<g fill="#c9f4ff" font-family="monospace" font-size="17" opacity=".75"><text x="43" y="55">n</text><text x="190" y="118">3n+1</text><text x="458" y="180">÷ 2ᵏ</text><text x="665" y="235">T(n)</text></g>
+</g>
+<g transform="translate(100 0)" fill="#f3f7ff">
+<text x="0" y="215" font-family="Arial,Helvetica,sans-serif" font-size="76" font-weight="700" letter-spacing="2">COLLATZ LAB</text>
+<rect x="2" y="245" width="170" height="4" rx="2" fill="#62dfff"/>
+<text x="0" y="292" font-family="Arial,Helvetica,sans-serif" font-size="25" fill="#b9c9df" letter-spacing="3">COMPUTATIONAL MATHEMATICS</text>
+<text x="0" y="338" font-family="Arial,Helvetica,sans-serif" font-size="21" fill="#8196b4">LEAN 4  ·  FORMAL VERIFICATION  ·  REPRODUCIBLE EXPERIMENTS</text>
+</g>
+<text x="100" y="465" font-family="monospace" font-size="15" fill="#6f86a8" letter-spacing="2">RESEARCH STATUS IS TRACKED EXPLICITLY — NO CLAIM OF A PROOF</text>
+</svg>
