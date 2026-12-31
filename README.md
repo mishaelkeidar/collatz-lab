@@ -1,97 +1,102 @@
-# Collatz project — ניסיון הוכחה להשערת קולץ
+# Collatz Lab
 
-נפתח 28 בדצמבר 2026. **אין כאן הוכחה של השערת קולץ,
-ואין טענת חידוש (novelty) שנבדקה מול הספרות.** זהו יומן מחקר מצטבר:
-כל טענה מסומנת כמוכחת (על נייר / ב־Lean), מותנית בקלטים מצוטטים,
-מחושבת, או רעיון/היוריסטיקה. מסלול בורח יחיד לא נשלל.
+**Computational experiments and formal verification around the Collatz conjecture.**
 
-## איפה להתחיל
+[![CI](https://github.com/mishaelkeidar/collatz-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/mishaelkeidar/collatz-lab/actions/workflows/ci.yml)
+[![Lean 4](https://img.shields.io/badge/Lean-4-7F52FF?logo=lean)](https://lean-lang.org/)
+[![Mathlib](https://img.shields.io/badge/Mathlib-v4.37.1-blue)](https://github.com/leanprover-community/mathlib4)
 
-| קובץ | מה יש בו |
+> **Research status:** This repository does not contain a proof of the Collatz conjecture. No single divergent trajectory has been ruled out, and the novelty of the reported results has not been established through a complete literature review.
+
+Collatz Lab is a research workspace for studying the dynamics of the accelerated Collatz map, investigating possible non-trivial cycles, formalizing conditional arguments in Lean 4, and maintaining reproducible computational experiments. Claims are deliberately separated by evidence level: formally verified, proved on paper, finite computation, conditional on cited inputs, or heuristic.
+
+---
+
+## Research snapshot
+
+The current claim ledger is maintained in **[STATUS.md](STATUS.md)**. The summary below is not a replacement for its precise hypotheses and caveats.
+
+| Result | Evidence status | Essential qualification |
+|---|---|---|
+| m_loc ≥ 92 for a non-trivial cycle | Lean-verified, conditional | Depends on cited verification and Simons–de Weger inputs. |
+| m_loc ≥ 93 for a non-trivial cycle | Lean-verified, conditional, plus one paper input | The remaining paper input is hTwin92; cited inputs and exact interfaces are documented in STATUS.md. |
+| m_loc ≥ 94 | Conditional, not Lean-verified | Depends on finite exhaustive computation, paper arguments, and cited inputs; not established as novel. |
+| Selected structural and obstruction results | Mixed: paper proofs / Lean / computation | Each result has its own scope; obstruction of a proof method is not exclusion of divergent trajectories. |
+| Search through 10^10 | Finite computation only | A finite search is not a proof of the conjecture. |
+
+Here m_loc is the number of terminating-run blocks in a cycle under the repository's accelerated-map convention. The Lean formalization of the location-level equivalence with the corresponding m-count is recorded in MlocEquivalence.lean; see STATUS.md and REFERENCES.md for the exact convention and qualifications.
+
+**Do not cite a headline bound without reading its assumptions.** In particular, the m_loc ≥ 94 statement is not a Lean theorem, and none of the bounds proves the Collatz conjecture.
+
+## Start here
+
+| File or directory | Purpose |
 |---|---|
-| `proof_notes.md` | היומן האחד (4,166 שורות נכון לערב 30.12.2026). **קראו מהסוף להתחלה** — תחילת הקובץ היא סטטוס מ־28.12 ואינה מעודכנת. |
-| `SYSTEM.md` | שיטת העבודה: מפגשים, שלושה מסלולים, כללי כנות. |
-| `next_session_queue.md` | שאלות פתוחות למפגש הבא. |
-| `reports/triage_50_2026-12-30.md` | מיון 50 כיווני מחקר מול היומן בלבד (לא מול הספרות). |
-| `reports/literature_50_2026-12-30.md` | בדיקת ספרות ממוקדת (~10 כיוונים, 15 חיפושים); לא בדיקת חדשנות. |
-| `reports/track-a/`, `reports/track-b/`, `reports/track-c/` | דוחות מפגש/נושא לפי מסלול (96 קבצי `.md` במסלולים נכון לערב 30.12.2026: ‏34/32/30; 104 בכל `reports/`). |
-| `experiments/`, `experiments/track-a/`, `experiments/track-b/`, `experiments/track-c/` | סקריפטי ניסויים ובדיקות (76 קבצי `.py` + 2 קבצי `.c` נכון לערב 30.12.2026). |
-| `src/` | `collatz.py`, `cycle_check.py`, `search.c` — כלי הבסיס והחיפוש החישובי. |
-| `data/` | קבצי תוצאות ו־checkpoint (9 קבצים נכון לערב 30.12.2026), כולל `data/search_checkpoint.txt` מהחיפוש עד 10^10. |
-| `collatz-lean/` | פרויקט Lean 4 / Mathlib v4.37.1 (36 מודולים + שורש, 18,540 שורות נכון לערב 30.12.2026). |
-| `scripts/` | שערי בדיקה: `lean_perf_guard.py`, `check_proof_integrity.py`, `regression_checks.py`. |
-| `reports/track-c/trackC_audit_2026-12-30.md` | ביקורת עצמאית: נכונות, חישוב, תיעוד, הערכת פרסום. |
-| `reports/ARCHITECTURE_AUDIT_2026-12-30.md` | ביקורת ארכיטקטורה מאוחדת (30.12): ממצאים מדורגים וסדר תיקונים. |
-| `REFERENCES.md` | מקור לכל קבוע/קלט מצוטט (Barina, Simons–de Weger, Hercher, Tao, Göransson), עם סימון לא־מאומת. |
-| `STATUS.md` | טבלת טענה → סטטוס (Lean/נייר/מחושב/מצוטט/היוריסטי) → ראיה, הערכה עצמאית ותוכנית בדיקת חידוש. |
-| `REPRODUCIBILITY.md`, `requirements.txt` | אינוונטר 69 סקריפטי Python + 3 C (נכון לבוקר 30.12.2026; נוספו סקריפטים מאז): תלויות, seeds, פלט צפוי, בדיקות רגרסיה. |
+| [STATUS.md](STATUS.md) | Canonical claim ledger: result, evidence class, dependencies, and caveats. Start here for the current mathematical status. |
+| [SYSTEM.md](SYSTEM.md) | Research workflow, session structure, tracks, and integrity rules. |
+| [REFERENCES.md](REFERENCES.md) | Sources for cited constants and external computational inputs. |
+| [REPRODUCIBILITY.md](REPRODUCIBILITY.md) | Environment, dependencies, experiment inventory, seeds, and expected checks. |
+| [proof_notes.md](proof_notes.md) | Chronological research notebook. Read the newest entries first. |
+| [next_session_queue.md](next_session_queue.md) | Open questions and proposed next investigations. |
+| [reports/](reports/) | Research reports, audits, track notes, and literature triage. |
+| [experiments/](experiments/) | Python experiments and verification scripts. |
+| [src/](src/) | Core Python/C utilities and computational search code. |
+| [collatz-lean/](collatz-lean/) | Lean 4 / Mathlib formalization. |
+| [scripts/](scripts/) | Repository integrity, regression, and performance checks. |
+| [data/](data/) | Computational outputs and search checkpoints. Treat checkpoints as research state, not as proof certificates. |
 
-## סטטוס התוצאות העיקריות (30.12.2026)
+## Repository map
 
-`m_loc` כאן: מספר הצעדים המסיימים־רצף (`2 ≤ accelExp`) במחזור אחד
-של המפה המואצת `T(x)=(3x+1)/2^{v₂(3x+1)}` על אי־זוגיים, כפי שהוא
-מוגדר ב־Lean כ־`#{j<K : 2 ≤ accelExp (x j)}`.
-**אזהרת שקילות:** בספרות (Hercher) ה־`m` של m-cycle הוא מספר
-המינימומים המקומיים; המיפוי על נייר (בלוק = רצף + צעד מסיים)
-מרמז שזהו אותו מספר, אבל שקילות ההגדרות לא נאמרה/הוכחה במקום
-אחד, ולכן אין לצטט `m_loc≥92/93` כחסם ספרות בלי הצהרת־שקילות
-מפורשת (ראו `REFERENCES.md`).
+- **Track A / B / C** organize complementary research directions and their reports.
+- **Lean formalization** captures selected definitions, lemmas, conditional theorems, and checkable certificates.
+- **Computational experiments** test finite cases, explore candidate structures, and reproduce specific calculations.
+- **Audits and references** record known limitations, dependencies, and literature checks.
 
-| טענה | סטטוס מדויק |
-|---|---|
-| `m_loc ≥ 92` | **Lean, מותנה** (`m_loc_ge_92_of_cited_inputs`): מודולו פתיחת Simons–de Weger, נוסחת החסם העליון שלהם, ו־`hmin`/`hpred` ב־`2^71` (על נייר: האימות המצוטט + אי־טריוויאליות המחזור). |
-| `m_loc ≥ 93` | **Lean, מותנה** (`m_loc_ge_93_of_cited` ב־`KqExclusion.lean`): כמו למעלה, **ועוד שני קלטי־נייר מפורשים** — `hKq92` (`m_loc=92 ⟹ K=q`) ו־`hTwin92` (חלון־T במינימום הקטן ביותר). החדשנות מול הספרות לא נבדקה. `hTwin92` הוחלש לממשק הקשור למחזור (`hn_mem`/`hsum_T`/`K=plateauK0`), וקיים משפט הרכבה אחד `m_loc_ge_93_of_standardVerification` (`Composition93.lean`) מהאימות המצוטט ואי־הטריוויאליות, עם `hmin`/`hpred` נגזרים בפנים; נותרו קלטי Simons–de Weger ושני קלטי־הנייר. |
-| המרת אימות סטנדרטי→מואץ | **Lean** (`VerificationConversion.lean`): `StandardVerification (2^71) → CitedVerification (2^71)`. ההרכבה המלאה למשפט אחד מהאימות המצוטט עד `m_loc≥93` היא `Composition93.lean` (ראו שורה למעלה). |
-| חסם־קטע של Hercher, Lemma 9 | הוכחו כאן על נייר ופורמלו ב־Lean (`SegmentBound.lean`, `HercherLemma9.lean`), מודולו אותם קלטים מצוטטים. נמצאו פערים/תיקונים להוכחות המודפסות של Hercher (משפט 21 ועוד) — ראו יומן 29.12. |
-| שלילת מחלקות פוטנציאל, דיכוטומיית אוטומט, עיוורון־סימן, חתימת שני־נקודות | **מוכח על נייר** (חלקו עם ביקורת עצמאית וקבועים מפורשים), לא ב־Lean. אלה תוצאות שליליות על שיטות הוכחה, לא שלילת מסלול בורח. |
-| אסימפטוטיקת זנב צפיפות/זמן־עצירה | מעורב: חלק מוכח, חלק מותאם/היוריסטי (למשל `c₂` אינו קבוע נקי). ראו סימוני הסטטוס ביומן בכל מפגש. |
-| חיפוש עד `10^10` | **חישוב בלבד, לא הוכחה**: `data/search_checkpoint.txt` = `10000000001 9780657630 1132 8528817511 18144594937356598024` (התחלה הבאה, שיא צעדים, שיא גובה). |
+The repository distinguishes a theorem proved inside Lean from a theorem whose hypotheses encode external results, a paper argument that has not been formalized, and a finite computation. These categories are not interchangeable.
 
-## קלטים מצוטטים (לא מוכחים כאן)
+## Reproduce
 
-1. **אימות חישובי**: כל `0 < n < 2^71` מגיע ל־1 (Bařina, 2025,
-   J. Supercomputing). פרטים מלאים ומעמד כל קבוע: `REFERENCES.md`.
-   דיווח `2^73` של Göransson הוא מעבר־ראשון זמני, לא שפיט,
-   ואינו קלט לשום משפט כאן.
-2. **פתיחת Simons–de Weger**: `m_loc ≤ 91 ⟹ 700000000000 ≤ K`
-   (בצורה החלשה שבה היא נצרכת ב־Lean).
-3. **חסם עליון Simons–de Weger**: `m_loc ≤ 91 ⟹ K < 1.4784·m_loc·(log₂3)^{m_loc}`.
-4. **שני קלטי־נייר** ל־93: `hKq92`, `hTwin92` (למעלה).
-   Hercher, arXiv:2201.00406v3, הוא המקור למנגנון הבלוקים;
-   החסם שלו `m ≥ 92` אינו מצוטט כתוצאה — הוא נגזר כאן מחדש
-   מודולו 1–3.
+Use the versions and pinned dependencies documented in REPRODUCIBILITY.md and requirements.txt.
 
-## שחזור
+Typical entry points:
 
 ```bash
-# Python 3.12; תלויות נעוצות ב־requirements.txt, אינוונטר מלא ב־REPRODUCIBILITY.md
-# pip install -r requirements.txt
-python3 experiments/residue_descent.py                 # שניות
-python3 experiments/track-c/trackC_signature_2026-12-30.py     # שניות, ALL CHECKS PASSED
-python3 experiments/track-a/trackA_kqrepro_2026-12-30.py       # ~1 דקה, ALL CHECKS PASSED
+# Python dependencies
+python3 -m pip install -r requirements.txt
 
-# C search (אל תדרסו את ה־checkpoint האמיתי בבדיקה)
-cc -O2 -Wall -Wextra -o /tmp/search src/search.c
-/tmp/search 1000000 /tmp/ckpt.txt
-
-# Lean (ייבוא מודולים ספציפיים בלבד; לא כל Mathlib)
-export PATH="$HOME/.elan/bin:$PATH"
-cd collatz-lean && lake build
+# Run the Lean project
+cd collatz-lean
+lake build
 ```
 
-סקריפטים רבים מדפיסים `ALL CHECKS PASSED` ומשתמשים ב־`assert`
-(לכן לא להריץ עם `python3 -O`). חישוב מדויק (`Fraction`/שלמים)
-מופרד ביומן מחישוב צף/היוריסטי; בדקו את סימון הסטטוס לפני ציטוט מספר.
+Individual experiments may have their own commands, runtime expectations, and output checks. Consult their report or REPRODUCIBILITY.md before running them. Do not run search experiments against the live checkpoint unless the command and output path are explicitly configured for a separate test copy.
 
-## מגבלות ידועות
+For scripts that rely on Python assertions, do not use python -O.
 
-- אין הוכחה; צד המחזורים מותנה, צד הבורחים פתוח לגמרי.
-- חדשנות לא נבדקה: לפני כל טענת "חדש" נדרשת בדיקת ספרות מלאה
-  (Hercher/Simons–de Weger והמשכיהם, עדכוני Barina, arXiv/MathSciNet).
-- מילון סימונים קנוני ב־`STATUS.md`; אין changelog נפרד.
-  git מקומי קיים ומסונכרן ל־GitHub (ראו `SYSTEM.md`), אך
-  קובצי workflow אינם נכתבים לאפליקציה — `.github/workflows/ci.yml`
-  מקומי ודורש הוספה ידנית ב־GitHub כדי לרוץ שם. מקומית השערים
-  הם `scripts/lean_perf_guard.py --check`,
-  `scripts/check_proof_integrity.py` (כולל שער אקסיומות/`sorryAx`)
-  ו־`scripts/regression_checks.py`.
+## Continuous integration
+
+The repository has a GitHub Actions workflow at .github/workflows/ci.yml. The workflow badge above links to its run history. CI status is an engineering signal about the checks configured in the workflow; it is not evidence for the truth of the Collatz conjecture or for the novelty of a mathematical result.
+
+## Research principles
+
+1. **No overclaiming.** Every result must state whether it is Lean-verified, proved on paper, finitely computed, conditional, or heuristic.
+2. **Explicit dependencies.** Cited inputs and paper assumptions must remain visible at theorem boundaries and in the claim ledger.
+3. **Reproducibility.** Record commands, versions, seeds, inputs, outputs, and expected checks.
+4. **Integrity first.** Preserve research data and checkpoints; distinguish test artifacts from canonical results.
+5. **Literature humility.** A result is not claimed as new until its relevant literature has been checked and documented.
+
+## Current limitations
+
+- The Collatz conjecture remains open in this project: no proof is claimed.
+- The possibility of a divergent trajectory remains unresolved.
+- The m_loc ≥ 94 result is conditional and is not formalized as a Lean theorem.
+- Some paper-level arguments and external inputs require independent mathematical review.
+- The literature review is incomplete; novelty claims are therefore withheld.
+
+For the authoritative and most detailed account, see **STATUS.md**, **REFERENCES.md**, and the latest audit reports in **reports/**.
+
+---
+
+<p align="center">
+  <sub>Collatz Lab · Computational mathematics · Lean 4 formalization</sub>
+</p>
