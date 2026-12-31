@@ -51,6 +51,19 @@ def classify(paths: list[str]) -> dict[str, bool]:
         if name.startswith("requirements") or raw == ".python-version":
             full = True
 
+        # Only explicitly documentation/presentation-only paths may avoid
+        # both expensive lanes. Any unclassified path fails closed.
+        safe_non_code = (raw.startswith(("website/", "docs/", "assets/"))
+                         or raw.endswith(".md"))
+        if not safe_non_code and not (
+            raw.startswith(("src/", "tests/", "collatz-lean/", "lean/",
+                            "reports/", "data/", "scripts/", ".github/"))
+            or raw in {".python-version", "requirements.txt", "requirements.in",
+                       "requirements.lock", "requirements-dev.txt",
+                       "lakefile.toml", "lake-manifest.json", "lean-toolchain"}
+        ):
+            full = True
+
     if full:
         python = True
         lean = True
