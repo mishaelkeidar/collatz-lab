@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "title": "ProofResult",
+  "required": [
+    "schema_version",
+    "proof_id",
+    "theorem",
+    "status",
+    "assumptions",
+    "axioms",
+    "source_files",
+    "toolchain"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "proof_id": {
+      "type": "string"
+    },
+    "theorem": {
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "proved",
+        "conditional",
+        "incomplete",
+        "failed",
+        "not_checked"
+      ]
+    },
+    "assumptions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "axioms": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "source_files": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1
+    },
+    "toolchain": {
+      "type": "string"
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "$id": "https://mishaelkeidar.github.io/collatz-lab/schemas/proof-result-1.0.0.schema.json"
+}

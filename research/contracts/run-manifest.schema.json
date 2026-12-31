@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "title": "RunManifest",
+  "required": [
+    "schema_version",
+    "run_id",
+    "run_kind",
+    "code_revision",
+    "started_at",
+    "parameters",
+    "environment"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "run_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "run_kind": {
+      "enum": [
+        "experiment",
+        "search",
+        "verification",
+        "formal_build",
+        "benchmark"
+      ]
+    },
+    "code_revision": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{7,64}$"
+    },
+    "started_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "parameters": {
+      "type": "object"
+    },
+    "environment": {
+      "type": "object",
+      "required": [
+        "platform"
+      ],
+      "properties": {
+        "platform": {
+          "type": "string"
+        },
+        "toolchain": {
+          "type": "string"
+        },
+        "dependencies": {
+          "type": "object"
+        }
+      }
+    },
+    "seed": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "artifacts": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "$id": "https://mishaelkeidar.github.io/collatz-lab/schemas/run-manifest-1.0.0.schema.json"
+}
