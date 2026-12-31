@@ -29,7 +29,7 @@ What this tool does
    report; the tool never moves or edits proof code automatically.
 
 2. Controlled build (`--build [TARGET ...]`): runs `lake build` under a
-   hard wall-clock timeout and a memory rlimit, in its own process
+   hard wall-clock timeout and a proportional-memory watchdog, in its own process
    group so a runaway compile is killed whole.  Times each target,
    writes a performance report (stdout + data/lean_perf_report.json),
    and compares against data/lean_perf_baseline.json when present,
@@ -368,7 +368,7 @@ def controlled_build(targets: list[str], timeout: int, mem_gb: float,
             proc = proc_root / str(pid)
             try:
                 text = (proc / "smaps_rollup").read_text()
-                match = re.search(r"(?m)^Pss:\\s+(\\d+)\\s+kB$", text)
+                match = re.search(r"(?m)^Pss:\s+(\d+)\s+kB$", text)
                 if match:
                     total += int(match.group(1))
                     continue
@@ -425,10 +425,10 @@ def controlled_build(targets: list[str], timeout: int, mem_gb: float,
                     break
         elapsed = time.monotonic() - start
         with log_path.open("a", encoding="utf-8") as log:
-            log.write(f"\\n===== {label}: {status} ({elapsed:.1f}s) =====\\n")
+            log.write(f"\n===== {label}: {status} ({elapsed:.1f}s) =====\n")
             log.write(out)
-            if not out.endswith("\\n"):
-                log.write("\\n")
+            if not out.endswith("\n"):
+                log.write("\n")
         runs.append({"target": label, "seconds": round(elapsed, 1),
                      "status": status})
         print(f"  {label}: {elapsed:.1f}s, {status}")
