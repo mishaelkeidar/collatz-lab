@@ -102,7 +102,15 @@
       <p class="disclaimer"><span>ⓘ</span> This website snapshot is a curated view, not an independent mathematical verification. The repository’s STATUS.md and cited artifacts remain authoritative.</p>
     </section>
 
-    <div class="section-wrap integrity-banner"><span class="integrity-icon">!</span><div><b>Research integrity comes first.</b><p>No proof of the Collatz conjecture is claimed. Conditional bounds, finite computations, paper arguments and Lean-verified statements are not interchangeable.</p></div><a href="https://github.com/mishaelkeidar/collatz-lab/blob/main/STATUS.md">Read full status ↗</a></div>
+
+    <section class="section-wrap section-block claims-section" id="claims">
+      <div class="section-heading"><div><p class="eyebrow">04 / EVIDENCE & QUALIFICATIONS</p><h2>The claim ledger.</h2></div><p>A readable, filterable snapshot of the canonical research status. Each result keeps its assumptions visible.</p></div>
+      <div class="claims-toolbar"><label for="claim-filter">Evidence category</label><select id="claim-filter"><option value="all">All evidence categories</option><option value="lean">Lean-verified</option><option value="conditional">Conditional / cited inputs</option><option value="finite">Finite computation</option><option value="paper">Paper-level argument</option><option value="open">Open / unresolved</option></select><span id="claim-count" class="claim-count" aria-live="polite">Loading claim snapshot…</span></div>
+      <div id="claim-ledger" class="claim-grid" aria-live="polite"><p class="claims-loading">Loading the research snapshot…</p></div>
+      <div class="claim-source"><span>CANONICAL SOURCE</span><a href="https://github.com/mishaelkeidar/collatz-lab/blob/main/STATUS.md" target="_blank" rel="noreferrer">STATUS.md ↗</a><span id="claim-source-meta">Snapshot provenance will appear here.</span></div>
+      <p class="disclaimer"><span>ⓘ</span> This website snapshot is a curated view, not an independent mathematical verification. STATUS.md and cited artifacts remain authoritative.</p>
+    </section>
+\n    <div class="section-wrap integrity-banner"><span class="integrity-icon">!</span><div><b>Research integrity comes first.</b><p>No proof of the Collatz conjecture is claimed. Conditional bounds, finite computations, paper arguments and Lean-verified statements are not interchangeable.</p></div><a href="https://github.com/mishaelkeidar/collatz-lab/blob/main/STATUS.md">Read full status ↗</a></div>
   </main>
   <footer class="footer section-wrap"><a class="brand" href="#home"><span class="brand-mark">C</span><span>COLLATZ <b>LAB</b></span></a><span>Computational mathematics · Lean 4 formalization</span><a href="https://github.com/mishaelkeidar/collatz-lab">View repository ↗</a></footer>
   <script src="./app.js"></script>
