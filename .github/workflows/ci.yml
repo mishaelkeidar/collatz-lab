@@ -73,6 +73,6 @@ jobs:
           name: collatz-ci-diagnostics
           path: |
             /tmp/lean-build.log
-            /tmp/collatz-lean-perf-report.json
+            ${{ runner.temp }}/collatz-lean-perf-report.json
           if-no-files-found: warn
           retention-days: 14
