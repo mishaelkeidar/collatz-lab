@@ -42,6 +42,8 @@ def main() -> None:
         raise SystemExit("Research claim snapshot is empty or invalid")
 
     source_commits = {path: git("rev-parse", f"HEAD:{path}") for path in source_paths}
+    status_last_changed_commit = git("log", "-1", "--format=%H", "--", "STATUS.md")
+    claim_snapshot_current = claims["source"].get("commit") == status_last_changed_commit
     snapshot = {
         "schema_version": "1.0.0",
         "snapshot_kind": "generated_read_only_metrics",
@@ -61,6 +63,8 @@ def main() -> None:
         "research": {
             "claim_snapshot_reviewed": claims["source"].get("last_reviewed"),
             "claim_snapshot_source_commit": claims["source"].get("commit"),
+            "status_last_changed_commit": status_last_changed_commit,
+            "claim_snapshot_current": claim_snapshot_current,
             "claim_count": len(claims["claims"]),
             "open_claim_count": sum(1 for c in claims["claims"] if "open" in c.get("evidence", [])),
             "conditional_claim_count": sum(1 for c in claims["claims"] if "cited_conditional" in c.get("evidence", [])),
