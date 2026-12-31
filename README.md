@@ -92,6 +92,20 @@ flowchart TB
     style W fill:#134e4a,stroke:#5eead4,color:#fff
 ```
 
+### 📈 A trajectory, step by step
+
+A concrete example of the standard Collatz map, starting at `n = 27`. The chart shows only this finite trajectory; it is an illustration, not evidence of a general theorem.
+
+```mermaid
+xychart-beta
+    title "Collatz trajectory · n = 27 · first 20 steps"
+    x-axis "Step" [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
+    y-axis "Value" 0 --> 10000
+    line [27, 82, 41, 124, 62, 31, 94, 47, 142, 71, 214, 107, 322, 161, 484, 242, 121, 364, 182, 91, 274]
+```
+
+For an interactive calculator and zoomable trajectory graph, [open the lab](https://mishaelkeidar.github.io/collatz-lab/).
+
 ### 🔬 Evidence is not all the same
 
 | Evidence class | Interpretation |
@@ -112,9 +126,9 @@ The following is a compact orientation only. **[STATUS.md](STATUS.md) is authori
 | (m_{loc} \geq 93) for a non-trivial cycle | Lean-verified, conditional, plus one paper input | The remaining paper input is hTwin92; exact interfaces are documented in STATUS.md. |
 | (m_{loc} \geq 94) | Conditional; not Lean-verified | Depends on finite exhaustive computation, paper arguments, and cited inputs; novelty is not established. |
 | Selected structural and obstruction results | Mixed: paper proofs / Lean / computation | Each result has its own scope. Obstructing a proof method does not exclude divergent trajectories. |
-| Search through (10^{10}) | Finite computation only | A finite search is not a proof of the conjecture. |
+| Search through $10^{10}$ | Finite computation only | A finite search is not a proof of the conjecture. |
 
-Here (m_{loc}) is the number of terminating-run blocks in a cycle under this repository's accelerated-map convention. The Lean formalization of the location-level equivalence with the corresponding (m)-count is recorded in `MlocEquivalence.lean`.
+Here $m_{loc}$ is the number of terminating-run blocks in a cycle under this repository's accelerated-map convention. The Lean formalization of the location-level equivalence with the corresponding $m$-count is recorded in `MlocEquivalence.lean`.
 
 <details>
 <summary><strong>⚠️ Read the mathematical caveats before quoting a bound</strong></summary>
