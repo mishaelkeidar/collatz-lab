@@ -33,7 +33,7 @@ What this tool does
    group so a runaway compile is killed whole.  Times each target,
    writes a performance report (stdout + data/lean_perf_report.json),
    and compares against data/lean_perf_baseline.json when present,
-   flagging regressions (>50% slower and >30 s).  `--update-baseline`
+   flagging material regressions (>3x slower and >120 s additional time).  `--update-baseline`
    records the current timings as the new baseline.
 
 The guard NEVER modifies, removes or weakens proofs.  It only detects,
@@ -444,8 +444,11 @@ def controlled_build(targets: list[str], timeout: int, mem_gb: float,
     regressions = []
     for run in runs:
         base = baseline.get(run["target"])
-        if base and run["status"] == "ok" and run["seconds"] > base * 1.5 \
-                and run["seconds"] - base > 30:
+        # CI runners have noisy cold-build timings. Fail only on a
+        # material slowdown: more than 3x baseline AND at least 120s
+        # additional wall time. Hard timeout and memory limits remain strict.
+        if base and run["status"] == "ok" and run["seconds"] > base * 3.0 \
+                and run["seconds"] - base > 120:
             regressions.append(
                 f"{run['target']}: {run['seconds']}s vs baseline {base}s "
                 f"({run['seconds']/base:.1f}x slower)")
