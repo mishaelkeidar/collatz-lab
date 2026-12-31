@@ -9,6 +9,7 @@ The public-facing interactive website for Collatz Lab.
 - Step playback, single-step, reset, copyable sequence and configurable iteration cap.
 - 2D trajectory plot and lightweight interactive perspective view.
 - Clear distinction between finite observations and mathematical proof.
+- Filterable claim ledger, mathematical notation guide, and a dedicated Research Paths hub summarizing Tracks A/B/C with links to source reports and primary artifacts.
 - Links to the canonical repository research ledger, Lean formalization and experiments.
 
 ## Run locally
