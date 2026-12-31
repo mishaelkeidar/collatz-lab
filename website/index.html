@@ -13,7 +13,7 @@
   <header class="topbar">
     <a class="brand" href="#home" aria-label="Collatz Lab home"><span class="brand-mark">C</span><span>COLLATZ <b>LAB</b></span></a>
     <nav aria-label="Primary navigation">
-      <a href="#explore">Explore</a><a href="#research">Research</a><a href="#claims">Claim ledger</a><a href="#lab">3D Lab</a>
+      <a href="#explore">Explore</a><a href="#research">Research</a><a href="#claims">Claim ledger</a><a href="#notation">Notation</a><a href="#lab">3D Lab</a>
     </nav>
     <a class="repo-link" href="https://github.com/mishaelkeidar/collatz-lab" target="_blank" rel="noreferrer">GitHub <span aria-hidden="true">↗</span></a>
   </header>
@@ -104,6 +104,25 @@
 
 
     
+
+
+    <section class="section-wrap section-block notation-section" id="notation">
+      <div class="section-heading"><div><p class="eyebrow">05 / MATHEMATICAL LANGUAGE</p><h2>Notation, made navigable.</h2></div><p>A compact guide to symbols used in the research record. Definitions follow the repository's canonical STATUS.md; similarly named quantities are kept distinct.</p></div>
+      <div class="notation-grid">
+        <article class="notation-card"><code>T(x)</code><h3>Accelerated Collatz map</h3><p>For odd positive x, T(x) = (3x + 1) / 2<sup>v₂(3x + 1)</sup>. It maps odd integers to odd integers.</p></article>
+        <article class="notation-card"><code>α = log₂ 3</code><h3>Logarithmic growth constant</h3><p>The base-2 logarithm of 3. It is distinct from the survival-set dimension δ*.</p></article>
+        <article class="notation-card"><code>δ* ≈ 0.9499555</code><h3>Survival-set dimension</h3><p>The dimension recorded for the survival set in Z₂. Do not confuse it with α or with a rate constant.</p></article>
+        <article class="notation-card"><code>ρ_stage ≈ 0.8637443</code><h3>Stage rate</h3><p>A rate measured per stage in the repository's notation. It is not the accelerated-step rate.</p></article>
+        <article class="notation-card"><code>ρ_acc ≈ 0.9465046</code><h3>Accelerated-step rate</h3><p>Defined as 2<sup>−I(α)</sup>, and measured per accelerated step.</p></article>
+        <article class="notation-card"><code>r_bit ≈ 0.9659066</code><h3>Bit-budget rate</h3><p>Defined as 2<sup>(δ*−1)</sup>. Its clock is a bit budget, not a stage or accelerated step.</p></article>
+        <article class="notation-card"><code>K_odd</code><h3>Odd elements in a cycle</h3><p>The number of odd elements in the accelerated cycle. Keep this separate from m_loc.</p></article>
+        <article class="notation-card"><code>m_loc</code><h3>Location-level count</h3><p>The number of terminating-run steps with aᵢ ≥ 2. STATUS.md records a Lean location-level equivalence with the local-minimum count used in the literature; the extended-cycle bridge is paper-level.</p></article>
+        <article class="notation-card"><code>q_Farey</code><h3>Farey-chain level</h3><p>The exact level 205,632,218,873,398,596,256 used in the documented 92/93 chain.</p></article>
+        <article class="notation-card"><code>X_ver = 2⁷¹</code><h3>Cited verification threshold</h3><p>An external verification input cited by the project. It is not the same as x₀, the minimal-counterexample threshold.</p></article>
+      </div>
+      <p class="disclaimer"><span>ⓘ</span> These are research-specific conventions, not universal notation. For full definitions, collisions and qualifications, consult STATUS.md and the Track C notation report.</p>
+      <div class="claim-links"><a href="https://github.com/mishaelkeidar/collatz-lab/blob/main/STATUS.md">Canonical status ↗</a><a href="https://github.com/mishaelkeidar/collatz-lab/blob/main/reports/track-c/trackC_notation_2026-12-30_2000.md">Full notation report ↗</a></div>
+    </section>
 
     <div class="section-wrap integrity-banner"><span class="integrity-icon">!</span><div><b>Research integrity comes first.</b><p>No proof of the Collatz conjecture is claimed. Conditional bounds, finite computations, paper arguments and Lean-verified statements are not interchangeable.</p></div><a href="https://github.com/mishaelkeidar/collatz-lab/blob/main/STATUS.md">Read full status ↗</a></div>
   </main>
