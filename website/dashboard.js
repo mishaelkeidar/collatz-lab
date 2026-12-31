@@ -14,7 +14,7 @@
     const cards = [
       ["LATEST LEAN TARGET", latest ? fmt(latest.seconds) + " s" : "Unavailable", latest ? latest.target + " · " + latest.status : "No run recorded"],
       ["WARNING ENTRIES", fmt(snapshot.lean.warning_latest.entries), "Latest recorded warning scan"],
-      ["RESEARCH CLAIMS", fmt(snapshot.research.claim_count), snapshot.research.conditional_claim_count + " include cited-conditional evidence"]
+      ["RESEARCH CLAIMS", fmt(snapshot.research.claim_count), snapshot.research.claim_snapshot_current ? "Snapshot matches latest STATUS.md revision" : "STALE SNAPSHOT · STATUS.md has newer changes"]
     ];
     cards.forEach(([label,value,note]) => {
       const card=document.createElement("article");card.className="dash-card";
@@ -38,7 +38,7 @@
     ctx.strokeStyle="#62d8f4";ctx.lineWidth=2;ctx.stroke();
     values.forEach((v,i)=>{const x=pad+i*step,y=h-pad-(v/max)*(h-2*pad);ctx.beginPath();ctx.arc(x,y,3,0,Math.PI*2);ctx.fillStyle="#a78bfa";ctx.fill();});
     $("warning-meta").textContent=history.length+" recorded scans · latest "+snapshot.lean.warning_latest.date;
-    $("provenance").textContent="Generated "+snapshot.generated_at_utc+" · source commit "+snapshot.source_commit+" · schema "+snapshot.schema_version+" · "+snapshot.sources.map(s=>s.path+" ["+s.blob_sha.slice(0,7)+"]").join(" · ");
+    $("provenance").textContent="Generated "+snapshot.generated_at_utc+" · source commit "+snapshot.source_commit+" · schema "+snapshot.schema_version+" · STATUS last changed "+snapshot.research.status_last_changed_commit.slice(0,7)+" · claim snapshot "+(snapshot.research.claim_snapshot_current?"current":"STALE")+" · "+snapshot.sources.map(s=>s.path+" ["+s.blob_sha.slice(0,7)+"]").join(" · ");
   }
 
   async function loadSnapshot() {
