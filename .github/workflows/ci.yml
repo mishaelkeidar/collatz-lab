@@ -58,7 +58,7 @@ jobs:
             --log /tmp/lean-build.log
 
       - name: Lean warnings vs baseline
-        run: python3 scripts/lean_warnings.py --log /tmp/lean-build.log --check --report
+        run: python3 scripts/lean_warnings.py --log /tmp/lean-build.log --check
 
       - name: Proof-integrity gate
         run: python3 scripts/check_proof_integrity.py
