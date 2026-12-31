@@ -6,6 +6,7 @@
   const state = { values: [], current: 0, timer: null, drag: false, lastX: 0, rotation: 0, zoom: 1, selected: -1 };
   const maxDigits = 100;
   const fmt = (n) => n.toString();
+  const logMagnitude = (n) => { const digits=fmt(n); const head=digits.slice(0,14); return Math.log10(Number(head)) + Math.max(0,digits.length-14); };
   const short = (n) => { const s=fmt(n); return s.length>15 ? s.slice(0,7)+"…"+s.slice(-5) : s; };
   function calculate(start, cap) {
     const values=[start]; let n=start;
@@ -31,7 +32,7 @@
   function drawChart(){
     const ctx=chart.getContext("2d"),w=chart.width= Math.max(300,chart.clientWidth*devicePixelRatio),h=chart.height=Math.max(150,chart.clientHeight*devicePixelRatio);
     ctx.clearRect(0,0,w,h);if(!state.values.length)return;
-    const vals=state.values.slice(0,state.current+1), logs=vals.map(v=>Math.log10(Number(v.toString().length>14?v.toString().slice(0,14):v.toString()))+(v.toString().length>14?(v.toString().length-14):0));
+    const vals=state.values.slice(0,state.current+1), logs=vals.map(logMagnitude);
     const min=Math.min(...logs),max=Math.max(...logs),pad=16*devicePixelRatio,dx=(w-2*pad)/Math.max(1,vals.length-1);
     ctx.strokeStyle="#263653";ctx.lineWidth=1;for(let i=0;i<4;i++){const y=pad+(h-2*pad)*i/3;ctx.beginPath();ctx.moveTo(pad,y);ctx.lineTo(w-pad,y);ctx.stroke();}
     ctx.beginPath();logs.forEach((v,i)=>{const x=pad+i*dx,y=h-pad-(max===min?.5:(v-min)/(max-min))*(h-2*pad);i?ctx.lineTo(x,y):ctx.moveTo(x,y);});
@@ -40,7 +41,7 @@
   function drawScene(){
     const ctx=scene.getContext("2d"),w=scene.width=Math.max(300,scene.clientWidth*devicePixelRatio),h=scene.height=Math.max(260,scene.clientHeight*devicePixelRatio);
     ctx.clearRect(0,0,w,h);const vals=state.values;if(!vals.length)return;
-    const count=Math.min(vals.length,180),logs=vals.slice(0,count).map(v=>Math.log10(Number(v.toString().slice(0,14)))+Math.max(0,v.toString().length-14));
+    const count=Math.min(vals.length,180),logs=vals.slice(0,count).map(logMagnitude);
     const max=Math.max(...logs,1),cx=w/2,cy=h/2,scale=Math.min(w,h)*.34*state.zoom;
     const pts=logs.map((v,i)=>{const a=i*.19+state.rotation,r=scale*(.22+.72*(v/max));return{x:cx+Math.cos(a)*r,y:cy+Math.sin(a)*r*.58,z:i};});
     ctx.strokeStyle="#62d8f455";ctx.lineWidth=1.5*devicePixelRatio;ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.stroke();
@@ -64,7 +65,9 @@
   copyButton.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(state.values.map(fmt).join("\n"));copyButton.textContent="Copied ✓";setTimeout(()=>copyButton.textContent="Copy sequence ↗",1400);}catch{setMessage("Clipboard access is unavailable in this browser.",true);}});
   scene.addEventListener("pointerdown",e=>{state.drag=true;state.lastX=e.clientX;scene.setPointerCapture(e.pointerId);});
   scene.addEventListener("pointermove",e=>{if(state.drag){state.rotation+=(e.clientX-state.lastX)*.008;state.lastX=e.clientX;drawScene();}});
-  scene.addEventListener("pointerup",e=>{state.drag=false;const rect=scene.getBoundingClientRect(),x=(e.clientX-rect.left)*devicePixelRatio,y=(e.clientY-rect.top)*devicePixelRatio;let best=-1,dist=Infinity;const count=Math.min(state.values.length,180),logs=state.values.slice(0,count).map(v=>Math.log10(Number(v.toString().slice(0,14)))+Math.max(0,v.toString().length-14)),max=Math.max(...logs,1),w=scene.width,h=scene.height,cx=w/2,cy=h/2,scale=Math.min(w,h)*.34*state.zoom;logs.forEach((v,i)=>{const a=i*.19+state.rotation,r=scale*(.22+.72*(v/max)),d=Math.hypot(cx+Math.cos(a)*r-x,cy+Math.sin(a)*r*.58-y);if(d<dist){dist=d;best=i;}});if(best>=0&&dist<35*devicePixelRatio){state.selected=best;$("point-detail").textContent="Iteration "+best+" · value "+fmt(state.values[best]);drawScene();}});
+  scene.addEventListener("pointerup",e=>{state.drag=false;const rect=scene.getBoundingClientRect(),x=(e.clientX-rect.left)*devicePixelRatio,y=(e.clientY-rect.top)*devicePixelRatio;let best=-1,dist=Infinity;const count=Math.min(state.values.length,180),logs=state.values.slice(0,count).map(logMagnitude),max=Math.max(...logs,1),w=scene.width,h=scene.height,cx=w/2,cy=h/2,scale=Math.min(w,h)*.34*state.zoom;logs.forEach((v,i)=>{const a=i*.19+state.rotation,r=scale*(.22+.72*(v/max)),d=Math.hypot(cx+Math.cos(a)*r-x,cy+Math.sin(a)*r*.58-y);if(d<dist){dist=d;best=i;}});if(best>=0&&dist<35*devicePixelRatio){state.selected=best;$("point-detail").textContent="Iteration "+best+" · value "+fmt(state.values[best]);drawScene();}});
+  scene.addEventListener("pointercancel",()=>{state.drag=false;});
+  scene.addEventListener("lostpointercapture",()=>{state.drag=false;});
   scene.addEventListener("wheel",e=>{e.preventDefault();state.zoom=Math.max(.55,Math.min(1.8,state.zoom*(e.deltaY<0?1.08:.92)));drawScene();},{passive:false});
   window.addEventListener("resize",()=>{drawChart();drawScene();});
   run();
