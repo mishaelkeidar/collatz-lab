@@ -1,25 +1,33 @@
 #!/usr/bin/env python3
-"""Build a read-only, provenance-carrying website metrics snapshot.
-
-Reads canonical repository data and writes only website/data/metrics.json.
-It never edits research inputs, checkpoints, proofs, or experiment outputs.
-"""
+"""Build a read-only, provenance-carrying website metrics snapshot."""
 from __future__ import annotations
 
 import json
+import math
 import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def read_json(path: str):
+def read_json(path: str) -> Any:
     return json.loads((ROOT / path).read_text(encoding="utf-8"))
 
 
 def git(*args: str) -> str:
     return subprocess.check_output(["git", *args], cwd=ROOT, text=True).strip()
+
+
+def require_seconds_map(value: Any, label: str) -> None:
+    if not isinstance(value, dict) or not value:
+        raise SystemExit(f"{label} must be a non-empty object")
+    for key, seconds in value.items():
+        if not isinstance(key, str) or not key:
+            raise SystemExit(f"{label} contains an invalid target name")
+        if isinstance(seconds, bool) or not isinstance(seconds, (int, float)) or not math.isfinite(seconds) or seconds < 0:
+            raise SystemExit(f"{label}.{key} must be a finite non-negative number")
 
 
 def main() -> None:
@@ -34,16 +42,41 @@ def main() -> None:
     warnings = read_json("data/lean_warnings_history.json")
     claims = read_json("website/data/claims.json")
 
-    if not isinstance(baseline, dict) or not isinstance(report.get("runs"), list):
-        raise SystemExit("Invalid Lean performance inputs")
+    require_seconds_map(baseline, "performance baseline")
+    if not isinstance(report, dict) or not isinstance(report.get("runs"), list):
+        raise SystemExit("Lean performance report must contain a runs list")
+    for index, run in enumerate(report["runs"]):
+        if not isinstance(run, dict) or not isinstance(run.get("target"), str) or not run["target"]:
+            raise SystemExit(f"Invalid performance run at index {index}: missing target")
+        seconds = run.get("seconds")
+        if isinstance(seconds, bool) or not isinstance(seconds, (int, float)) or not math.isfinite(seconds) or seconds < 0:
+            raise SystemExit(f"Invalid performance duration at index {index}")
     if not isinstance(warnings, list) or not warnings:
         raise SystemExit("Lean warning history is empty or invalid")
+    for index, item in enumerate(warnings):
+        if not isinstance(item, dict) or not isinstance(item.get("date"), str):
+            raise SystemExit(f"Invalid warning-history entry at index {index}: missing date")
+        entries = item.get("entries")
+        if isinstance(entries, bool) or not isinstance(entries, int) or entries < 0:
+            raise SystemExit(f"Invalid warning-history entry count at index {index}")
+        try:
+            datetime.fromisoformat(item["date"].replace("Z", "+00:00"))
+        except ValueError as error:
+            raise SystemExit(f"Invalid warning-history date at index {index}") from error
+    if not isinstance(claims, dict) or not isinstance(claims.get("source"), dict):
+        raise SystemExit("Research claim snapshot has no source metadata")
     if not isinstance(claims.get("claims"), list) or not claims["claims"]:
         raise SystemExit("Research claim snapshot is empty or invalid")
+    claim_ids = [claim.get("id") for claim in claims["claims"] if isinstance(claim, dict)]
+    if len(claim_ids) != len(claims["claims"]) or any(not item for item in claim_ids) or len(set(claim_ids)) != len(claim_ids):
+        raise SystemExit("Research claim snapshot contains invalid or duplicate claim IDs")
 
     source_commits = {path: git("rev-parse", f"HEAD:{path}") for path in source_paths}
     status_last_changed_commit = git("log", "-1", "--format=%H", "--", "STATUS.md")
+    if not status_last_changed_commit:
+        raise SystemExit("Unable to determine the latest STATUS.md revision")
     claim_snapshot_current = claims["source"].get("commit") == status_last_changed_commit
+    warning_history = sorted(warnings, key=lambda item: item["date"])
     snapshot = {
         "schema_version": "1.0.0",
         "snapshot_kind": "generated_read_only_metrics",
@@ -57,8 +90,8 @@ def main() -> None:
         "lean": {
             "performance_baseline_seconds": baseline,
             "latest_performance_report": report,
-            "warning_history": warnings,
-            "warning_latest": warnings[-1],
+            "warning_history": warning_history,
+            "warning_latest": warning_history[-1],
         },
         "research": {
             "claim_snapshot_reviewed": claims["source"].get("last_reviewed"),
@@ -66,8 +99,8 @@ def main() -> None:
             "status_last_changed_commit": status_last_changed_commit,
             "claim_snapshot_current": claim_snapshot_current,
             "claim_count": len(claims["claims"]),
-            "open_claim_count": sum(1 for c in claims["claims"] if "open" in c.get("evidence", [])),
-            "conditional_claim_count": sum(1 for c in claims["claims"] if "cited_conditional" in c.get("evidence", [])),
+            "open_claim_count": sum(1 for claim in claims["claims"] if "open" in claim.get("evidence", [])),
+            "conditional_claim_count": sum(1 for claim in claims["claims"] if "cited_conditional" in claim.get("evidence", [])),
         },
         "limitations": [
             "This snapshot summarizes repository files; it is not a proof of the Collatz conjecture.",
