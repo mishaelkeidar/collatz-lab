@@ -207,10 +207,6 @@ def test_signal_termination_kills_process_tree(root: Path) -> None:
         raise SystemExit(f"FAIL: unexpected signal report status {status!r}")
     if not log_path.is_file() or status not in log_path.read_text(encoding="utf-8"):
         raise SystemExit("FAIL: SIGTERM did not preserve partial build diagnostics")
-    if "INTERRUPTED" not in output:
-        # The guard may terminate before printing the final exception; the
-        # persisted report and process-tree assertion are the authoritative checks.
-        pass
 
 
 def main() -> int:
