@@ -393,52 +393,104 @@ def controlled_build(targets: list[str], timeout: int, mem_gb: float,
     log_path.write_text("", encoding="utf-8")
     runs = []
     ok = True
-    for target in targets or [None]:
-        cmd = ["lake", "build"] + ([target] if target else [])
-        label = target or "(whole project)"
-        print(f"Building {label} (timeout {timeout}s, mem {mem_gb} GB) ...",
-              flush=True)
-        start = time.monotonic()
-        proc = subprocess.Popen(cmd, cwd=LEAN_DIR, env=env,
-                                stdout=subprocess.PIPE,
-                                stderr=subprocess.STDOUT, text=True,
-                                preexec_fn=limits)
-        status = None
-        while True:
+    termination_signal: int | None = None
+
+    def handle_termination(signum, _frame):
+        nonlocal termination_signal
+        termination_signal = signum
+        # Ignore repeat termination signals while the active process group is
+        # being reaped; otherwise a second signal could interrupt cleanup.
+        signal.signal(signum, signal.SIG_IGN)
+        raise SystemExit(128 + signum)
+
+    old_sigint = signal.signal(signal.SIGINT, handle_termination)
+    old_sigterm = signal.signal(signal.SIGTERM, handle_termination)
+    try:
+        for target in targets or [None]:
+            cmd = ["lake", "build"] + ([target] if target else [])
+            label = target or "(whole project)"
+            print(f"Building {label} (timeout {timeout}s, mem {mem_gb} GB) ...",
+                  flush=True)
+            start = time.monotonic()
+            proc = subprocess.Popen(cmd, cwd=LEAN_DIR, env=env,
+                                    stdout=subprocess.PIPE,
+                                    stderr=subprocess.STDOUT, text=True,
+                                    preexec_fn=limits)
+            status = None
+            out = ""
             try:
-                out, _ = proc.communicate(timeout=5)
-                status = "ok" if proc.returncode == 0 \
-                    else f"exit {proc.returncode}"
-                break
-            except subprocess.TimeoutExpired:
-                if time.monotonic() - start > timeout:
+                while True:
+                    try:
+                        out, _ = proc.communicate(timeout=5)
+                        status = "ok" if proc.returncode == 0 \
+                            else f"exit {proc.returncode}"
+                        break
+                    except subprocess.TimeoutExpired:
+                        if time.monotonic() - start > timeout:
+                            try:
+                                os.killpg(proc.pid, signal.SIGKILL)
+                            except ProcessLookupError:
+                                pass
+                            out, _ = proc.communicate()
+                            status = f"TIMEOUT after {timeout}s (killed)"
+                            break
+                        if tree_memory_kb(proc.pid) > mem_gb * 1024**2:
+                            try:
+                                os.killpg(proc.pid, signal.SIGKILL)
+                            except ProcessLookupError:
+                                pass
+                            out, _ = proc.communicate()
+                            status = f"MEMORY LIMIT {mem_gb} GB exceeded (killed)"
+                            break
+            except BaseException:
+                # GitHub cancellation sends SIGINT/SIGTERM to the step. The
+                # Lean process has its own session, so explicitly kill that
+                # process group or grandchildren can outlive the runner step.
+                try:
+                    os.killpg(proc.pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
+                try:
+                    out, _ = proc.communicate(timeout=10)
+                except subprocess.TimeoutExpired:
                     try:
                         os.killpg(proc.pid, signal.SIGKILL)
                     except ProcessLookupError:
                         pass
                     out, _ = proc.communicate()
-                    status = f"TIMEOUT after {timeout}s (killed)"
-                    break
-                if tree_memory_kb(proc.pid) > mem_gb * 1024**2:
-                    try:
-                        os.killpg(proc.pid, signal.SIGKILL)
-                    except ProcessLookupError:
-                        pass
-                    out, _ = proc.communicate()
-                    status = f"MEMORY LIMIT {mem_gb} GB exceeded (killed)"
-                    break
-        elapsed = time.monotonic() - start
-        with log_path.open("a", encoding="utf-8") as log:
-            log.write(f"\n===== {label}: {status} ({elapsed:.1f}s) =====\n")
-            log.write(out)
-            if not out.endswith("\n"):
-                log.write("\n")
-        runs.append({"target": label, "seconds": round(elapsed, 1),
-                     "status": status})
-        print(f"  {label}: {elapsed:.1f}s, {status}")
-        if status != "ok":
-            ok = False
-            print("\n".join(out.splitlines()[-30:]))
+
+                elapsed = time.monotonic() - start
+                status = (f"INTERRUPTED by signal {termination_signal}"
+                          if termination_signal is not None
+                          else "INTERRUPTED by exception")
+                with log_path.open("a", encoding="utf-8") as log:
+                    log.write(f"\n===== {label}: {status} ({elapsed:.1f}s) =====\n")
+                    log.write(out)
+                    if not out.endswith("\n"):
+                        log.write("\n")
+                runs.append({"target": label, "seconds": round(elapsed, 1),
+                             "status": status})
+                REPORT_JSON.parent.mkdir(exist_ok=True)
+                REPORT_JSON.write_text(json.dumps(
+                    {"runs": runs, "regressions": [],
+                     "timeout_s": timeout, "mem_gb": mem_gb}, indent=2))
+                raise
+
+            elapsed = time.monotonic() - start
+            with log_path.open("a", encoding="utf-8") as log:
+                log.write(f"\n===== {label}: {status} ({elapsed:.1f}s) =====\n")
+                log.write(out)
+                if not out.endswith("\n"):
+                    log.write("\n")
+            runs.append({"target": label, "seconds": round(elapsed, 1),
+                         "status": status})
+            print(f"  {label}: {elapsed:.1f}s, {status}")
+            if status != "ok":
+                ok = False
+                print("\n".join(out.splitlines()[-30:]))
+    finally:
+        signal.signal(signal.SIGINT, old_sigint)
+        signal.signal(signal.SIGTERM, old_sigterm)
 
     baseline = {}
     if BASELINE.exists():
