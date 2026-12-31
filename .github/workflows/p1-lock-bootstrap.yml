@@ -4,9 +4,21 @@ on:
   push:
     branches:
       - ci/p1.1-dependency-locking
+    paths:
+      - .python-version
+      - requirements.in
+      - requirements.lock
+      - requirements.txt
+      - .github/workflows/p1-lock-bootstrap.yml
   pull_request:
     branches:
       - main
+    paths:
+      - .python-version
+      - requirements.in
+      - requirements.lock
+      - requirements.txt
+      - .github/workflows/p1-lock-bootstrap.yml
 
 permissions:
   contents: read
