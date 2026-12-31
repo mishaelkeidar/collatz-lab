@@ -115,7 +115,16 @@ jobs:
         working-directory: collatz-lean
         run: |
           set -euo pipefail
-          lake build 2>&1 | tee "$RUNNER_TEMP/lean-build.log"
+          build_log="$RUNNER_TEMP/lean-build.log"
+          if lake build >"$build_log" 2>&1; then
+            echo "Lean build succeeded."
+            echo "Captured $(wc -l <"$build_log") log lines ($(wc -c <"$build_log") bytes) for warning analysis and diagnostics."
+          else
+            status=$?
+            echo "::error::Lean build failed (exit $status). Last 200 log lines follow:"
+            tail -n 200 "$build_log"
+            exit "$status"
+          fi
 
       - name: Lean warning regression gate
         run: |
