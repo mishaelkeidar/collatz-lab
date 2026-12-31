@@ -5,12 +5,26 @@
 **Computational experiments and formal verification around the Collatz conjecture.**
 
 [![CI](https://github.com/mishaelkeidar/collatz-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/mishaelkeidar/collatz-lab/actions/workflows/ci.yml)
+[![Website](https://github.com/mishaelkeidar/collatz-lab/actions/workflows/pages.yml/badge.svg)](https://github.com/mishaelkeidar/collatz-lab/actions/workflows/pages.yml)
 [![Lean 4](https://img.shields.io/badge/Lean-4-7F52FF?logo=lean)](https://lean-lang.org/)
 [![Mathlib](https://img.shields.io/badge/Mathlib-v4.37.1-blue)](https://github.com/leanprover-community/mathlib4)
 
 > **Research status:** This repository does not contain a proof of the Collatz conjecture. No single divergent trajectory has been ruled out, and the novelty of the reported results has not been established through a complete literature review.
 
 Collatz Lab is a research workspace for studying the dynamics of the accelerated Collatz map, investigating possible non-trivial cycles, formalizing conditional arguments in Lean 4, and maintaining reproducible computational experiments. Claims are deliberately separated by evidence level: formally verified, proved on paper, finite computation, conditional on cited inputs, or heuristic.
+
+## Explore Collatz Lab
+
+The project has two connected entry points: an approachable interactive explorer and the underlying research record.
+
+| Start here | What you'll find |
+|---|---|
+| **[Interactive website](https://mishaelkeidar.github.io/collatz-lab/)** | Explore individual trajectories with exact browser-side integer arithmetic, visualizations and clear finite-computation limits. |
+| **[Research status](STATUS.md)** | The canonical claim ledger, evidence classes, dependencies and mathematical caveats. |
+| **[Website architecture](docs/WEBSITE_PRODUCT_SPEC.md)** | Product vision, data contracts, accessibility and delivery roadmap. |
+| **[CI workflow](https://github.com/mishaelkeidar/collatz-lab/actions/workflows/ci.yml)** | Required engineering checks and their run history. |
+
+The website is an interface to the documented research, not evidence for the conjecture. Its interactive calculator runs bounded examples locally in the visitor's browser; it does not access research checkpoints or launch repository searches.
 
 ---
 
@@ -75,9 +89,11 @@ Individual experiments may have their own commands, runtime expectations, and ou
 
 For scripts that rely on Python assertions, do not use python -O.
 
-## Continuous integration
+## Continuous integration and website deployment
 
 The repository has a GitHub Actions workflow at .github/workflows/ci.yml. The workflow badge above links to its run history. CI status is an engineering signal about the checks configured in the workflow; it is not evidence for the truth of the Collatz conjecture or for the novelty of a mathematical result.
+
+The static website is packaged and deployed through .github/workflows/pages.yml after changes reach main. The expected public URL is https://mishaelkeidar.github.io/collatz-lab/. GitHub Pages must be configured to use **GitHub Actions** as its build and deployment source before the first deployment can publish successfully.
 
 ## Research principles
 
