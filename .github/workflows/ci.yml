@@ -74,6 +74,7 @@ jobs:
       contents: read
     steps:
       - name: Require cross-platform checks
+        if: always()
         shell: bash
         env:
           PORTABLE_RESULT: ${{ needs.portable-tests.result }}
