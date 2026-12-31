@@ -27,6 +27,16 @@ interface the 41 chains must meet, so assembly is a packaging step
   which is impossible for the `3n+1` accelerated map (contrast the
   `3n-1` trivial cycle, which has `m_loc = 0`).
 
+CITATION CAVEAT (30.12.2026 night): the uniform Simons--de Weger
+hypotheses below (`∀ m, 1 ≤ m ≤ 91`, opening + upper-bound
+formula) are a composite, stronger than the source verbatim:
+Theorem 3(d) of Simons--de Weger 2010 v1.44 gives the formula
+for `91 ≤ m ≤ 515619`; the uniform form needs additionally the
+`2^71` verification (excluding the `m = 76, 77` candidates) and
+a range argument.  Legitimate as explicit hypotheses; not a
+clean cited input.  See REFERENCES.md [6] and the header of
+`Composition93.lean`.
+
 * `assembly_m_loc_ge_92_of_chains_and_cited`: composing the above
   with `m_loc_ge_92_of_cited`, `92 ≤ m_loc` follows modulo exactly
   the 41 chains, the cited opening and upper-bound formula for

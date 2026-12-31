@@ -26,7 +26,19 @@ each explicit:
 (ii) nontriviality of the cycle;
 (iii) the Simons–de Weger opening `700000000000 ≤ K` and
     upper-bound formula `K < 14784/10000 * m * (log₂ 3) ^ m`,
-    stated only for `1 ≤ m ≤ 91` at the actual `m_loc = m`
+    stated only for `1 ≤ m ≤ 91` at the actual `m_loc = m`.
+    CITATION CAVEAT (30.12.2026 night): this uniform `∀ m ≤ 91`
+    form is NOT a verbatim theorem of Simons--de Weger.  Their
+    Theorem 3(d) (2010 v1.44, as cited by Hercher) gives the
+    formula for `91 ≤ m ≤ 515619` (hence also at 92/93/94, which
+    `hKq92` below uses on paper); for `78 ≤ m ≤ 90` the constant
+    is stronger (`1.3993`); for `m ≤ 75` there are no nontrivial
+    cycles; at `m = 76, 77` there are explicit candidates with
+    `K ≈ 1.18e17`, above the formula.  The uniform form follows
+    only together with the `2^71` verification (the 76/77
+    candidates have `x_min ≈ 6e18 < 2^71`) and a range argument.
+    It is a legitimate explicit hypothesis, but must not be
+    described as a clean cited input.  See REFERENCES.md [6].
     (the `1 ≤ m` form: no cited input is instantiated at
     `m_loc = 0`, which is impossible for an accelerated cycle by
     `m_loc_pos_of_cycle`, and where the upper-bound formula would
@@ -69,7 +81,8 @@ accelerated cycle, modulo exactly the cited / paper inputs
 derived inside from `StandardVerification (2 ^ 71)` +
 nontriviality, not assumed; the Simons–de Weger opening and
 upper-bound formula are assumed only in the `1 ≤ m ≤ 91` form at
-the actual `m_loc`; `hTwin92` is the weakened, cycle-tied
+the actual `m_loc` (a composite form, stronger than the source
+verbatim -- see the citation caveat in the file header); `hTwin92` is the weakened, cycle-tied
 interface form.  Conditional on those inputs; not a proof of the
 Collatz conjecture. -/
 theorem m_loc_ge_93_of_standardVerification {K : ℕ} (hK : 1 ≤ K)

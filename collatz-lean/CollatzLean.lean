@@ -36,3 +36,5 @@ import CollatzLean.KqExclusion
 import CollatzLean.Composition93
 import CollatzLean.PaperInputs93
 import CollatzLean.MinimalCounterexample
+import CollatzLean.MlocEquivalence
+import CollatzLean.PaperComposition93
