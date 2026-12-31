@@ -32,7 +32,6 @@ jobs:
         with:
           python-version-file: .python-version
           check-latest: false
-          cache: false
 
       - name: Resolve complete hash-locked dependency graph
         shell: bash
