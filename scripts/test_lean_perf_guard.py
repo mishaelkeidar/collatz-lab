@@ -185,7 +185,7 @@ def test_signal_termination_kills_process_tree(root: Path) -> None:
         guard.kill()
         guard.communicate()
         raise SystemExit("FAIL: build guard did not exit after SIGTERM")
-    output, _ = guard.communicate()
+    guard.communicate()
     if guard.returncode == 0:
         raise SystemExit("FAIL: SIGTERM did not produce a non-zero guard exit")
 
