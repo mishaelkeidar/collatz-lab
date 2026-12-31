@@ -34,7 +34,7 @@ class CIContractTests(unittest.TestCase):
     def test_required_gate_fails_closed_on_matrix_failure(self) -> None:
         block = job_block(self.workflow, "lean-and-gates")
         self.assertRegex(block, r"(?m)^\s+needs: portable-tests$")
-        self.assertRegex(block, r"(?m)^\s+if: always\(\)$")
+        self.assertEqual(block.count("if: ${{ !cancelled() }}"), 2)
         aggregate_step = block.split("      - name: Require cross-platform checks", 1)[1].split("      - name: Checkout", 1)[0]
         self.assertIn("if: ${{ !cancelled() }}", aggregate_step)
         self.assertIn(
