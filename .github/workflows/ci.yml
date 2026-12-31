@@ -1,8 +1,14 @@
 name: CI
 
 on:
+  # Feature branches are validated by pull_request; only main needs the
+  # post-merge push run. This avoids duplicating the expensive Lean build.
   push:
+    branches:
+      - main
   pull_request:
+    branches:
+      - main
   workflow_dispatch:
 
 permissions:
