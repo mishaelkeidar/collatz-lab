@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080d1a">
+  <meta name="description" content="Explore the three Collatz Lab research paths, their methods, findings, dependencies and unresolved gaps.">
+  <title>Research Paths — Collatz Lab</title>
+  <link rel="stylesheet" href="../styles.css">
+  <style>
+    .research-hero{padding:76px 0 48px}.research-hero h1{font-size:clamp(42px,6vw,72px);line-height:1.04;letter-spacing:-.06em;margin:18px 0}.research-hero h1 span{background:linear-gradient(100deg,var(--cyan),var(--violet));background-clip:text;color:transparent}.research-hero p{max-width:760px;color:#c5d1e4;line-height:1.8}.research-alert{border:1px solid #8f78e555;background:#17152c;border-radius:12px;padding:18px 20px;margin:24px 0 0;color:#c5d1e4;font-size:13px;line-height:1.7}.track-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:28px 0 48px}.track-card{display:flex;flex-direction:column;min-width:0;padding:23px;border:1px solid var(--line);border-radius:15px;background:linear-gradient(145deg,#14223a,#0d1628)}.track-card h2{font-size:23px;line-height:1.2;margin:16px 0 10px}.track-card p{font-size:12px;line-height:1.75;color:var(--muted)}.track-card .track-id{font:10px var(--mono);letter-spacing:.13em;color:var(--cyan)}.track-status{display:inline-flex;align-self:flex-start;border:1px solid #344866;border-radius:99px;padding:6px 9px;font-size:10px;color:#b8d9e9}.track-card a{margin-top:auto;padding-top:18px;color:var(--cyan);font-size:11px;text-decoration:none}.track-card a:hover{text-decoration:underline}.track-detail{padding:28px 0;border-top:1px solid var(--line)}.track-detail h2{font-size:clamp(26px,3vw,36px);letter-spacing:-.04em;margin:10px 0}.track-detail h3{font-size:15px;margin:22px 0 8px}.track-detail p,.track-detail li{font-size:13px;line-height:1.8;color:#b6c4d8}.track-detail ul{padding-left:20px}.track-meta{font:10px var(--mono);letter-spacing:.1em;color:var(--cyan)}.source-links{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}.source-links a{font-size:11px;color:var(--cyan);text-decoration:none}.source-links a:hover{text-decoration:underline}.boundary{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0 50px}.boundary article{padding:18px;border:1px solid var(--line);border-radius:12px;background:#0d1729}.boundary h3{margin:0 0 8px;font-size:14px}.boundary p{font-size:12px;line-height:1.7;color:var(--muted);margin:0}.back-link{display:inline-block;margin:28px 0;color:var(--cyan);font-size:12px;text-decoration:none}@media(max-width:850px){.track-grid{grid-template-columns:1fr}.boundary{grid-template-columns:1fr}.research-hero{padding-top:52px}}
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="topbar">
+    <a class="brand" href="../index.html#home" aria-label="Collatz Lab home"><span class="brand-mark">C</span><span>COLLATZ <b>LAB</b></span></a>
+    <nav aria-label="Primary navigation">
+      <a href="../index.html#explore">Explore</a><a href="../index.html#research">Research</a><a href="#tracks">Research paths</a><a href="../index.html#claims">Claim ledger</a>
+    </nav>
+    <a class="repo-link" href="https://github.com/mishaelkeidar/collatz-lab" target="_blank" rel="noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+  </header>
+  <main id="main">
+    <section class="section-wrap research-hero">
+      <p class="eyebrow">COLLATZ LAB / RESEARCH MAP</p>
+      <h1>Three paths.<br><span>One open problem.</span></h1>
+      <p>The research is organized into three complementary paths. Each asks a different question, uses different mathematical tools, and exposes a different bottleneck. This guide is an orientation layer over the source reports—not a replacement for them.</p>
+      <div class="research-alert"><strong>Research status:</strong> The Collatz conjecture remains open. No proof is claimed, no divergent positive trajectory has been ruled out, and no novelty claim is made. The reported cycle bounds are conditional where stated in the canonical status ledger.</div>
+    </section>
+    <section class="section-wrap" id="tracks">
+      <p class="eyebrow">THE RESEARCH PROGRAM</p>
+      <div class="track-grid">
+        <article class="track-card">
+          <span class="track-id">TRACK A / REVERSE MATHEMATICAL DISCOVERY</span>
+          <h2>Work backward from the conclusion.</h2>
+          <span class="track-status">Cycle structure · conditional bounds</span>
+          <p>Starts with the desired exclusion of non-trivial cycles and derives the exact intermediate statements that would be sufficient. It separates the cycle problem from the divergent-orbit problem and identifies the missing upper-bound direction.</p>
+          <a href="#track-a">Explore Track A ↓</a>
+        </article>
+        <article class="track-card">
+          <span class="track-id">TRACK B / MULTI-RESULT COMBINATIONS</span>
+          <h2>Test how results fit together.</h2>
+          <span class="track-status">Cross-method audit · no closure</span>
+          <p>Combines cycle bounds, density and pressure estimates, potential-function obstructions, automata, predecessor merging and finite searches. It tests whether combinations yield a genuine contradiction—or only a more precise description of the gap.</p>
+          <a href="#track-b">Explore Track B ↓</a>
+        </article>
+        <article class="track-card">
+          <span class="track-id">TRACK C / HIDDEN CONNECTIONS</span>
+          <h2>Find structure between findings.</h2>
+          <span class="track-status">Exact identities · paper-level links</span>
+          <p>Looks for relationships among constants, thresholds and orbit structure. It distinguishes exact algebraic identities from numerical coincidences and records where predecessor merging constrains a hypothetical minimal counterexample.</p>
+          <a href="#track-c">Explore Track C ↓</a>
+        </article>
+      </div>
+    </section>
+    <section class="section-wrap track-detail" id="track-a">
+      <span class="track-meta">TRACK A / REVERSE MATHEMATICAL DISCOVERY</span>
+      <h2>What would actually close the cycle argument?</h2>
+      <p>Track A works backward from two separate goals: excluding positive non-trivial cycles and excluding divergent positive trajectories. On the cycle side, the existing chain is primarily a lower-bound machine: under its stated external and paper-level inputs, it pushes the minimum local-minimum count upward. The missing direction is an effective upper bound that would meet that lower bound.</p>
+      <h3>Central findings</h3>
+      <ul>
+        <li>The accelerated-map block identity relates a cycle word to its endpoint and gives an exact divisibility formulation of the cycle condition.</li>
+        <li>The current formalized headline is <code>m_loc ≥ 93</code>, conditional on cited verification and Simons–de Weger inputs plus two paper-level inputs. It is not an unconditional theorem about the conjecture.</li>
+        <li>The report identifies a uniform upper bound on <code>m_loc</code>, together with an effective exclusion up to that bound, as a possible route to closing the cycle side. No such bound is currently established.</li>
+        <li>The divergent-orbit side stops at a separate missing statement about positive integers in the survival set. The cycle chain does not settle it.</li>
+      </ul>
+      <div class="source-links">
+        <a href="https://github.com/mishaelkeidar/collatz-lab/blob/main/reports/synthesis_trackA_2026-12-30.md">Full Track A synthesis ↗</a>
+        <a href="https://github.com/mishaelkeidar/collatz-lab/blob/main/collatz-lean/CollatzLean/Composition93.lean">Lean composition ↗</a>
+        <a href="https://github.com/mishaelkeidar/collatz-lab/blob/main/STATUS.md">Canonical claim status ↗</a>
+      </div>
+    </section>
+    <section class="section-wrap track-detail" id="track-b">
+      <span class="track-meta">TRACK B / MULTI-RESULT COMBINATIONS</span>
+      <h2>Do the pieces combine into a contradiction?</h2>
+      <p>Track B audits combinations across methods rather than treating each result in isolation. The report tests combinations involving cycle bounds, density and pressure, potential functions, finite automata, residue classes, SMT searches, predecessor trees and orbit merging.</p>
+      <h3>Central findings</h3>
+      <ul>
+        <li>No tested combination produced a contradiction excluding all non-trivial cycles or all divergent positive trajectories.</li>
+        <li>A conditional bridge links orbit-signature estimates, tail minima and pressure/dimension information, but it does not exclude escape.</li>
+        <li>Several combinations yield useful method limitations: sign-blind information cannot by itself distinguish the positive and negative maps, and a finite-modulus abstraction with a fixed ceiling has explicit limitations.</li>
+        <li>The audit distinguishes finite computational exclusions from general mathematical statements; solver outcomes marked <code>unknown</code> are not counted as exclusions.</li>
+      </ul>
+      <div class="source-links">
+        <a href="https://github.com/mishaelkeidar/collatz-lab/blob/main/reports/synthesis_trackB_2026-12-30.md">Full Track B synthesis ↗</a>
+        <a href="https://github.com/mishaelkeidar/collatz-lab/blob/main/experiments/synthesis_trackB_check_2026-12-30.py">Combination checks ↗</a>
+        <a href="https://github.com/mishaelkeidar/collatz-lab/blob/main/reports/track-b/trackB_smt_2026-12-30.md">SMT limitations ↗</a>
+      </div>
+    </section>
+    <section class="section-wrap track-detail" id="track-c">
+      <span class="track-meta">TRACK C / HIDDEN CONNECTIONS</span>
+      <h2>Which relationships are identities—and which only look similar?</h2>
+      <p>Track C searches for structural links among results already present in the repository. Its purpose is as much to prevent false connections as to identify useful ones: constants measured on different clocks, for example, must not be compared as if they represented the same rate.</p>
+      <h3>Central findings</h3>
+      <ul>
+        <li>The bit-budget rate is algebraically related to the survival-set dimension by <code>r_bit = 2^(δ*−1) = 2^(−I(α)/α)</code>. This is an exact identity from the recorded definitions, not an independent new constant.</li>
+        <li>The stage rate, accelerated-step rate and bit-budget rate use different clocks; numerical proximity does not make them interchangeable.</li>
+        <li>A predecessor-merging argument gives a normal-form constraint for a hypothetical globally minimal counterexample. The report records this as a paper-level structural result, not a proof that such a counterexample cannot exist.</li>
+        <li>The computational checks support finite instances of the derived relationships but do not upgrade paper arguments to formal verification.</li>
+      </ul>
+      <div class="source-links">
+        <a href="https://github.com/mishaelkeidar/collatz-lab/blob/main/reports/synthesis_trackC_2026-12-30.md">Full Track C synthesis ↗</a>
+        <a href="https://github.com/mishaelkeidar/collatz-lab/blob/main/reports/track-c/trackC_minimalcounterexample_2026-12-30_extra_evening.md">Minimal-counterexample report ↗</a>
+        <a href="https://github.com/mishaelkeidar/collatz-lab/blob/main/reports/track-c/trackC_notation_2026-12-30_2000.md">Full notation report ↗</a>
+      </div>
+    </section>
+    <section class="section-wrap">
+      <p class="eyebrow">HOW TO READ THE EVIDENCE</p>
+      <div class="boundary">
+        <article><h3>What is formalized?</h3><p>Only statements explicitly represented and checked in the Lean project. A Lean theorem may still depend on hypotheses; inspect its statement and assumptions.</p></article>
+        <article><h3>What is conditional?</h3><p>Results that rely on cited external verification or explicit paper-level inputs. The dependency chain must remain visible whenever the result is summarized.</p></article>
+        <article><h3>What is computed?</h3><p>Finite searches and script checks establish facts only within their documented domains and execution assumptions. They do not prove a universal statement.</p></article>
+        <article><h3>What remains open?</h3><p>The conjecture itself, including the possibility of a divergent positive trajectory. No path described here closes that gap.</p></article>
+      </div>
+      <div class="source-links">
+        <a href="https://github.com/mishaelkeidar/collatz-lab/blob/main/STATUS.md">STATUS.md ↗</a>
+        <a href="https://github.com/mishaelkeidar/collatz-lab/blob/main/REFERENCES.md">REFERENCES.md ↗</a>
+        <a href="https://github.com/mishaelkeidar/collatz-lab/blob/main/docs/WEBSITE_PRODUCT_SPEC.md">Website product specification ↗</a>
+      </div>
+      <a class="back-link" href="../index.html#research">← Back to the Collatz Lab explorer</a>
+    </section>
+  </main>
+  <footer class="footer section-wrap"><a class="brand" href="../index.html#home"><span class="brand-mark">C</span><span>COLLATZ <b>LAB</b></span></a><span>Research paths · source-linked summaries</span><a href="https://github.com/mishaelkeidar/collatz-lab">View repository ↗</a></footer>
+</body>
+</html>
