@@ -39,6 +39,7 @@
     ctx.strokeStyle="#62d8f4";ctx.lineWidth=2*devicePixelRatio;ctx.shadowColor="#62d8f4";ctx.shadowBlur=8*devicePixelRatio;ctx.stroke();ctx.shadowBlur=0;
   }
   function drawScene(){ if(window.CollatzSpatial) window.CollatzSpatial.setProgress(state.current); }
+  window.addEventListener("resize",drawChart);
   function stop(){if(state.timer){clearInterval(state.timer);state.timer=null;}playButton.textContent="▶ Play";}
   function advance(){if(state.current<state.values.length-1){state.current++;updateMetrics();}else stop();}
   function run(){

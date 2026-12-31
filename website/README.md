@@ -8,7 +8,7 @@ The public-facing interactive website for Collatz Lab.
 - Exact positive-integer trajectory calculator using JavaScript `BigInt`.
 - Native WebGL 3D trajectory scene with orbit, zoom, point selection, keyboard controls, and a separate 2D fallback; no third-party runtime dependency.
 - Step playback, single-step, reset, copyable sequence and configurable iteration cap.
-- 2D trajectory plot and lightweight interactive perspective view.
+- 2D trajectory plot and native WebGL 3D scene with orbit, zoom, point inspection and an accessible 2D fallback.
 - Clear distinction between finite observations and mathematical proof.
 - Filterable claim ledger, mathematical notation guide, and a dedicated Research Paths hub summarizing Tracks A/B/C with links to source reports and primary artifacts.
 - Links to the canonical repository research ledger, Lean formalization and experiments.
