@@ -1,8 +1,9 @@
 name: CI
-
 on:
   push:
+    branches: [main]
   pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -13,7 +14,114 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  lean-and-gates:
+  change-scope:
+    name: Determine validation scope
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      run_python: ${{ steps.scope.outputs.run_python }}
+      run_lean: ${{ steps.scope.outputs.run_lean }}
+    steps:
+      - name: Checkout full history for reliable diff
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Classify changed paths (fail closed)
+        id: scope
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          if [[ "$EVENT_NAME" == "pull_request" ]]; then
+            python3 scripts/ci_change_scope.py --base "$BASE_SHA" --head "$HEAD_SHA"
+          else
+            echo "run_python=true" >> "$GITHUB_OUTPUT"
+            echo "run_lean=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  repository-gates:
+    name: Repository integrity and infrastructure tests
+    needs: change-scope
+    if: ${{ needs.change-scope.result == 'success' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up pinned Python runtime
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version-file: .python-version
+          check-latest: false
+      - name: Verify proof tokens and Lean performance policy
+        run: python3 scripts/check_proof_integrity.py --skip-lean
+      - name: Proof-scan coverage regression test
+        run: python3 scripts/test_proof_scan_coverage.py
+      - name: Cleanup safety regression tests
+        run: python3 scripts/test_cleanup_old_root.py
+      - name: Lean build-guard failure-mode tests
+        run: python3 scripts/test_lean_perf_guard.py
+      - name: Changed-path policy tests
+        run: python3 -m unittest discover --start-directory tests --pattern 'test_ci_change_scope.py' --verbose
+      - name: CI workflow contract tests
+        run: python3 -m unittest discover --start-directory tests --pattern 'test_ci_contract.py' --verbose
+
+  python-validation:
+    name: Python validation (${{ matrix.os }})
+    needs: change-scope
+    if: ${{ needs.change-scope.outputs.run_python == 'true' }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+          - ubuntu-24.04
+          - windows-2025
+          - macos-15
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up pinned Python runtime and pip cache
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version-file: .python-version
+          check-latest: false
+          cache: pip
+          cache-dependency-path: requirements.lock
+      - name: Install hash-locked Python dependencies
+        run: python -m pip install --disable-pip-version-check -r requirements.txt
+      - name: Verify runtime and dependency health
+        run: |
+          python --version
+          python -c "import sys; assert sys.version_info[:3] == (3, 12, 3), sys.version"
+          python -m pip check
+          python -c "import mpmath, numpy, scipy, sympy; print('Python numerical dependencies import successfully')"
+      - name: Python unit tests
+        run: python -m unittest discover --start-directory tests --pattern "test_*.py" --verbose
+      - name: Python bytecode compilation
+        run: python -m compileall -q src scripts tests
+      - name: Regression checks
+        run: python scripts/regression_checks.py
+
+  lean-validation:
+    name: Lean build and theorem validation
+    needs: change-scope
+    if: ${{ needs.change-scope.outputs.run_lean == 'true' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     permissions:
@@ -23,31 +131,21 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-
       - name: Set up pinned Python runtime
-        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version-file: .python-version
           check-latest: false
-
-      - name: Install hash-locked Python dependencies
-        run: python -m pip install --disable-pip-version-check -r requirements.txt
-
-      - name: Verify Python runtime and dependency health
-        shell: bash
-        run: |
-          set -euo pipefail
-          python --version
-          python -c 'import sys; assert sys.version_info[:3] == (3, 12, 3), sys.version'
-          python -m pip check
-          python -c 'import mpmath, numpy, scipy, sympy; print("Python numerical dependencies import successfully")'
-
-      - name: Python unit tests
-        run: python -m unittest discover --start-directory tests --pattern 'test_*.py' --verbose
-
-      - name: Python bytecode compilation
-        run: python -m compileall -q src scripts tests
-
+      - name: Restore Lean and Mathlib build cache
+        id: lean-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            collatz-lean/.lake/packages
+            collatz-lean/.lake/build
+          key: ${{ runner.os }}-lean-${{ hashFiles('collatz-lean/lean-toolchain', 'collatz-lean/lake-manifest.json', 'collatz-lean/lakefile.toml') }}-src-${{ hashFiles('collatz-lean/**/*.lean') }}
+          restore-keys: |
+            ${{ runner.os }}-lean-${{ hashFiles('collatz-lean/lean-toolchain', 'collatz-lean/lake-manifest.json', 'collatz-lean/lakefile.toml') }}-
       - name: Install pinned elan release
         shell: bash
         run: |
@@ -63,11 +161,10 @@ jobs:
           test -x "$RUNNER_TEMP/elan-init"
           "$RUNNER_TEMP/elan-init" -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
-
       - name: Show pinned toolchain
         run: cat collatz-lean/lean-toolchain
-
-      - name: Fetch Mathlib cache (optional optimization)
+      - name: Fetch missing Mathlib cache entries
+        if: steps.lean-cache.outputs.cache-hit != 'true'
         working-directory: collatz-lean
         shell: bash
         run: |
@@ -75,7 +172,6 @@ jobs:
           if ! timeout 900s lake exe cache get; then
             echo "::warning::Mathlib cache retrieval failed; the controlled source build will continue."
           fi
-
       - name: Controlled Lean build (timeout and process-tree memory guard)
         shell: bash
         run: |
@@ -84,29 +180,13 @@ jobs:
             --timeout 5400 \
             --mem-gb 8 \
             --log "$RUNNER_TEMP/lean-build.log"
-
       - name: Lean declaration smoke tests
         working-directory: collatz-lean
         run: lake env lean CollatzLean/CISmoke.lean
-
+      - name: Verify theorem axiom footprints
+        run: python3 scripts/check_proof_integrity.py
       - name: Lean warnings vs baseline
         run: python3 scripts/lean_warnings.py --log "$RUNNER_TEMP/lean-build.log" --check
-
-      - name: Proof-integrity gate
-        run: python3 scripts/check_proof_integrity.py
-
-      - name: Regression checks
-        run: python3 scripts/regression_checks.py
-
-      - name: Cleanup safety regression tests
-        run: python3 scripts/test_cleanup_old_root.py
-
-      - name: Proof-scan coverage regression test
-        run: python3 scripts/test_proof_scan_coverage.py
-
-      - name: Lean build-guard failure-mode tests
-        run: python3 scripts/test_lean_perf_guard.py
-
       - name: Upload build diagnostics
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -117,3 +197,61 @@ jobs:
             ${{ runner.temp }}/collatz-lean-perf-report.json
           if-no-files-found: warn
           retention-days: 14
+
+  lean-and-gates:
+    name: lean-and-gates
+    needs:
+      - change-scope
+      - repository-gates
+      - python-validation
+      - lean-validation
+    if: ${{ always() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Enforce every required lane
+        shell: bash
+        env:
+          SCOPE_RESULT: ${{ needs.change-scope.result }}
+          REPOSITORY_RESULT: ${{ needs.repository-gates.result }}
+          PYTHON_RESULT: ${{ needs.python-validation.result }}
+          LEAN_RESULT: ${{ needs.lean-validation.result }}
+          RUN_PYTHON: ${{ needs.change-scope.outputs.run_python }}
+          RUN_LEAN: ${{ needs.change-scope.outputs.run_lean }}
+        run: |
+          set -euo pipefail
+          [[ "$SCOPE_RESULT" == "success" ]] || {
+            echo "::error::Could not determine validation scope: $SCOPE_RESULT"
+            exit 1
+          }
+          [[ "$REPOSITORY_RESULT" == "success" ]] || {
+            echo "::error::Repository-integrity lane did not succeed: $REPOSITORY_RESULT"
+            exit 1
+          }
+          [[ "$RUN_PYTHON" == "true" || "$RUN_PYTHON" == "false" ]] || {
+            echo "::error::Python validation scope output is missing or invalid."
+            exit 1
+          }
+          [[ "$RUN_LEAN" == "true" || "$RUN_LEAN" == "false" ]] || {
+            echo "::error::Lean validation scope output is missing or invalid."
+            exit 1
+          }
+          if [[ "$RUN_PYTHON" == "true" && "$PYTHON_RESULT" != "success" ]]; then
+            echo "::error::Python validation was required but did not succeed: $PYTHON_RESULT"
+            exit 1
+          fi
+          if [[ "$RUN_LEAN" == "true" && "$LEAN_RESULT" != "success" ]]; then
+            echo "::error::Lean validation was required but did not succeed: $LEAN_RESULT"
+            exit 1
+          fi
+          if [[ "$RUN_PYTHON" != "true" && "$PYTHON_RESULT" != "skipped" ]]; then
+            echo "::error::Unexpected Python validation result: $PYTHON_RESULT"
+            exit 1
+          fi
+          if [[ "$RUN_LEAN" != "true" && "$LEAN_RESULT" != "skipped" ]]; then
+            echo "::error::Unexpected Lean validation result: $LEAN_RESULT"
+            exit 1
+          fi
+          echo "PASS: every required validation lane completed successfully."
