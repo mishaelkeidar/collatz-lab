@@ -1,0 +1,6 @@
+# Direct runtime dependencies used by the numerical research experiments.
+# Exact versions are retained from the documented research environment.
+numpy==1.26.4
+scipy==1.11.4
+mpmath==1.2.1
+sympy==1.12
