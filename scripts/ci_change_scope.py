@@ -25,7 +25,7 @@ def classify(paths: list[str]) -> dict[str, bool]:
 
         # CI policy, proof-gate logic, and build-control code are themselves
         # trusted infrastructure: any edit gets the complete validation.
-        if raw.startswith(".github/workflows/") or raw.startswith("scripts/"):
+        if raw.startswith(".github/") or raw.startswith("scripts/"):
             full = True
         if raw in {
             ".python-version", "requirements.txt", "requirements.in",
