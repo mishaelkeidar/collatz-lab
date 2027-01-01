@@ -81,12 +81,12 @@ class ResearchContractValidationTests(unittest.TestCase):
     def test_run_and_checkpoint_timestamps_are_format_checked(self) -> None:
         run_schema = self.schemas["run-manifest.schema.json"]
         run = copy.deepcopy(self.records["run-manifest.schema.json"])
-        run["started_at"] = "not-a-date"
+        run["started_at"] = "2027-13-40T99:99:99Z"
         self.assertTrue(validate_record(run_schema, run))
 
         checkpoint_schema = self.schemas["checkpoint-manifest.schema.json"]
         checkpoint = copy.deepcopy(self.records["checkpoint-manifest.schema.json"])
-        checkpoint["created_at"] = "not-a-date"
+        checkpoint["created_at"] = "2027-13-40T99:99:99Z"
         self.assertTrue(validate_record(checkpoint_schema, checkpoint))
 
 
