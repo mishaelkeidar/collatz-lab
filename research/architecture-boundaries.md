@@ -1,12 +1,12 @@
 # Architecture boundary contract
 
 **Contract:** `research/contracts/architecture-boundaries.json`  
-**Version:** 1.0.0  
+**Version:** 1.1.0  
 **Status:** normative policy for future code and artifact changes.
 
 ## Dependency direction
 
-The repository is organized into ownership layers. The JSON contract is the machine-readable source for allowed and forbidden layer dependencies.
+The JSON contract is the machine-readable source for allowed and forbidden layer dependencies.
 
 | Layer | Responsibility | Permitted dependencies |
 |---|---|---|
@@ -18,29 +18,20 @@ The repository is organized into ownership layers. The JSON contract is the mach
 | `interfaces` | Website, dashboard and public presentation | `interfaces`, read-only `research` and `data` artifacts |
 | `data` | Stored inputs, outputs, certificates, snapshots and checkpoints | No executable dependencies; artifact store only |
 
-<CodeBlock language="mermaid" editable>
-flowchart TD
-  CORE["core"] 
-  FORMAL["formal"]
-  RESEARCH["research"]
-  DATA["data"]
-  RUNTIME["runtime"]
-  INTERFACES["interfaces"]
-  INFRA["infrastructure"]
+## Python source enforcement
 
-  RUNTIME --> CORE
-  RUNTIME --> RESEARCH
-  INTERFACES --> RESEARCH
-  INTERFACES --> DATA
-  INFRA --> CORE
-  INFRA --> FORMAL
-  INFRA --> RESEARCH
-  INFRA --> RUNTIME
-  INFRA --> INTERFACES
-  INFRA --> DATA
-</CodeBlock>
+The scanner consumes `python_source_roots` from the JSON contract:
 
-Arrows represent permitted dependency direction, not mandatory imports. The formal Lean project and Python core remain separate domains; an arrow from infrastructure to formal means CI may build and validate Lean, not that Lean imports Python.
+- `core/` → `core`
+- `runtime/` → `runtime`
+- `infrastructure/` → `infrastructure`
+- `interfaces/` → `interfaces`
+- `scripts/` → `infrastructure` (operational tooling)
+- `src/` → `core` (legacy compatibility shims; paths remain stable)
+
+It detects absolute imports and resolvable package-relative imports. A detected target layer is checked against the source layer's `may_depend_on` set. The scanner does not infer dependencies from strings, dynamic imports, subprocess commands, workflow invocations, or data-file references.
+
+Explicit exclusions are recorded in `python_scan_exclusions` with reasons: historical `experiments/`, boundary-crossing `tests/`, the independent `collatz-lean/` build domain, and one-off/generated `reports/` scripts. These are scope decisions, not claims that those files have no dependencies. Promoting excluded content into maintained production code requires an explicit policy update and caller review.
 
 ## Non-negotiable boundaries
 
@@ -52,29 +43,8 @@ Arrows represent permitted dependency direction, not mandatory imports. The form
 6. **Interfaces are read-only consumers.** Website/dashboard presentation consumes reviewed claims and generated snapshots; it must not mutate canonical research, proof sources, experiment outputs or evidence.
 7. **Data is an artifact store.** Every meaningful producer/consumer relation must be traceable. Preserve bytes, seeds, commands, hashes and historical provenance unless an explicit reviewed update says otherwise.
 
-## Import and reference policy
-
-- Python modules should import only from their own layer or from layers explicitly listed in `may_depend_on`.
-- Tests may cross boundaries to verify contracts; tests are validation code, not production dependencies.
-- CI/workflow files may invoke tools across layers, but invocation does not create a runtime import dependency.
-- Markdown, JSON records and website links may reference other layers by path or commit. Treat these as traceable artifact references.
-- Cross-language relationships between Python and Lean must use explicit generated/committed artifacts or documented verification procedures, never hidden import coupling.
-- Compatibility shims such as `src/collatz.py` and `src/cycle_check.py` remain supported until all callers have been inventoried and a tested deprecation is approved.
-
 ## Change protocol
 
-Any new cross-layer dependency or physical move must include:
+Any new cross-layer dependency or physical move must include its owning layer and rationale, a policy update where needed, caller/producer/consumer inventory, regression tests, atomic path updates, CI validation, and provenance notes for historical artifact changes.
 
-1. The owning layer and reason for the dependency.
-2. An update to `architecture-boundaries.json` if the policy changes.
-3. A caller/producer/consumer inventory for affected paths.
-4. Regression tests for allowed and forbidden dependencies.
-5. Atomic updates to workflow paths, docs, public links and compatibility entry points.
-6. CI and relevant build validation on the final commit.
-7. A provenance note for any historical data or evidence change.
-
-A file move is not automatically an architecture improvement. If it requires exceptions to these rules without a clear ownership benefit, keep the current path.
-
-## Scope and limitations
-
-This contract defines repository architecture policy; it does not assert that all existing source files have already been mechanically checked for imports. The next enforcement step is a source-level dependency scanner with explicit exemptions for tests, scripts, generated code and compatibility shims. Until that scanner is implemented, the contract is normative and review-enforced.
+A file move is not automatically an architecture improvement. If it requires exceptions without a clear ownership benefit, keep the current path.
