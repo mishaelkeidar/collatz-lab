@@ -97,7 +97,7 @@ No experiment was run as part of this audit. "No in-repository reader identified
 - `experiments/` is not a safe documentation-only prefix and currently falls through to full validation. This is conservative; it does not mean the entire experiment corpus is executed by CI.
 - `website/` and Markdown-only edits can skip the expensive Python/Lean lanes in the general CI policy, but Pages has its own package/validation workflow.
 - `scripts/cleanup_old_root.sh` is invoked by the manual, main-only `reorganize-cleanup.yml` workflow. The workflow creates a maintenance branch and PR; preserve this historical cleanup mechanism and its mapping until explicitly superseded.
-- The Pages-trigger regression test is in `tests/test_ci_contract.py` and checks both path filters and the builder's declared inputs/output.
+- The Pages-trigger regression test is in `tests/test_ci_contract.py` and checks both path filters and the builder's declared inputs/output. Pages packaging also validates that every curated claim artifact path exists as a repository file (`path.is_file()`), preventing a directory migration from silently publishing dead claim links.
 
 ## 6. Migration invariants
 
