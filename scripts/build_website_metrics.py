@@ -9,6 +9,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from telemetry_contracts import validate_telemetry_inputs
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -42,34 +44,7 @@ def main() -> None:
     warnings = read_json("data/lean_warnings_history.json")
     claims = read_json("website/data/claims.json")
 
-    require_seconds_map(baseline, "performance baseline")
-    if not isinstance(report, dict) or not isinstance(report.get("runs"), list):
-        raise SystemExit("Lean performance report must contain a runs list")
-    for index, run in enumerate(report["runs"]):
-        if not isinstance(run, dict) or not isinstance(run.get("target"), str) or not run["target"]:
-            raise SystemExit(f"Invalid performance run at index {index}: missing target")
-        seconds = run.get("seconds")
-        if isinstance(seconds, bool) or not isinstance(seconds, (int, float)) or not math.isfinite(seconds) or seconds < 0:
-            raise SystemExit(f"Invalid performance duration at index {index}")
-    if not isinstance(warnings, list) or not warnings:
-        raise SystemExit("Lean warning history is empty or invalid")
-    for index, item in enumerate(warnings):
-        if not isinstance(item, dict) or not isinstance(item.get("date"), str):
-            raise SystemExit(f"Invalid warning-history entry at index {index}: missing date")
-        entries = item.get("entries")
-        if isinstance(entries, bool) or not isinstance(entries, int) or entries < 0:
-            raise SystemExit(f"Invalid warning-history entry count at index {index}")
-        try:
-            datetime.fromisoformat(item["date"].replace("Z", "+00:00"))
-        except ValueError as error:
-            raise SystemExit(f"Invalid warning-history date at index {index}") from error
-    if not isinstance(claims, dict) or not isinstance(claims.get("source"), dict):
-        raise SystemExit("Research claim snapshot has no source metadata")
-    if not isinstance(claims.get("claims"), list) or not claims["claims"]:
-        raise SystemExit("Research claim snapshot is empty or invalid")
-    claim_ids = [claim.get("id") for claim in claims["claims"] if isinstance(claim, dict)]
-    if len(claim_ids) != len(claims["claims"]) or any(not item for item in claim_ids) or len(set(claim_ids)) != len(claim_ids):
-        raise SystemExit("Research claim snapshot contains invalid or duplicate claim IDs")
+    validate_telemetry_inputs(baseline, report, warnings, claims)
 
     source_commits = {path: git("rev-parse", f"HEAD:{path}") for path in source_paths}
     status_last_changed_commit = git("log", "-1", "--format=%H", "--", "STATUS.md")
