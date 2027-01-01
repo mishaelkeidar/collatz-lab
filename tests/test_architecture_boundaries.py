@@ -81,10 +81,10 @@ class ArchitectureBoundaryTests(unittest.TestCase):
         import tempfile
         with tempfile.TemporaryDirectory() as directory:
             fixture = Path(directory) / "sample.py"
-            fixture.write_text("import runtime.execution\\n", encoding="utf-8")
+            fixture.write_text("import runtime.execution\n", encoding="utf-8")
             violations = scanner.inspect_file(fixture, "core", self.policy)
             self.assertEqual(len(violations), 1)
-            fixture.write_text("from core.mathematics import collatz\\n", encoding="utf-8")
+            fixture.write_text("from core.mathematics import collatz\n", encoding="utf-8")
             self.assertEqual(scanner.inspect_file(fixture, "core", self.policy), [])
 
     def test_current_python_layer_sources_obey_policy(self):
