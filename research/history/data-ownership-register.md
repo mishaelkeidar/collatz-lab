@@ -30,7 +30,7 @@
 | `data/lean_perf_report.json` | Operational run report; owner: Lean performance guard | Written by `scripts/lean_perf_guard.py` (writes near lines 474 and 513). Read by `scripts/build_website_metrics.py`. | Performance observation for a particular run. Regenerable operational telemetry; preserve run context when interpreting regressions. |
 | `data/lean_warnings_history.json` | Operational history; owner: Lean warnings audit | Read/written by `scripts/lean_warnings.py` (history path near line 61; writes near line 390). Read by `scripts/build_website_metrics.py`. | Historical warning-count telemetry. Append/update only through its owning audit workflow; not proof evidence. |
 
-The tracked directory also contains lifecycle placeholder READMEs under `data/raw/`, `data/processed/`, `data/certificates/`, and `data/snapshots/`. These are taxonomy/ownership markers only; they do not mean the directory already contains a classified corpus.
+The tracked directory also contains these structural documentation files: `data/README.md`, `data/raw/README.md`, `data/processed/README.md`, `data/certificates/README.md`, and `data/snapshots/README.md`. They are taxonomy/ownership markers only; they do not mean those directories already contain a classified corpus.
 
 ## Non-tracked and generated artifacts that must not be conflated with the inventory
 
