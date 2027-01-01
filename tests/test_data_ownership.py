@@ -83,6 +83,24 @@ class DataOwnershipRegisterTests(unittest.TestCase):
         self.assertIn("Do not add a guessed regeneration command", self.register)
 
 
+    def test_targeted_history_audit_distinguishes_introduction_from_execution(self) -> None:
+        self.assertIn("## A3 targeted Git-history and dynamic-reference audit", self.register)
+        self.assertIn("3228305223b334c72bf41738c71b0b6d6a2a6301", self.register)
+        self.assertIn("3e284eab004484a8cf3ec64629fe2c912767268f", self.register)
+        self.assertIn("generation provenance", self.register)
+        self.assertIn("must not be misrepresented as the experiment execution commit", self.register)
+
+    def test_certificate_history_does_not_upgrade_conditional_evidence(self) -> None:
+        self.assertIn("d39590a1933e752eeadea9b6d2603a9e5ad9091a", self.register)
+        self.assertIn("does not independently establish", self.register)
+        self.assertIn("no-Lean-certificate status", self.register)
+
+    def test_dynamic_cache_builder_input_is_explicit(self) -> None:
+        self.assertIn("`experiments/track-b/trackB_2026-12-29_extra7.py`", self.register)
+        self.assertIn("exec(compile(...), ns)", self.register)
+        self.assertIn("no tracked Git blob or path history", self.register)
+
+
 
 if __name__ == "__main__":
     unittest.main()
