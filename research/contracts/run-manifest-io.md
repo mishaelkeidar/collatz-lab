@@ -21,7 +21,7 @@ The opt-in `scripts/run_experiment.py` wrapper executes one explicit argv comman
 3. Uses `subprocess` with `shell=False`; arguments are passed as an argv array without shell expansion.
 4. Captures stdout and stderr separately under `data/runs/<run_id>/`.
 5. Records timestamps, exit status (including non-zero failures and launch failures), parameters, optional seed/RNG metadata, caller-supplied dependency versions, runtime/platform details, and explicit limitations.
-6. Writes the manifest only after output files are complete, then runs the verifier against all local input/output files.
+6. Writes the manifest only after output files are complete, then runs the verifier against all local input/output files. Missing declared outputs are retained as a failed structural validation in the manifest rather than silently treated as success.
 
 Example using the deterministic residue-descent experiment:
 
@@ -35,6 +35,6 @@ python3 scripts/run_experiment.py \
   -- python3 experiments/residue_descent.py
 ```
 
-The runner is opt-in and does not modify experiment source files or existing experiment commands. It does not install dependencies, infer hidden/dynamic inputs, capture arbitrary environment variables, or automatically establish that caller-supplied parameters/dependency versions are complete. Callers must enumerate all relevant input files and accurately describe parameters and dependencies. A dirty-tree digest is a snapshot fingerprint, not a recoverable source diff. The runner preserves failed runs, but a hard machine termination can still prevent finalization.
+The runner is opt-in and does not modify experiment source files or existing experiment commands. It does not install dependencies, infer hidden/dynamic inputs, capture arbitrary environment variables, or automatically establish that caller-supplied parameters/dependency versions are complete. Callers must enumerate all relevant input files (including ignored caches and external files copied into the repository) and accurately describe parameters and dependencies. Declare newly created output files with `--output`; existing output paths are rejected before execution to protect historical artifacts. A dirty-tree digest is a snapshot fingerprint, not a recoverable source diff. The runner preserves failed runs, but a hard machine termination can still prevent finalization.
 
 Neither a valid manifest nor matching checksums authenticate execution or establish scientific or mathematical correctness. Formal proof status remains governed by the separate proof contracts and authoritative Lean validation.
