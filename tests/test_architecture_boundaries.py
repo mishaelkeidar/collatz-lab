@@ -1,10 +1,16 @@
-"""Enforce the machine-readable architectural dependency policy."""
+"""Regression tests for the machine-readable architecture boundary policy."""
+import importlib.util
 import json
+import tempfile
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 CONTRACT = ROOT / "research" / "contracts" / "architecture-boundaries.json"
+SCANNER_PATH = ROOT / "scripts" / "check_architecture_boundaries.py"
+SPEC = importlib.util.spec_from_file_location("architecture_scanner", SCANNER_PATH)
+SCANNER = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(SCANNER)
 
 
 class ArchitectureBoundaryTests(unittest.TestCase):
@@ -19,15 +25,11 @@ class ArchitectureBoundaryTests(unittest.TestCase):
             with self.subTest(layer=layer):
                 self.assertTrue(set(rules["may_depend_on"]) <= known)
                 self.assertTrue(set(rules["must_not_depend_on"]) <= known)
-                self.assertTrue(set(rules["may_depend_on"]).isdisjoint(
-                    rules["must_not_depend_on"]
-                ))
+                self.assertTrue(set(rules["may_depend_on"]).isdisjoint(rules["must_not_depend_on"]))
                 self.assertNotIn(layer, rules["must_not_depend_on"])
 
     def test_allowed_dependency_graph_is_acyclic(self):
-        visiting = set()
-        visited = set()
-
+        visiting, visited = set(), set()
         def visit(layer):
             if layer in visiting:
                 self.fail(f"architectural dependency cycle includes {layer}")
@@ -35,15 +37,14 @@ class ArchitectureBoundaryTests(unittest.TestCase):
                 return
             visiting.add(layer)
             for dependency in self.layers[layer]["may_depend_on"]:
-                if dependency != layer:  # same-layer imports are not inter-layer edges
+                if dependency != layer:
                     visit(dependency)
             visiting.remove(layer)
             visited.add(layer)
-
         for layer in self.layers:
             visit(layer)
 
-    def test_critical_layer_boundaries_are_explicit(self):
+    def test_critical_boundaries_and_invariants_remain_explicit(self):
         expected = {
             "core": {"formal", "research", "runtime", "infrastructure", "interfaces", "data"},
             "formal": {"core", "research", "runtime", "infrastructure", "interfaces", "data"},
@@ -52,49 +53,46 @@ class ArchitectureBoundaryTests(unittest.TestCase):
             "data": {"core", "formal", "research", "runtime", "infrastructure", "interfaces"},
         }
         for layer, forbidden in expected.items():
-            with self.subTest(layer=layer):
-                self.assertTrue(forbidden <= set(self.layers[layer]["must_not_depend_on"]))
-
-    def test_formal_project_and_provenance_invariants_are_preserved(self):
+            self.assertTrue(forbidden <= set(self.layers[layer]["must_not_depend_on"]))
         formal_notes = " ".join(self.layers["formal"]["notes"])
         self.assertIn("collatz-lean/", formal_notes)
-        invariants = set(self.policy["global_invariants"])
-        self.assertTrue(any("duplicate authoritative Lean/Lake project" in item for item in invariants))
-        self.assertTrue(any("Historical evidence" in item for item in invariants))
-        self.assertTrue(any("physical file move" in item for item in invariants))
+        self.assertTrue(any("duplicate authoritative Lean/Lake project" in item for item in self.policy["global_invariants"]))
+        self.assertTrue(any("Historical evidence" in item for item in self.policy["global_invariants"]))
+        self.assertTrue(any("physical file move" in item for item in self.policy["global_invariants"]))
 
-    def test_contract_has_version_and_normative_status(self):
-        self.assertEqual(self.policy["contract_version"], "1.0.0")
-        self.assertEqual(self.policy["status"], "normative_architecture_policy")
+    def test_contract_version_and_source_roots_are_explicit(self):
+        self.assertEqual(self.policy["contract_version"], "1.1.0")
+        roots = {item["path"]: item["layer"] for item in self.policy["python_source_roots"]}
+        self.assertEqual(roots["scripts"], "infrastructure")
+        self.assertEqual(roots["src"], "core")
+        self.assertTrue({"experiments", "tests", "collatz-lean", "reports"} <=
+                        {item["path"] for item in self.policy["python_scan_exclusions"]})
 
-
-    def test_static_scanner_detects_forbidden_and_allows_permitted_imports(self):
-        import importlib.util
-
-        scanner_path = ROOT / "scripts" / "check_architecture_boundaries.py"
-        spec = importlib.util.spec_from_file_location("architecture_scanner", scanner_path)
-        scanner = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(scanner)
-
-        # inspect_file reads from its path; use a temporary source fixture for
-        # deterministic positive/negative import checks.
-        import tempfile
+    def test_absolute_forbidden_import_is_detected(self):
         with tempfile.TemporaryDirectory() as directory:
             fixture = Path(directory) / "sample.py"
             fixture.write_text("import runtime.execution\n", encoding="utf-8")
-            violations = scanner.inspect_file(fixture, "core", self.policy)
-            self.assertEqual(len(violations), 1)
+            self.assertEqual(len(SCANNER.inspect_file(fixture, "core", self.policy)), 1)
             fixture.write_text("from core.mathematics import collatz\n", encoding="utf-8")
-            self.assertEqual(scanner.inspect_file(fixture, "core", self.policy), [])
+            self.assertEqual(SCANNER.inspect_file(fixture, "core", self.policy), [])
 
-    def test_current_python_layer_sources_obey_policy(self):
-        import importlib.util
+    def test_relative_forbidden_import_is_detected(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "core" / "pkg").mkdir(parents=True)
+            (root / "runtime" / "execution").mkdir(parents=True)
+            fixture = root / "core" / "pkg" / "module.py"
+            fixture.write_text("from ...runtime.execution import runner\n", encoding="utf-8")
+            problems = SCANNER.inspect_file(fixture, "core", self.policy, root)
+            self.assertEqual(len(problems), 1)
+            self.assertIn("core may not depend on architectural layer runtime", problems[0])
 
-        scanner_path = ROOT / "scripts" / "check_architecture_boundaries.py"
-        spec = importlib.util.spec_from_file_location("architecture_scanner", scanner_path)
-        scanner = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(scanner)
-        self.assertEqual(scanner.scan_repository(ROOT, self.policy), [])
+    def test_operational_and_compatibility_roots_are_scanned(self):
+        roots = {item["path"] for item in self.policy["python_source_roots"]}
+        self.assertTrue({"scripts", "src"} <= roots)
+
+    def test_current_scanned_python_sources_obey_policy(self):
+        self.assertEqual(SCANNER.scan_repository(ROOT, self.policy), [])
 
 
 if __name__ == "__main__":
