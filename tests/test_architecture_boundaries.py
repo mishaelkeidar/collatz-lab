@@ -67,5 +67,39 @@ class ArchitectureBoundaryTests(unittest.TestCase):
         self.assertEqual(self.policy["status"], "normative_architecture_policy")
 
 
+    def test_static_scanner_detects_forbidden_and_allows_permitted_imports(self):
+        import importlib.util
+
+        scanner_path = ROOT / "scripts" / "check_architecture_boundaries.py"
+        spec = importlib.util.spec_from_file_location("architecture_scanner", scanner_path)
+        scanner = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(scanner)
+
+        forbidden = scanner.inspect_file(
+            Path("core/sample.py"),
+            "core",
+            self.policy,
+        )
+        # inspect_file reads from its path; use a temporary source fixture for
+        # deterministic positive/negative import checks.
+        import tempfile
+        with tempfile.TemporaryDirectory() as directory:
+            fixture = Path(directory) / "sample.py"
+            fixture.write_text("import runtime.execution\\n", encoding="utf-8")
+            violations = scanner.inspect_file(fixture, "core", self.policy)
+            self.assertEqual(len(violations), 1)
+            fixture.write_text("from core.mathematics import collatz\\n", encoding="utf-8")
+            self.assertEqual(scanner.inspect_file(fixture, "core", self.policy), [])
+
+    def test_current_python_layer_sources_obey_policy(self):
+        import importlib.util
+
+        scanner_path = ROOT / "scripts" / "check_architecture_boundaries.py"
+        spec = importlib.util.spec_from_file_location("architecture_scanner", scanner_path)
+        scanner = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(scanner)
+        self.assertEqual(scanner.scan_repository(ROOT, self.policy), [])
+
+
 if __name__ == "__main__":
     unittest.main()
