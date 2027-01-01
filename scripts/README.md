@@ -14,3 +14,8 @@ scripts under `experiments/` are not covered by these gates (no pinned
 requirements, some unseeded randomness — see
 `reports/ARCHITECTURE_AUDIT_2026-12-30.md` finding 5). Representative reproducible
 ones are listed in the root `README.md` ("שחזור" section).
+
+
+## Run provenance (opt-in)
+
+`run_manifest.py` provides the v1.1.0 RunManifest writer/verifier. It is deliberately not wired into experiment entry points. See [the contract usage notes](../research/contracts/run-manifest-io.md). The verifier re-hashes repository-local artifacts; external URIs are reported as not checked. It does not authenticate execution or establish proof status.
