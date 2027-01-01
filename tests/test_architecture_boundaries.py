@@ -75,11 +75,6 @@ class ArchitectureBoundaryTests(unittest.TestCase):
         scanner = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(scanner)
 
-        forbidden = scanner.inspect_file(
-            Path("core/sample.py"),
-            "core",
-            self.policy,
-        )
         # inspect_file reads from its path; use a temporary source fixture for
         # deterministic positive/negative import checks.
         import tempfile
