@@ -5,6 +5,7 @@
   const LIVE_REFRESH_MS = 5 * 60_000;
   const fmt = (value) => Number(value).toLocaleString("en-US");
   let liveRequest = null;
+  let currentSnapshot = null;
 
   const statusFor = (run) => {
     if (run.status !== "completed") return [run.status || "unknown", "wait"];
@@ -171,6 +172,7 @@
       if (snapshot.schema_version !== "1.0.0" || snapshot.snapshot_kind !== "generated_read_only_metrics") {
         throw new Error("Unsupported metrics schema");
       }
+      currentSnapshot = snapshot;
       renderPerformance(snapshot);
     } catch (error) {
       $("summary").textContent = "Published metrics snapshot unavailable. Consult canonical source files.";
@@ -228,11 +230,16 @@
     if (resizeFrame !== null) cancelAnimationFrame(resizeFrame);
     resizeFrame = requestAnimationFrame(() => {
       resizeFrame = null;
-      loadSnapshot();
+      if (currentSnapshot) drawWarningChart(currentSnapshot.lean.warning_history || []);
     });
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") loadLiveRuns();
   });
   $("live-refresh").addEventListener("click", loadLiveRuns);
   loadSnapshot();
   loadLiveRuns();
-  window.setInterval(loadLiveRuns, LIVE_REFRESH_MS);
+  window.setInterval(() => {
+    if (document.visibilityState === "visible") loadLiveRuns();
+  }, LIVE_REFRESH_MS);
 })();
