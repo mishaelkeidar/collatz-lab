@@ -150,6 +150,13 @@ The website metrics builder reads Lean performance/warning data and `website/dat
 - The historical `REPRODUCIBILITY.md` table and current inventory differ in scope/count and are not reconciled by this trace.
 - No output or source file was changed, and no experiment was run.
 
+
+## Artifact dependency graph
+
+The expanded producer/consumer and report/site/CI dependency graph is maintained in [`research/history/artifact-dependency-graph.md`](artifact-dependency-graph.md). It covers the 110 tracked Markdown reports, journal/status/reproducibility links, experiment and Lean associations, committed data producers, the root-level Track B cache, curated website claim artifacts, generated dashboard metrics, Pages packaging, CI path classification, and migration invariants.
+
+A Pages freshness gap was found and fixed in this branch: the Pages workflow now also triggers when `STATUS.md`, `scripts/build_website_metrics.py`, or any of the three Lean metric JSON inputs changes. A regression test was added to `tests/test_ci_contract.py`. The curated claim snapshot remains manually reviewed; the metrics builder flags it stale rather than silently rewriting claims.
+
 ## Current decision
 
 Keep `experiments/` canonical. No reference rewrite or source move is justified by this checkpoint. The next safe architecture task is a complete tracked-text reference scan plus producer/consumer tracing, followed by a narrow migration proposal only if it can preserve historical provenance and reproduction commands.
