@@ -1,0 +1,51 @@
+name: Website performance baseline
+
+on:
+  workflow_run:
+    workflows: ["Deploy website"]
+    types: [completed]
+    branches: [main]
+  schedule:
+    - cron: "23 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: website-performance-${{ github.event.workflow_run.head_sha || github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  lighthouse:
+    name: Lighthouse (${{ matrix.device }})
+    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - device: mobile
+            config: .lighthouserc.mobile.json
+            report: lhci-reports/mobile
+          - device: desktop
+            config: .lighthouserc.desktop.json
+            report: lhci-reports/desktop
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Collect Lighthouse reports (3 runs per page)
+        run: npx --yes @lhci/cli@0.14.0 autorun --config=${{ matrix.config }}
+
+      - name: Upload Lighthouse HTML and JSON reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: lighthouse-${{ matrix.device }}
+          path: ${{ matrix.report }}
+          if-no-files-found: warn
+          retention-days: 30
