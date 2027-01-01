@@ -1,0 +1,51 @@
+name: RunManifest Track C pilot
+
+on:
+  push:
+    branches:
+      - run-provenance-trackc-pilot
+    paths:
+      - ".github/workflows/run-provenance-trackc-pilot.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  trackc-pilot:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out isolated pilot revision
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install pinned RunManifest validator
+        run: python -m pip install "jsonschema[format]==4.23.0"
+
+      - name: Run Track C experiment and verify manifest
+        run: |
+          python3 scripts/run_experiment.py \
+            --experiment-id synthesis_trackC_check_2026-12-30 \
+            --input experiments/synthesis_trackC_check_2026-12-30.py \
+            --parameters-json '{"cycle_periods":[1,2,3,4,5,6,7,8,9,10,11,12],"uncovered_residue_k_values":[4,6,8,10,12,14,16,18],"merge_scan_odd_x_upper_bound_exclusive":200000,"control_scan_odd_x_upper_bound_exclusive":20000,"growth_exponent_word":[1,1,2,1,1,2,1,1,2,1,1,2,1,1,2,1,1,2,1,1,2,1,1,2,1,1,2,1,1,2,1,1,2,1,1,2],"randomness":false}' \
+            --evidence-class reproducible_computation \
+            --limitation "Finite computational and numerical checks only; this run does not prove the Collatz conjecture." \
+            --limitation "The constructed growth segment is finite and is not an escaping orbit." \
+            --limitation "Successful execution and checksums do not establish a general theorem or proof." \
+            -- python3 experiments/synthesis_trackC_check_2026-12-30.py
+
+      - name: Confirm expected completion marker
+        run: |
+          test "$(find data/runs -mindepth 2 -maxdepth 2 -name stdout.txt | wc -l)" -eq 1
+          grep -q "ALL CHECKS PASSED" data/runs/*/stdout.txt
+
+      - name: Persist pilot artifacts on isolated branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/runs/
+          git commit -m "Record Track C RunManifest pilot"
+          git push origin HEAD:run-provenance-trackc-pilot
