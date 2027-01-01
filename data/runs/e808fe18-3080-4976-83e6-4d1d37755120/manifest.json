@@ -1,0 +1,68 @@
+{
+  "code_revision": "c5308a90b9d3cc92f6f004e98706b7a15790b7b1",
+  "command": {
+    "argv": [
+      "python3",
+      "experiments/residue_descent.py"
+    ],
+    "cwd": "."
+  },
+  "environment": {
+    "architecture": "x86_64",
+    "dependencies": {
+      "jsonschema": "4.23.0"
+    },
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "runtime": "3.12.16"
+  },
+  "evidence_class": "reproducible_computation",
+  "execution_status": "completed",
+  "exit_code": 0,
+  "experiment_id": "residue_descent",
+  "finished_at": "2027-01-01T07:46:05.115513Z",
+  "inputs": [
+    {
+      "media_type": "text/x-python",
+      "path": "experiments/residue_descent.py",
+      "role": "experiment_source",
+      "sha256": "7a8dd0c1fec7149c8c481bb4c66811dbdea4435057f767be9bc0fab55d29eb6c",
+      "size_bytes": 1333
+    }
+  ],
+  "limitations": [
+    "Finite residue-class computation only; this run does not prove the Collatz conjecture.",
+    "The manifest is self-reported and does not independently authenticate the execution environment.",
+    "Checksums establish byte identity only, not mathematical correctness."
+  ],
+  "outputs": [
+    {
+      "media_type": "text/plain; charset=utf-8",
+      "path": "data/runs/e808fe18-3080-4976-83e6-4d1d37755120/stdout.txt",
+      "role": "standard_output",
+      "sha256": "11a07dcaeba2a04c290de02e97af2b8aecdc2a207dda4ca8ba0ea5df7dda22e8",
+      "size_bytes": 465
+    }
+  ],
+  "parameters": {
+    "k_values": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      8,
+      10,
+      12,
+      16
+    ],
+    "max_steps_per_residue": 200,
+    "parameter_source": "fixed constants in experiments/residue_descent.py"
+  },
+  "run_id": "e808fe18-3080-4976-83e6-4d1d37755120",
+  "run_kind": "experiment",
+  "schema_version": "1.1.0",
+  "started_at": "2027-01-01T07:46:05.060838Z",
+  "working_tree": {
+    "clean": true
+  }
+}
