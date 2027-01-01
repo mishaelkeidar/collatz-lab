@@ -7,6 +7,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 WORKFLOW = ROOT / ".github" / "workflows" / "ci.yml"
 LOCK_WORKFLOW = ROOT / ".github" / "workflows" / "p1-lock-bootstrap.yml"
+PAGES_WORKFLOW = ROOT / ".github" / "workflows" / "pages.yml"
+PAGES_BUILDER = ROOT / "scripts" / "build_website_metrics.py"
 
 
 def job_block(workflow: str, job_name: str) -> str:
@@ -61,6 +63,33 @@ class CIContractTests(unittest.TestCase):
         self.assertRegex(triggers, r"(?s)  push:\s+branches:\s*(?:\[main\]|-\s+main)")
         self.assertRegex(triggers, r"(?s)  pull_request:\s+branches:\s*(?:\[main\]|-\s+main)")
         self.assertIn("  workflow_dispatch:", triggers)
+
+
+    def test_pages_rebuilds_when_dashboard_inputs_change(self) -> None:
+        pages = PAGES_WORKFLOW.read_text(encoding="utf-8")
+        builder = PAGES_BUILDER.read_text(encoding="utf-8")
+        for path in (
+            "website/**",
+            ".github/workflows/pages.yml",
+            "scripts/build_website_metrics.py",
+            "STATUS.md",
+            "data/lean_perf_baseline.json",
+            "data/lean_perf_report.json",
+            "data/lean_warnings_history.json",
+        ):
+            with self.subTest(path=path):
+                self.assertGreaterEqual(pages.count(f'"{path}"'), 2)
+
+        for source in (
+            '"STATUS.md"',
+            '"data/lean_perf_baseline.json"',
+            '"data/lean_perf_report.json"',
+            '"data/lean_warnings_history.json"',
+        ):
+            with self.subTest(source=source):
+                self.assertIn(source, builder)
+        self.assertIn('read_json("website/data/claims.json")', builder)
+        self.assertIn('"website/data/metrics.json"', builder)
 
     def test_lock_bootstrap_is_narrow_and_manual(self) -> None:
         lock = LOCK_WORKFLOW.read_text(encoding="utf-8")
