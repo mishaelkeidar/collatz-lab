@@ -158,3 +158,16 @@ At the A3 audit cutoff, no experiment had been executed, no output regenerated, 
 The deterministic `experiments/residue_descent.py` pilot was subsequently executed once through GitHub Actions on the isolated `run-provenance-pilot` branch. It completed with exit code 0 and produced the two tracked paths listed above. The manifest records run ID `e808fe18-3080-4976-83e6-4d1d37755120`, source revision `c5308a90b9d3cc92f6f004e98706b7a15790b7b1`, and the exact source/output digests. Its schema and local artifact hashes were verified by the pilot workflow.
 
 This addendum does not claim the experiment proves the Collatz conjecture, does not retroactively alter the A3 audit findings, and does not change any of the pre-existing data artifacts. Future runs use a fresh UUID and a separate directory; the generic opt-in runner is documented separately in `research/contracts/run-manifest-io.md`.
+
+
+## RunManifest Track C pilot addendum — 2027-01-01
+
+The deterministic `experiments/synthesis_trackC_check_2026-12-30.py` pilot was executed through GitHub Actions on isolated branch `run-provenance-trackc-pilot`. Workflow run [53114394809](https://github.com/mishaelkeidar/collatz-lab/actions/runs/53114394809) completed successfully. The runner recorded run ID `a0a9f9f0-3da9-4914-86a1-c6d5f9df3340`, source revision `aa1dc334c0602751c0e192b98fa15873313b4c66`, exit code 0, and the exact input/output digests. The workflow's output-marker check and artifact persistence step also passed.
+
+| Path | Lifecycle / owner | Provenance and evidence meaning |
+|---|---|---|
+| `data/runs/a0a9f9f0-3da9-4914-86a1-c6d5f9df3340/manifest.json` | Immutable per-invocation provenance record; owner: RunManifest Track C pilot | RunManifest v1.1.0 for the finite Track C computation. Source SHA-256 `21f4af3079d9dacc29256c267a8e49dfa0282e68b57b2ad482b1ed4a1b6119a2`; execution completed with exit code 0. Records parameters, environment, limitations, and hashes. |
+| `data/runs/a0a9f9f0-3da9-4914-86a1-c6d5f9df3340/stdout.txt` | Immutable captured experiment output; owner: RunManifest Track C pilot | 2,758-byte standard output, SHA-256 `5ff9ee2e27a84b6441bb8408dc812040fcbb75d1a503a781f23278080bae074a`. Contains the finite check output and `ALL CHECKS PASSED` marker. |
+| `data/runs/a0a9f9f0-3da9-4914-86a1-c6d5f9df3340/stderr.txt` | Immutable captured standard error; owner: RunManifest Track C pilot | Empty 0-byte standard error, SHA-256 `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855`. |
+
+This run is classified as `reproducible_computation`, not formal proof. The manifest explicitly records that finite computational/numerical checks, the finite constructed growth segment, and checksums do not prove the Collatz conjecture or establish a general theorem. The run artifacts are preserved under a fresh UUID and do not overwrite historical research data. The isolated pilot workflow and run branch are retained as provenance context.
