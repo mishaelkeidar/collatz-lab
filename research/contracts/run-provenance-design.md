@@ -1,6 +1,6 @@
 # Run provenance contract design
 
-**Status:** Phase 1 schema and synthetic validation implemented; producer integration remains inactive.
+**Status:** Phase 1 schema, Phase 2 writer/verifier, and one Phase 3 deterministic pilot are implemented. A reusable opt-in experiment runner has been added with synthetic tests; CI validation is pending. Broad experiment adoption remains inactive.
 **Compatibility:** preserves the existing `run-manifest.schema.json` v1.0.0 and all historical result files.
 
 ## 1. Objective
@@ -14,18 +14,18 @@ A manifest is a provenance record, not a claim that a computation is correct, re
 ## 2. Decisions adopted for v1.1.0
 
 - Run IDs are UUID v4 values. A run ID identifies one invocation; it is not a content hash.
-- Future tracked manifests are proposed at `data/runs/<run_id>/manifest.json`. This defines a target layout, not a current producer or retention guarantee.
+- New tracked manifests are stored at `data/runs/<run_id>/manifest.json`.
 - Failed, interrupted, partial, invalid, inconclusive, and unknown runs are representable. A retry/replay gets a new run ID.
 - External artifacts are represented by URI plus SHA-256 and byte size. Repository artifacts use normalized repository-relative paths plus SHA-256 and byte size.
-- A dirty worktree must be explicit and include a diff digest or URI. If unavailable, the manifest cannot satisfy the dirty-tree branch of this schema; do not misstate the run as clean.
+- A dirty worktree is explicit and includes a diff digest or URI. The current runner computes a digest over tracked diff bytes and untracked file paths/content; it does not embed the diff itself.
 - Validation kinds are separate: structural, checksum, replay, formal. A check marked `passed` records only that check; it does not upgrade execution status or evidence class.
 
 ## 3. Compatibility strategy
 
 - Keep `run-manifest.schema.json` v1.0.0 unchanged.
-- Introduce the separately versioned `run-manifest-1.1.0.schema.json`; new records identify `schema_version: 1.1.0`.
+- Use the separately versioned `run-manifest-1.1.0.schema.json`; new records identify `schema_version: 1.1.0`.
 - Existing `ExperimentResult.run_id` remains the join key. Results without manifests are not retroactively invalidated.
-- No experiment is executed and no historical data artifact is rewritten in this phase.
+- No existing experiment source or historical output is modified by the runner.
 
 ## 4. v1.1.0 field contract
 
@@ -41,25 +41,24 @@ A manifest is a provenance record, not a claim that a computation is correct, re
 | Validation | `validation[]` | Structural, checksum, replay, or formal checks, each with its own status and optional tool/revision/command details. |
 | Interpretation | `evidence_class`, `limitations[]` | Optional evidence class and explicit limitations, separate from execution status. |
 
-The schema rejects unknown top-level and nested fields, invalid UUID/date-time formats, non-full commit SHAs, unsafe relative paths, ambiguous path-plus-URI artifact references, malformed SHA-256 values, and dirty-tree records without a diff reference.
-
 ## 5. Integrity and verification rules
 
-1. SHA-256 and byte length must be computed from actual bytes, not copied from a report.
+1. SHA-256 and byte length are computed from actual bytes, not copied from a report.
 2. Repository paths are relative and may not escape the repository root. External artifacts use explicit URIs.
-3. Record the exact argument vector and working directory. Never store credentials, access tokens, private environment variables, or secrets; environment capture must use an allowlist.
-4. A captured digest is not a verified digest. A separate verifier must recompute it.
-5. Reproduction is a separately recorded run with a new ID and an explicit comparison policy. Matching hashes identify bytes; they do not prove scientific correctness.
-6. A Git SHA is a source reference, not proof that the worktree was clean or that a command ran. A manifest is self-reported unless independently checked.
+3. The runner records an explicit argv array and repository-relative working directory, and uses `shell=False`. It does not capture arbitrary environment variables or secrets.
+4. The caller must enumerate relevant input files and supply parameter/dependency metadata accurately; hidden dynamic inputs cannot be inferred reliably.
+5. A captured digest is not a verified digest. The verifier recomputes local artifact digests.
+6. A Git SHA is a source reference, not proof that a command ran. A manifest is self-reported unless independently checked.
 7. Formal validation remains distinct. Only the authoritative `collatz-lean/` project and successful Lean validation can support formal-proof status under the existing proof contract.
 
 ## 6. Lifecycle and storage
 
 - One manifest per invocation; never reuse a run ID for a retry.
-- Failed and interrupted runs may be retained with explicit status. If a process is terminated before finalization, an incomplete/partial record may be retained; missing completion fields are not success.
-- Write manifests atomically (temporary file then rename) after capturing final outcome and output digests.
-- Proposed path: `data/runs/<run_id>/manifest.json`. Large outputs remain separately stored and referenced by path/URI plus digest.
-- Retention duration, artifact hosting, and whether all run manifests are tracked remain operational policies to settle before producer rollout.
+- The opt-in runner preserves normal non-zero exits and launch failures with stdout/stderr and explicit status. A hard machine/runner termination can still prevent finalization.
+- Output streams are stored under `data/runs/<run_id>/`; manifest creation occurs after those files are closed.
+- The writer atomically creates the manifest and refuses to overwrite an existing run ID.
+- Large outputs remain separately stored and referenced by path/URI plus digest.
+- Retention duration and whether every future run record should be committed remain operational policies for a later phase.
 - Do not commit transient caches or secrets merely because they are mentioned by a manifest.
 
 ## 7. Rollout boundaries
@@ -68,11 +67,11 @@ The schema rejects unknown top-level and nested fields, invalid UUID/date-time f
 
 **Phase 1 — schema and synthetic validation:** completed. Added v1.1.0, synthetic positive/negative tests, and documentation. No producer integration.
 
-**Phase 2 — writer/verifier:** not started. Requires separate architecture/dependency review; synthetic fixtures only.
+**Phase 2 — writer/verifier:** completed. Added the opt-in low-level writer/verifier and synthetic-only tests.
 
-**Phase 3 — pilot:** not started. Select one low-risk deterministic experiment after input/output review. Emit a new run record without overwriting historical outputs.
+**Phase 3 — deterministic pilot and reusable wrapper:** the `residue_descent.py` pilot completed successfully on GitHub Actions with a retained RunManifest and output. The generic opt-in runner is implemented and has synthetic tests; CI validation is pending. The experiment itself remains unchanged.
 
-**Phase 4 — opt-in expansion:** not started. Do not force a common runner onto heterogeneous experiment families.
+**Phase 4 — opt-in expansion:** not started. Select additional experiments one at a time after reviewing their inputs, outputs, dependencies, randomness, cache behavior, and runtime. Do not force a common runner onto heterogeneous experiment families.
 
 At every phase, preserve existing experiment commands, output formats, seeds, caches, and evidence semantics unless a separate reviewed change explicitly addresses them.
 
