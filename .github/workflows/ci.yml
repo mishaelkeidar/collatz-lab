@@ -65,6 +65,86 @@ jobs:
           check-latest: false
       - name: Install pinned JSON Schema validator
         run: python3 -m pip install --disable-pip-version-check 'jsonschema[format]==4.23.0'
+      - name: Approved residue-descent RunManifest pilot (temporary)
+        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'architecture/target-directory-structure' }}
+        run: |
+          python3 - <<'PY'
+          import base64
+          import importlib.metadata
+          import json
+          import platform
+          import subprocess
+          import sys
+          import uuid
+          from datetime import datetime, timezone
+          from pathlib import Path
+
+          from scripts.run_manifest import artifact_reference, verify_manifest, write_manifest
+
+          root = Path.cwd()
+          run_id = str(uuid.uuid4())
+          run_dir = root / "data" / "runs" / run_id
+          run_dir.mkdir(parents=True, exist_ok=False)
+          revision = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+          if subprocess.check_output(["git", "status", "--porcelain"], text=True).strip():
+              raise SystemExit("Pilot checkout is unexpectedly dirty")
+          started_at = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
+          argv = ["python3", "experiments/residue_descent.py"]
+          completed = subprocess.run(argv, cwd=root, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+          finished_at = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
+          stdout_path = run_dir / "stdout.txt"
+          stdout_path.write_bytes(completed.stdout)
+          manifest = {
+              "schema_version": "1.1.0",
+              "run_id": run_id,
+              "run_kind": "experiment",
+              "experiment_id": "residue_descent",
+              "code_revision": revision,
+              "working_tree": {"clean": True},
+              "command": {"argv": argv, "cwd": "."},
+              "started_at": started_at,
+              "finished_at": finished_at,
+              "execution_status": "completed" if completed.returncode == 0 else "failed",
+              "exit_code": completed.returncode,
+              "parameters": {
+                  "k_values": [2, 3, 4, 5, 6, 8, 10, 12, 16],
+                  "max_steps_per_residue": 200,
+                  "parameter_source": "fixed constants in experiments/residue_descent.py"
+              },
+              "inputs": [artifact_reference(
+                  "experiments/residue_descent.py", root=root,
+                  role="experiment_source", media_type="text/x-python"
+              )],
+              "environment": {
+                  "platform": platform.platform(),
+                  "architecture": platform.machine(),
+                  "runtime": platform.python_version(),
+                  "dependencies": {"jsonschema": importlib.metadata.version("jsonschema")}
+              },
+              "outputs": [artifact_reference(
+                  stdout_path, root=root, role="standard_output",
+                  media_type="text/plain; charset=utf-8"
+              )],
+              "evidence_class": "reproducible_computation",
+              "limitations": [
+                  "Finite residue-class computation only; this run does not prove the Collatz conjecture.",
+                  "The manifest is self-reported and does not independently authenticate the execution environment.",
+                  "Checksums establish byte identity only, not mathematical correctness."
+              ]
+          }
+          manifest_path = write_manifest(manifest, root=root)
+          verification = verify_manifest(manifest_path, root=root)
+          print("PILOT_RUN_ID=" + run_id)
+          print("PILOT_CODE_REVISION=" + revision)
+          print("PILOT_EXIT_CODE=" + str(completed.returncode))
+          print("PILOT_STDOUT_BASE64=" + base64.b64encode(completed.stdout).decode("ascii"))
+          print("PILOT_MANIFEST_BASE64=" + base64.b64encode(manifest_path.read_bytes()).decode("ascii"))
+          print("PILOT_VERIFICATION=" + json.dumps(verification, sort_keys=True))
+          if not verification["valid"]:
+              raise SystemExit("RunManifest verification failed")
+          if completed.returncode != 0:
+              raise SystemExit(completed.returncode)
+          PY
       - name: Enforce architectural import boundaries
         run: python3 scripts/check_architecture_boundaries.py --check
       - name: Validate research data contracts
