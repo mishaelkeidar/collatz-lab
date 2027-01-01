@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - performance/chrome-traces
+      - performance/content-visibility-ab
     paths:
       - '.github/workflows/chrome-performance-traces.yml'
       - 'scripts/performance/capture-chrome-traces.mjs'
