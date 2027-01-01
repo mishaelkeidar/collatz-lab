@@ -1,0 +1,57 @@
+{
+  "contract_version": "1.0.0",
+  "status": "normative_architecture_policy",
+  "layers": {
+    "core": {
+      "owns": ["pure mathematical domain logic", "reusable deterministic computation primitives"],
+      "may_depend_on": ["core"],
+      "must_not_depend_on": ["formal", "research", "runtime", "infrastructure", "interfaces", "data"],
+      "notes": ["No filesystem, network, CI, UI, orchestration, or research-ledger side effects in core domain APIs."]
+    },
+    "formal": {
+      "owns": ["Lean definitions", "formal lemmas and theorems", "proof compositions and formal verification artifacts"],
+      "may_depend_on": ["formal"],
+      "must_not_depend_on": ["core", "research", "runtime", "infrastructure", "interfaces", "data"],
+      "notes": ["The sole authoritative Lake project is collatz-lean/ at repository root. This logical layer is not permission to relocate that project or create another Lake root.", "Python and Lean are separate implementation/build domains; cross-domain relationships are documented and verified through explicit artifacts, not Python imports."]
+    },
+    "research": {
+      "owns": ["tasks", "hypotheses", "claims", "evidence records", "references", "versioned contracts", "append-only research history"],
+      "may_depend_on": ["research"],
+      "must_not_depend_on": ["core", "formal", "runtime", "infrastructure", "interfaces", "data"],
+      "notes": ["Research records may cite paths, commits, hashes and outputs from other layers; citations are provenance references, not executable dependencies.", "Finite computation and presentation must never silently upgrade a claim to a proof."]
+    },
+    "runtime": {
+      "owns": ["execution lifecycle", "checkpoint persistence", "recovery", "verification orchestration", "run provenance"],
+      "may_depend_on": ["runtime", "core", "research"],
+      "must_not_depend_on": ["formal", "infrastructure", "interfaces", "data"],
+      "notes": ["Runtime may read/write data only through explicit versioned formats and declared producer/consumer contracts.", "Runtime must not own theorem statements or research claim status."]
+    },
+    "infrastructure": {
+      "owns": ["CI workflows", "security policy", "test orchestration", "performance gates", "monitoring and repository automation"],
+      "may_depend_on": ["infrastructure", "core", "formal", "research", "runtime", "interfaces", "data"],
+      "must_not_depend_on": [],
+      "notes": ["Infrastructure is an outer orchestration layer and must not be imported by product/domain layers.", "Changes to CI policy, proof gates or path classification require full validation."]
+    },
+    "interfaces": {
+      "owns": ["website", "dashboard", "reports as user-facing presentation surfaces", "README and public navigation"],
+      "may_depend_on": ["interfaces", "research", "data"],
+      "must_not_depend_on": ["core", "formal", "runtime", "infrastructure"],
+      "notes": ["Interfaces consume curated or generated read-only snapshots; they do not mutate canonical claims, proof sources, experiments or evidence.", "Website metrics are generated at packaging time; curated claim snapshots remain separately reviewed inputs."]
+    },
+    "data": {
+      "owns": ["raw inputs", "processed datasets", "committed experiment outputs", "certificates", "snapshots and checkpoints as classified by provenance"],
+      "may_depend_on": [],
+      "must_not_depend_on": ["core", "formal", "research", "runtime", "infrastructure", "interfaces"],
+      "notes": ["Data is an artifact store, not a code layer. Producers and consumers must be declared in provenance/contract records; data files do not import other layers."]
+    }
+  },
+  "global_invariants": [
+    "No dependency cycles between architectural layers.",
+    "No duplicate authoritative Lean/Lake project.",
+    "Compatibility entry points remain stable until callers are migrated and tested.",
+    "Historical evidence and committed data are immutable unless an explicit, provenance-preserving update is reviewed.",
+    "Generated presentation snapshots are not canonical research or proof sources.",
+    "Cross-layer file references must be explicit, traceable, and validated where practical.",
+    "A physical file move requires an inventoried caller set, atomic path updates, compatibility strategy where needed, and passing regression/CI validation."
+  ]
+}
