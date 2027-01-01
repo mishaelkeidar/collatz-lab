@@ -39,7 +39,7 @@ jobs:
 
       - name: Confirm expected completion marker
         run: |
-          test "$(find data/runs -mindepth 2 -maxdepth 2 -name stdout.txt | wc -l)" -eq 1
+          test "$(find data/runs -mindepth 2 -maxdepth 2 -name stdout.txt | wc -l)" -eq 2
           grep -q "ALL CHECKS PASSED" data/runs/*/stdout.txt
 
       - name: Persist pilot artifacts on isolated branch
