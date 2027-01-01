@@ -135,7 +135,7 @@ class ResearchContractValidationTests(unittest.TestCase):
         run["finished_at"] = "2027-01-01T00:00:01Z"
         run["exit_code"] = 1
         run["validation"] = [{"kind": "formal", "status": "not_run"}]
-        self.assertTrue(validate_record(schema, run))
+        self.assertEqual(validate_record(schema, run), [])
         run["validation"] = [{
             "kind": "formal", "status": "passed", "tool": "Lean",
             "project_path": "collatz-lean", "code_revision": "a" * 40,
