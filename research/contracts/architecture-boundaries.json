@@ -1,5 +1,5 @@
 {
-  "contract_version": "1.1.0",
+  "contract_version": "1.2.0",
   "status": "normative_architecture_policy",
   "layers": {
     "core": {
@@ -213,6 +213,45 @@
     {
       "path": "reports",
       "reason": "Report-local Python files are generated or one-off audit artifacts; promote them into a maintained source root before enforcing production dependency rules."
+    }
+  ],
+  "lake_project_roots": [
+    "collatz-lean"
+  ],
+  "static_site_contracts": [
+    {
+      "root": "website",
+      "mode": "read_only_static",
+      "generated_artifacts": [
+        "data/metrics.json"
+      ],
+      "allowed_remote_hosts": [
+        "api.github.com"
+      ],
+      "notes": [
+        "website/ remains the active GitHub Pages source; interfaces/website/ is documentation-only until an atomic publishing migration.",
+        "HTML href/src references and literal browser fetch targets must resolve within the site root or be declared generated artifacts.",
+        "Browser-side remote fetches are read-only and restricted to the public GitHub Actions API host."
+      ]
+    }
+  ],
+  "artifact_store_contracts": [
+    {
+      "root": "data",
+      "forbidden_code_extensions": [
+        ".py",
+        ".js",
+        ".ts",
+        ".tsx",
+        ".jsx",
+        ".lean",
+        ".c",
+        ".cc",
+        ".cpp"
+      ],
+      "notes": [
+        "data/ stores artifacts and snapshots; executable producers belong in maintained source roots."
+      ]
     }
   ]
 }
