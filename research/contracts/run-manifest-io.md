@@ -14,6 +14,8 @@ The opt-in `scripts/run_manifest.py` module provides the shared I/O boundary:
 
 ## Higher-level experiment runner
 
+The tooling requires the pinned JSON Schema validator used by CI: install it locally with `python3 -m pip install 'jsonschema[format]==4.23.0'` if it is not already available.
+
 The opt-in `scripts/run_experiment.py` wrapper executes one explicit argv command and then writes and verifies its run record. It:
 
 1. Captures the full Git commit and a clean/dirty worktree snapshot before creating the new run directory. Dirty snapshots receive a SHA-256 digest covering tracked diff bytes and untracked file paths/content; the diff itself is not embedded.
