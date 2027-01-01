@@ -2,8 +2,14 @@ from __future__ import annotations
 
 import unittest
 
-from src.collatz import check_range, collatz_sequence, steps_to_one
-from src.cycle_check import compositions, find_cycles, v2
+from core.mathematics.collatz import check_range, collatz_sequence, steps_to_one
+from core.mathematics.cycle_check import compositions, find_cycles, v2
+from src.collatz import collatz_sequence as legacy_collatz_sequence
+from src.cycle_check import (
+    compositions as legacy_compositions,
+    find_cycles as legacy_find_cycles,
+    v2 as legacy_v2,
+)
 
 
 class CollatzSequenceTests(unittest.TestCase):
@@ -14,6 +20,9 @@ class CollatzSequenceTests(unittest.TestCase):
         self.assertEqual((len(collatz_sequence(27)) - 1, max(collatz_sequence(27))),
                          (111, 9232))
         self.assertEqual(len(collatz_sequence(97)) - 1, 118)
+
+    def test_legacy_import_delegates_to_canonical_implementation(self) -> None:
+        self.assertIs(legacy_collatz_sequence, collatz_sequence)
 
     def test_sequence_rejects_non_positive_inputs(self) -> None:
         for value in (0, -1, -27):
@@ -42,6 +51,11 @@ class CollatzSequenceTests(unittest.TestCase):
 
 
 class CycleCheckTests(unittest.TestCase):
+    def test_legacy_imports_delegate_to_canonical_implementation(self) -> None:
+        self.assertIs(legacy_compositions, compositions)
+        self.assertIs(legacy_find_cycles, find_cycles)
+        self.assertIs(legacy_v2, v2)
+
     def test_compositions_are_positive_and_sum_to_total(self) -> None:
         actual = list(compositions(5, 2))
         self.assertEqual(actual, [(1, 4), (2, 3), (3, 2), (4, 1)])

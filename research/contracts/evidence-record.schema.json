@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "title": "EvidenceRecord",
+  "required": [
+    "schema_version",
+    "evidence_id",
+    "claim_id",
+    "evidence_class",
+    "source",
+    "description",
+    "limitations",
+    "verification_status"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "evidence_id": {
+      "type": "string"
+    },
+    "claim_id": {
+      "type": "string"
+    },
+    "evidence_class": {
+      "enum": [
+        "lean_formal",
+        "paper_proof",
+        "reproducible_computation",
+        "conditional",
+        "heuristic",
+        "open_problem",
+        "literature_source"
+      ]
+    },
+    "source": {
+      "type": "object",
+      "required": [
+        "kind",
+        "reference"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "file",
+            "commit",
+            "url",
+            "run",
+            "paper",
+            "theorem"
+          ]
+        },
+        "reference": {
+          "type": "string"
+        }
+      }
+    },
+    "description": {
+      "type": "string"
+    },
+    "assumptions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1
+    },
+    "verification_status": {
+      "enum": [
+        "unverified",
+        "pending",
+        "independently_verified",
+        "rejected",
+        "not_applicable"
+      ]
+    }
+  },
+  "$id": "https://mishaelkeidar.github.io/collatz-lab/schemas/evidence-record-1.0.0.schema.json"
+}
