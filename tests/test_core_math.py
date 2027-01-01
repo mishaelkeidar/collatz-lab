@@ -2,7 +2,8 @@ from __future__ import annotations
 
 import unittest
 
-from src.collatz import check_range, collatz_sequence, steps_to_one
+from core.mathematics.collatz import check_range, collatz_sequence, steps_to_one
+from src.collatz import collatz_sequence as legacy_collatz_sequence
 from src.cycle_check import compositions, find_cycles, v2
 
 
@@ -14,6 +15,9 @@ class CollatzSequenceTests(unittest.TestCase):
         self.assertEqual((len(collatz_sequence(27)) - 1, max(collatz_sequence(27))),
                          (111, 9232))
         self.assertEqual(len(collatz_sequence(97)) - 1, 118)
+
+    def test_legacy_import_delegates_to_canonical_implementation(self) -> None:
+        self.assertIs(legacy_collatz_sequence, collatz_sequence)
 
     def test_sequence_rejects_non_positive_inputs(self) -> None:
         for value in (0, -1, -27):

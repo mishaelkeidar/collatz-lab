@@ -114,7 +114,7 @@ jobs:
       - name: Python unit tests
         run: python -m unittest discover --start-directory tests --pattern "test_*.py" --verbose
       - name: Python bytecode compilation
-        run: python -m compileall -q src scripts tests
+        run: python -m compileall -q core src scripts tests
       - name: Regression checks
         run: python scripts/regression_checks.py
 

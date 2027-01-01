@@ -24,6 +24,12 @@ class ChangeScopeTests(unittest.TestCase):
             {"python": True, "lean": False},
         )
 
+    def test_new_core_python_changes_run_only_python_lane(self):
+        self.assertEqual(
+            SCOPE.classify(["core/mathematics/collatz.py"]),
+            {"python": True, "lean": False},
+        )
+
     def test_lean_changes_force_full_matrix(self):
         self.assertEqual(
             SCOPE.classify(["collatz-lean/CollatzLean/Main.lean"]),

@@ -1,3 +1,8 @@
 # Mathematics
 
-Canonical mathematical definitions and deterministic primitives. Candidate sources: `src/collatz.py` and mathematical parts of `src/cycle_check.py`. Existing paths remain authoritative until imports and tests migrate together.
+Canonical mathematical definitions and deterministic primitives.
+
+- `collatz.py` is the canonical sequence/stopping-time implementation.
+- `src/collatz.py` remains a backward-compatible import and CLI shim.
+- `src/cycle_check.py` remains in its legacy location pending a separate
+  dependency and compatibility audit.

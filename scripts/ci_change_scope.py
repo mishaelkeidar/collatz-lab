@@ -46,7 +46,7 @@ def classify(paths: list[str]) -> dict[str, bool]:
         ):
             full = True
 
-        if raw.startswith(("src/", "tests/", "data/")):
+        if raw.startswith(("core/", "src/", "tests/", "data/")):
             python = True
 
         # Dependency and Python runtime changes require the full matrix.
@@ -58,8 +58,8 @@ def classify(paths: list[str]) -> dict[str, bool]:
         safe_non_code = (raw.startswith(("website/", "docs/", "assets/"))
                          or raw.endswith(".md"))
         if not safe_non_code and not (
-            raw.startswith(("src/", "tests/", "collatz-lean/", "lean/",
-                            "reports/", "data/", "scripts/", ".github/"))
+            raw.startswith(("core/", "src/", "tests/", "collatz-lean/",
+                            "lean/", "reports/", "data/", "scripts/", ".github/"))
             or raw in {".python-version", "requirements.txt", "requirements.in",
                        "requirements.lock", "requirements-dev.txt",
                        "lakefile.toml", "lake-manifest.json", "lean-toolchain"}
