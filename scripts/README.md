@@ -27,6 +27,6 @@ python3 scripts/run_experiment.py \
   -- python3 experiments/residue_descent.py
 ```
 
-The wrapper is deliberately opt-in. It does not edit experiment source code, install dependencies, infer dynamic inputs, or migrate historical outputs. List every relevant input with `--input`, including ignored caches and external files copied into the repository; supply parameter and dependency metadata explicitly. It records non-zero exits and launch failures as run records. A hard process/runner termination may still prevent finalization.
+The wrapper is deliberately opt-in. It does not edit experiment source code, install dependencies, infer dynamic inputs, or migrate historical outputs. List every relevant input with `--input`, including ignored caches and external files copied into the repository; supply parameter and dependency metadata explicitly. Declare newly created outputs with `--output`; pre-existing output paths are rejected to protect historical artifacts, and missing declared outputs become a failed structural validation. It records non-zero exits and launch failures as run records. A hard process/runner termination may still prevent finalization.
 
 A successful process exit and verified artifact hashes are execution/provenance facts only. They do not establish scientific correctness or a mathematical proof.
