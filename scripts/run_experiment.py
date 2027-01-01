@@ -91,7 +91,7 @@ def _repository_directory(root: Path, cwd: str) -> tuple[Path, str]:
 
 def _declared_output_path(root: Path, value: str) -> str:
     pure = PurePosixPath(value)
-    if (not value or "\\\\" in value or pure.is_absolute()
+    if (not value or "\\" in value or pure.is_absolute()
             or any(part in ("", ".", "..") for part in pure.parts)
             or (pure.parts and pure.parts[0].endswith(":"))):
         raise ManifestError(f"output path must be a safe repository-relative path: {value!r}")
