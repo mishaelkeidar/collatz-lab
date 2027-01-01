@@ -43,7 +43,7 @@ async function runVariant(browser, variant, iteration) {
     await page.route("**/styles.css", async route => {
       const response = await route.fetch();
       const body = await response.text();
-      await route.fulfill({ response, body: body + "\\n" + candidateCss });
+      await route.fulfill({ response, body: body + "\n" + candidateCss });
     });
   }
 
