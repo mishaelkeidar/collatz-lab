@@ -3,7 +3,12 @@ name: Chrome performance traces
 on:
   push:
     branches:
+      - main
       - performance/chrome-traces
+    paths:
+      - '.github/workflows/chrome-performance-traces.yml'
+      - 'scripts/performance/capture-chrome-traces.mjs'
+  workflow_dispatch:
 
 permissions:
   contents: read
