@@ -112,18 +112,50 @@ def run_experiment(
     """Execute one argv command, retain both output streams, write and verify a manifest."""
     root = root.resolve(strict=True)
     schema_path = schema_path or root / "research/contracts/run-manifest-1.1.0.schema.json"
-    if not experiment_id.strip():
-        raise ManifestError("experiment_id must not be empty")
-    if not argv or any(not isinstance(part, str) or not part for part in argv):
-        raise ManifestError("argv must contain non-empty string arguments")
+    if not isinstance(experiment_id, str) or not experiment_id.strip():
+        raise ManifestError("experiment_id must be a non-empty string")
+    if not argv or any(not isinstance(part, str) or not part or "\\0" in part for part in argv):
+        raise ManifestError("argv must contain non-empty strings without NUL characters")
     if not input_paths:
         raise ManifestError("at least one --input source/artifact path is required")
     if parameters is None:
         parameters = {}
     if not isinstance(parameters, dict):
         raise ManifestError("parameters must be a JSON object")
-    if limitations is not None and not limitations:
-        raise ManifestError("limitations must contain at least one explicit limitation when supplied")
+    if run_kind not in {"experiment", "search", "verification", "formal_build", "benchmark"}:
+        raise ManifestError("unsupported run_kind")
+    if evidence_class is not None and evidence_class not in {
+        "lean_formal", "paper_proof", "reproducible_computation", "conditional",
+        "heuristic", "open_problem", "literature_source",
+    }:
+        raise ManifestError("unsupported evidence_class")
+    if seed is not None and (isinstance(seed, bool) or not isinstance(seed, int)):
+        raise ManifestError("seed must be an integer")
+    if rng_algorithm is not None and (not isinstance(rng_algorithm, str) or not rng_algorithm.strip()):
+        raise ManifestError("rng_algorithm must be a non-empty string")
+    if rng_version is not None and (not isinstance(rng_version, str) or not rng_version.strip()):
+        raise ManifestError("rng_version must be a non-empty string")
+    if rng_version is not None and rng_algorithm is None:
+        raise ManifestError("rng_version requires rng_algorithm")
+    if dependencies is not None and any(
+        not isinstance(name, str) or not name.strip()
+        or not isinstance(version, str) or not version.strip()
+        for name, version in dependencies.items()
+    ):
+        raise ManifestError("dependency names and versions must be non-empty strings")
+    if limitations is not None and (
+        isinstance(limitations, str) or not limitations
+        or any(not isinstance(item, str) or not item for item in limitations)
+    ):
+        raise ManifestError("limitations must be a non-empty sequence of non-empty strings")
+    for label, value in (("retry_of", retry_of), ("reproduces_run_id", reproduces_run_id)):
+        if value is not None:
+            try:
+                parsed = uuid.UUID(value)
+            except (ValueError, TypeError, AttributeError) as exc:
+                raise ManifestError(f"{label} must be a UUID v4") from exc
+            if str(parsed) != value or parsed.version != 4:
+                raise ManifestError(f"{label} must be a canonical UUID v4")
 
     command_cwd, command_cwd_relative = _repository_directory(root, cwd)
     git = _git_snapshot(root)
