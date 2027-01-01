@@ -87,6 +87,7 @@ jobs:
               for artifact in claim["artifacts"]:
                   path = Path(artifact["path"])
                   assert not path.is_absolute() and ".." not in path.parts
+              assert path.is_file(), f"missing claim artifact target: {path}"
           print(f"Validated {len(claims)} research claims")
           PY
 
