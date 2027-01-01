@@ -86,3 +86,14 @@
 .scene-hint{max-width:calc(100% - 28px);line-height:1.6}
 @media(max-width:800px){.spatial-canvas-wrap{min-height:340px}#spatial-canvas,#spatial-fallback{min-height:340px}}
 @media(max-width:480px){.spatial-copy{padding:22px}.spatial-copy h3{font-size:25px}.spatial-canvas-wrap{min-height:290px}#spatial-canvas,#spatial-fallback{min-height:290px}.scene-hint{font-size:8px;right:10px;bottom:10px}}
+
+
+/* Mobile readability: keep compact labels comfortably legible. */
+@media(max-width:800px){
+  .eyebrow,.helper,.metric span,.chart-axis,.sequence span,.disclaimer,
+  .spatial-copy p,.scene-hint,.point-detail,.research-card p,.card-index,
+  .tag,.claim-card ul,.notation-card p,.integrity-banner p,
+  .claim-count,.claim-source,.claims-toolbar label{
+    font-size:12px;
+  }
+}
