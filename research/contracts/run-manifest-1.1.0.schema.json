@@ -25,7 +25,8 @@
     },
     "run_id": {
       "type": "string",
-      "format": "uuid"
+      "format": "uuid",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
     },
     "run_kind": {
       "enum": [
@@ -283,8 +284,41 @@
           },
           "details": {
             "type": "string"
+          },
+          "project_path": {
+            "type": "string"
           }
-        }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "formal"
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            },
+            "then": {
+              "required": [
+                "tool",
+                "project_path",
+                "code_revision",
+                "command"
+              ],
+              "properties": {
+                "tool": {
+                  "const": "Lean"
+                },
+                "project_path": {
+                  "const": "collatz-lean"
+                }
+              }
+            }
+          }
+        ]
       }
     },
     "evidence_class": {
@@ -307,11 +341,13 @@
     },
     "retry_of": {
       "type": "string",
-      "format": "uuid"
+      "format": "uuid",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
     },
     "reproduces_run_id": {
       "type": "string",
-      "format": "uuid"
+      "format": "uuid",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
     }
   },
   "$defs": {
