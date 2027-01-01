@@ -119,3 +119,8 @@ No experiment was run as part of this audit. "No in-repository reader identified
 - The research report graph is based on literal source references and report links; dynamic references assembled at runtime or mentioned without a path are not guaranteed to be captured.
 
 **Decision:** the experiment corpus remains in `experiments/`. This graph provides the dependency baseline for a later, narrowly scoped move; it does not authorize moving research programs, reports, data or Lean modules now.
+
+
+## Related architecture checkpoint
+
+- [Root-level layout audit](root-layout-audit.md): disposition of all tracked root files and migration constraints.
