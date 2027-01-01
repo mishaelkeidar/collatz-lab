@@ -5,8 +5,11 @@ on:
     branches: [main]
     paths:
       - "website/**"
+      - "README.md"
+      - "assets/readme-hero.svg"
       - ".github/workflows/pages.yml"
       - "scripts/build_website_metrics.py"
+      - "scripts/build_readme_dashboard.py"
       - "STATUS.md"
       - "data/lean_perf_baseline.json"
       - "data/lean_perf_report.json"
@@ -14,16 +17,22 @@ on:
   pull_request:
     paths:
       - "website/**"
+      - "README.md"
+      - "assets/readme-hero.svg"
       - ".github/workflows/pages.yml"
       - "scripts/build_website_metrics.py"
+      - "scripts/build_readme_dashboard.py"
       - "STATUS.md"
       - "data/lean_perf_baseline.json"
       - "data/lean_perf_report.json"
       - "data/lean_warnings_history.json"
+  schedule:
+    - cron: "17,47 * * * *"
   workflow_dispatch:
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: github-pages
@@ -35,6 +44,7 @@ jobs:
     runs-on: ubuntu-24.04
     permissions:
       contents: read
+      actions: read
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -43,6 +53,12 @@ jobs:
 
       - name: Generate provenance-aware metrics snapshot
         run: python3 scripts/build_website_metrics.py
+
+      - name: Generate README live dashboard
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: python3 scripts/build_readme_dashboard.py
 
       - name: Validate website and research snapshot
         shell: bash
@@ -54,6 +70,7 @@ jobs:
           test -s website/spatial.js
           test -s website/data/claims.json
           test -s website/data/metrics.json
+          test -s website/readme-dashboard.svg
           test -s website/dashboard.html
           test -s website/dashboard.js
           node --check website/dashboard.js
@@ -73,6 +90,8 @@ jobs:
           assert metrics["schema_version"] == "1.0.0"
           assert metrics["snapshot_kind"] == "generated_read_only_metrics"
           assert metrics["sources"] and metrics["source_commit"]
+          dashboard = Path("website/readme-dashboard.svg").read_text()
+          assert "<svg" in dashboard and "Operational data only" in dashboard
           snapshot = json.loads(Path("website/data/claims.json").read_text())
           assert snapshot["schema_version"] == "1.0.0"
           assert snapshot["source"]["file"] == "STATUS.md"
@@ -90,6 +109,9 @@ jobs:
                   assert path.is_file(), f"missing claim artifact target: {path}"
           print(f"Validated {len(claims)} research claims")
           PY
+
+      - name: Run README dashboard unit tests
+        run: python3 -m unittest discover --start-directory tests --pattern 'test_readme_dashboard.py' --verbose
 
       - name: Upload GitHub Pages artifact
         uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
