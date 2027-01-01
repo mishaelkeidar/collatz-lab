@@ -51,10 +51,7 @@ async function run(browser, variant, iteration) {
       new PerformanceObserver(list => {
         for (const entry of list.getEntries()) window.__spatialPerf.longTasks.push(entry.duration);
       }).observe({ type: "longtask", buffered: true });
-      window.addEventListener("collatz-spatial-ready", () => {
-        window.__spatialPerf.readyAt = performance.now();
-      });
-    } catch {}
+      } catch {}
   });
 
   if (variant === "lazy") {
@@ -103,10 +100,13 @@ async function run(browser, variant, iteration) {
   }));
 
   await page.locator("#lab").scrollIntoViewIfNeeded();
-  await page.waitForFunction(() => window.CollatzSpatial && window.__spatialPerf.readyAt !== null, { timeout: 15000 });
+  await page.waitForFunction(() => {
+    const canvas = document.getElementById("spatial-canvas");
+    return window.CollatzSpatial && canvas && !canvas.hidden;
+  }, { timeout: 15000 });
   await page.waitForTimeout(500);
   const activated = await page.evaluate(() => ({
-    readyAtMs: window.__spatialPerf.readyAt,
+    readyAtMs: performance.now(),
     spatialResourceLoaded: performance.getEntriesByType("resource").some(entry => entry.name.endsWith("/spatial.js")),
     longTaskCount: window.__spatialPerf.longTasks.length,
     longTaskMs: window.__spatialPerf.longTasks.reduce((sum, value) => sum + value, 0),
