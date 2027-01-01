@@ -37,7 +37,7 @@ class ArchitectureContractTests(unittest.TestCase):
         experiment = json.loads((CONTRACTS / "experiment-result.schema.json").read_text(encoding="utf-8"))
         statuses = experiment["properties"]["status"]["enum"]
         self.assertNotIn("proved", statuses)
-        self.assertIn("not theorem", experiment["properties"]["status"]["description"])
+        self.assertIn("theorem or proof status", experiment["properties"]["status"]["description"])
         self.assertIn("does not mean", experiment["properties"]["verification_status"]["description"])
 
     def test_proved_result_requires_authoritative_formal_validation(self):
