@@ -93,6 +93,11 @@ class CIContractTests(unittest.TestCase):
         pages = PAGES_WORKFLOW.read_text(encoding="utf-8")
         self.assertIn("assert path.is_file()", pages)
 
+    def test_architecture_boundary_scanner_runs_in_repository_gates(self) -> None:
+        workflow = self.workflow
+        gate = job_block(workflow, "repository-gates")
+        self.assertIn("python3 scripts/check_architecture_boundaries.py --check", gate)
+
     def test_lock_bootstrap_is_narrow_and_manual(self) -> None:
         lock = LOCK_WORKFLOW.read_text(encoding="utf-8")
         self.assertIn("  workflow_dispatch:", lock)
