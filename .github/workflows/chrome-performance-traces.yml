@@ -8,6 +8,7 @@ on:
     paths:
       - '.github/workflows/chrome-performance-traces.yml'
       - 'scripts/performance/capture-chrome-traces.mjs'
+      - 'scripts/performance/test-content-visibility.mjs'
   workflow_dispatch:
 
 permissions:
@@ -35,6 +36,9 @@ jobs:
 
       - name: Capture homepage and dashboard traces
         run: node scripts/performance/capture-chrome-traces.mjs
+
+      - name: Run content-visibility A/B experiment
+        run: node scripts/performance/test-content-visibility.mjs
 
       - name: Upload Chrome traces
         if: always()
