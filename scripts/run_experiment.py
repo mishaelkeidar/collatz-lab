@@ -17,6 +17,10 @@ from datetime import datetime, timezone
 from pathlib import Path, PurePosixPath
 from typing import Any, Sequence
 
+# Support both "python -m scripts.run_experiment" and direct script invocation.
+if __package__ in (None, ""):
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
 from scripts.run_manifest import (
     ManifestError,
     artifact_reference,
