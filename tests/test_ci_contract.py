@@ -101,9 +101,9 @@ class CIContractTests(unittest.TestCase):
     def test_research_contract_validator_is_installed_and_enforced(self) -> None:
         gate = job_block(self.workflow, "repository-gates")
         python_block = job_block(self.workflow, "python-validation")
-        self.assertIn("jsonschema==4.23.0", gate)
+        self.assertIn("jsonschema[format]==4.23.0", gate)
         self.assertIn("python3 scripts/validate_research_contracts.py --check", gate)
-        self.assertIn("jsonschema==4.23.0", python_block)
+        self.assertIn("jsonschema[format]==4.23.0", python_block)
 
     def test_lock_bootstrap_is_narrow_and_manual(self) -> None:
         lock = LOCK_WORKFLOW.read_text(encoding="utf-8")
