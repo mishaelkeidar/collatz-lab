@@ -14,7 +14,7 @@ import subprocess
 import sys
 import uuid
 from datetime import datetime, timezone
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Any, Sequence
 
 from scripts.run_manifest import (
@@ -75,9 +75,12 @@ def _git_snapshot(root: Path) -> dict[str, Any]:
 
 
 def _repository_directory(root: Path, cwd: str) -> tuple[Path, str]:
-    if not cwd or "\\" in cwd or Path(cwd).is_absolute():
-        raise ManifestError("cwd must be a repository-relative POSIX path")
-    candidate = (root / cwd).resolve(strict=True)
+    pure = PurePosixPath(cwd)
+    if (not cwd or "\\\\" in cwd or pure.is_absolute()
+            or any(part == ".." for part in pure.parts)
+            or (pure.parts and pure.parts[0].endswith(":"))):
+        raise ManifestError("cwd must be a safe repository-relative POSIX path")
+    candidate = (root / Path(*pure.parts)).resolve(strict=True)
     try:
         relative = candidate.relative_to(root).as_posix()
     except ValueError as exc:
@@ -85,7 +88,6 @@ def _repository_directory(root: Path, cwd: str) -> tuple[Path, str]:
     if not candidate.is_dir():
         raise ManifestError("cwd is not a directory")
     return candidate, relative or "."
-
 
 def run_experiment(
     *,
@@ -120,6 +122,8 @@ def run_experiment(
         parameters = {}
     if not isinstance(parameters, dict):
         raise ManifestError("parameters must be a JSON object")
+    if limitations is not None and not limitations:
+        raise ManifestError("limitations must contain at least one explicit limitation when supplied")
 
     command_cwd, command_cwd_relative = _repository_directory(root, cwd)
     git = _git_snapshot(root)
