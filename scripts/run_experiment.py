@@ -76,7 +76,7 @@ def _git_snapshot(root: Path) -> dict[str, Any]:
 
 def _repository_directory(root: Path, cwd: str) -> tuple[Path, str]:
     pure = PurePosixPath(cwd)
-    if (not cwd or "\\\\" in cwd or pure.is_absolute()
+    if (not cwd or "\\" in cwd or pure.is_absolute()
             or any(part == ".." for part in pure.parts)
             or (pure.parts and pure.parts[0].endswith(":"))):
         raise ManifestError("cwd must be a safe repository-relative POSIX path")
