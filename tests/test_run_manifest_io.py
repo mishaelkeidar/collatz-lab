@@ -38,7 +38,7 @@ class RunManifestIOTests(unittest.TestCase):
         self.assertEqual(path, self.root / "data/runs" / self.manifest["run_id"] / "manifest.json")
         result = verify_manifest(path, root=self.root, schema_path=self.schema_path)
         self.assertTrue(result["valid"], result)
-        self.assertEqual([item["status"] for item in result["artifact_checks"]], ["passed", "passed"])
+        self.assertEqual([item["status"] for item in result["artifact_checks"]], ["passed", "passed", "passed"])
 
     def test_verifier_detects_modified_artifact_bytes(self) -> None:
         path = write_manifest(self.manifest, root=self.root, schema_path=self.schema_path)
@@ -82,7 +82,7 @@ class RunManifestIOTests(unittest.TestCase):
         path = write_manifest(self.manifest, root=self.root, schema_path=self.schema_path)
         result = verify_manifest(path, root=self.root, schema_path=self.schema_path)
         self.assertTrue(result["valid"])
-        self.assertEqual(result["artifact_checks"][0]["status"], "not_checked_external")
+        self.assertEqual(result["artifact_checks"][1]["status"], "not_checked_external")
 
     def test_manifest_must_be_inside_repository_root(self) -> None:
         outside = Path(self.temp.name).parent / "outside-manifest.json"
@@ -92,6 +92,19 @@ class RunManifestIOTests(unittest.TestCase):
                 verify_manifest(outside, root=self.root, schema_path=self.schema_path)
         finally:
             outside.unlink(missing_ok=True)
+
+    def test_writer_rejects_unsafe_working_directory_even_if_schema_pattern_allows_backslash(self) -> None:
+        invalid = copy.deepcopy(self.manifest)
+        invalid["command"]["cwd"] = r"..\\outside"
+        with self.assertRaises(ManifestError):
+            write_manifest(invalid, root=self.root, schema_path=self.schema_path)
+
+    def test_verifier_requires_canonical_run_directory(self) -> None:
+        misplaced = self.root / "misplaced.json"
+        misplaced.write_text(json.dumps(self.manifest), encoding="utf-8")
+        result = verify_manifest(misplaced, root=self.root, schema_path=self.schema_path)
+        self.assertFalse(result["valid"])
+        self.assertTrue(any("data/runs/<run_id>" in error for error in result["schema_errors"]))
 
 
 if __name__ == "__main__":
