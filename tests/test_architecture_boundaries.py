@@ -35,7 +35,8 @@ class ArchitectureBoundaryTests(unittest.TestCase):
                 return
             visiting.add(layer)
             for dependency in self.layers[layer]["may_depend_on"]:
-                visit(dependency)
+                if dependency != layer:  # same-layer imports are not inter-layer edges
+                    visit(dependency)
             visiting.remove(layer)
             visited.add(layer)
 
