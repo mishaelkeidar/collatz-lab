@@ -292,13 +292,30 @@
         "allOf": [
           {
             "if": {
-              "properties": {
-                "kind": {
-                  "const": "formal"
+              "allOf": [
+                {
+                  "properties": {
+                    "kind": {
+                      "const": "formal"
+                    }
+                  },
+                  "required": [
+                    "kind"
+                  ]
+                },
+                {
+                  "properties": {
+                    "status": {
+                      "enum": [
+                        "passed",
+                        "failed"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "status"
+                  ]
                 }
-              },
-              "required": [
-                "kind"
               ]
             },
             "then": {
