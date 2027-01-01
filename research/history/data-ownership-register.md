@@ -107,6 +107,46 @@ This confirms the cache is not an incidental one-script temporary. Its location 
 
 ### Remaining limits and next audit boundary
 
-This focused pass improves the path-level producer/consumer map but does not establish the absence of consumers constructed dynamically, referenced by external notebooks or local workflows, or stored outside Git. It does not recover the two historical text-capture origins, inspect every historical commit/tree, execute any experiment, or validate the scientific contents of any result. No data artifact was modified, regenerated, relocated, or upgraded in evidence status.
+This focused pass improves the path-level producer/consumer map but does not establish the absence of consumers constructed dynamically, referenced by external notebooks or local workflows, or stored outside Git. It does not recover the actual generation commands/source revisions for the two historical text captures, inspect every historical commit/tree, execute any experiment, or validate the scientific contents of any result. No data artifact was modified, regenerated, relocated, or upgraded in evidence status.
 
 Next, if needed, perform a separate repository-history and dynamic-reference audit for the historical captures and cache, then design a non-destructive run/provenance envelope for newly produced results. Do not retroactively manufacture missing metadata or bulk-rewrite historical outputs.
+
+## A3 targeted Git-history and dynamic-reference audit
+
+**Audited branch head before this update:** `dbce93e1fde1b332f8f8acefda32f85e527c9585`.
+**Method:** GitHub path-specific commit history for the two historical text files and K=q certificate; inspection of the initial upload and reorganization commits; direct source inspection of the Track B cache builder/readers, `.gitignore`, and the reproducibility inventory. This is a targeted audit, not a complete repository-wide history walk.
+
+### Historical capture history: what is and is not recoverable
+
+| Artifact | First observed tracked introduction | Subsequent path change | What history establishes |
+|---|---|---|---|
+| `cyclic_experiment_results.txt` → `data/cyclic_experiment_results.txt` | `3228305223b334c72bf41738c71b0b6d6a2a6301` — “Upload Collatz research project”, 2026-12-30 | `3e284eab004484a8cf3ec64629fe2c912767268f` — “Reorganize into reports/, experiments/, src/, data/ folders” | The output was already present in the initial uploaded repository snapshot. No generating command, execution revision, environment, or capture-time metadata is recorded by these path commits. |
+| `fourier_test_2026-12-30.txt` → `data/fourier_test_2026-12-30.txt` | `3228305223b334c72bf41738c71b0b6d6a2a6301` — “Upload Collatz research project”, 2026-12-30 | `3e284eab004484a8cf3ec64629fe2c912767268f` — “Reorganize into reports/, experiments/, src/, data/ folders” | Same limitation: the text capture is present in the initial upload snapshot, but its actual producing command and source revision cannot be recovered from the tracked path history. |
+
+The later cleanup commit `53dda3b8b45b537899adbb60cc31c2fc7f9b1c9d` removed the old root copies after reorganization. It is a path-cleanup event, not evidence of a new experiment run. The two output files' blob contents remained unchanged across the reorganization (the same blob SHAs were observed at the initial-upload and reorganized paths).
+
+**Conclusion:** we have recovered the earliest tracked snapshot and the relocation chain, but not the true generation provenance. The initial upload commit must not be misrepresented as the experiment execution commit. Keep both files classified as historical captures with unresolved generation provenance.
+
+### K=q certificate history
+
+- The tracked certificate first appears in commit `d39590a1933e752eeadea9b6d2603a9e5ad9091a` (“Night session: K=q at 93 exhausted …”), dated 2026-12-31.
+- Its paired report identifies `experiments/track-a/trackA_kq93_2026-12-30_night.py --main 60000000` and records the source-script SHA-256 in the JSON certificate.
+- This gives a concrete introduction commit and an internal script-content digest. It does **not** independently establish that the script was run from that exact Git commit, nor does it convert the computed conditional result into a Lean proof. Preserve the certificate's explicit no-Lean-certificate status.
+
+### Cache: Git and dynamic execution boundary
+
+- `.gitignore` excludes all `*.npz` and `*.npy` files. The cache therefore has no tracked Git blob or path history from which to recover its producing run, hash, or creation revision.
+- The cache builder `trackB_2026-12-29_midday.py` dynamically executes `trackB_2026-12-29_extra7.py` using `exec(compile(...), ns)`, then serializes selected arrays to the root-relative NPZ file. This makes `extra7.py` a code-level input dependency in addition to the four-script cache read/write contract already mapped above.
+- `midday2.py` and `extra11.py` explicitly require the builder to run first; `1400.py` loads the same cache. The latter does not have the same explicit prerequisite assertion, but it still has the runtime file dependency.
+- The focused search found no additional tracked source references to this exact cache name beyond those mapped in the register and reproducibility inventory. This is not proof against dynamically constructed names, untracked local consumers, or external notebooks.
+
+### Provenance status after A3
+
+| Item | Status |
+|---|---|
+| Two historical text captures | Earliest tracked snapshot and relocation commits recovered; generation command/revision unresolved. |
+| K=q certificate | Introduction commit and script digest recorded; execution-at-commit not independently attested; conditional/no-Lean status unchanged. |
+| Track B NPZ cache | Runtime dependency chain mapped; no Git history or committed binary hash because ignored/untracked. |
+| Four JSON experiment outputs | Producers and report/document references mapped; no executable reader identified in focused search. |
+
+No experiment was executed, no output regenerated, no cache created or committed, and no historical artifact changed. Do not infer execution provenance from file introduction, relocation, report dates, or a script hash alone.
