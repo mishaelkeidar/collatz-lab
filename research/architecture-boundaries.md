@@ -1,7 +1,7 @@
 # Architecture boundary contract
 
 **Contract:** `research/contracts/architecture-boundaries.json`  
-**Version:** 1.1.0  
+**Version:** 1.2.0  
 **Status:** normative policy for future code and artifact changes.
 
 ## Dependency direction
@@ -32,6 +32,18 @@ The scanner consumes `python_source_roots` from the JSON contract:
 It detects absolute imports and resolvable package-relative imports. A detected target layer is checked against the source layer's `may_depend_on` set. The scanner does not infer dependencies from strings, dynamic imports, subprocess commands, workflow invocations, or data-file references.
 
 Explicit exclusions are recorded in `python_scan_exclusions` with reasons: historical `experiments/`, boundary-crossing `tests/`, the independent `collatz-lean/` build domain, and one-off/generated `reports/` scripts. These are scope decisions, not claims that those files have no dependencies. Promoting excluded content into maintained production code requires an explicit policy update and caller review.
+
+
+## Static artifact and language-domain enforcement
+
+The same CI boundary command now checks three non-Python boundaries from the JSON contract:
+
+- **Authoritative Lean/Lake root:** the repository must contain exactly the declared Lake project root, currently `collatz-lean/`. The legacy `lean/Collatz.lean` file is not a Lake project and remains a separately referenced compatibility artifact.
+- **Static website:** `website/` remains the active Pages source. Every local HTML `href`/`src` and every literal browser `fetch()` target must resolve inside that site root, except explicitly declared generated artifacts. The generated `data/metrics.json` is created during Pages packaging and is therefore declared rather than committed.
+- **Browser network boundary:** literal remote `fetch()` hosts must be explicitly allowlisted. The current read-only dashboard uses only `api.github.com` for public Actions metadata; this is not permission for the site to write repository state.
+- **Artifact store:** `data/` may contain data and provenance artifacts, not executable source files. Producers remain in maintained source roots.
+
+The static checks are deliberately narrow: they validate literal HTML references and literal `fetch()` arguments, not arbitrary runtime-generated URLs, JavaScript reflection, CSS URL construction, or semantic write behavior. Those require separate tooling and review. They do not treat provenance links as executable dependencies.
 
 ## Non-negotiable boundaries
 
