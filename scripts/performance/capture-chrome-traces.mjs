@@ -8,7 +8,7 @@ const base = "https://mishaelkeidar.github.io/collatz-lab";
 const outputDir = "artifacts/chrome-traces";
 await mkdir(outputDir, { recursive: true });
 
-async function capture(name, url, scrollSelector) {
+async function capture(name, url, scrollSelector, { blockSpatial = false } = {}) {
   const browser = await chromium.launch({ headless: true });
   try {
     const context = await browser.newContext({
@@ -20,6 +20,9 @@ async function capture(name, url, scrollSelector) {
     });
     const page = await context.newPage();
     const session = await context.newCDPSession(page);
+    if (blockSpatial) {
+      await page.route("**/spatial.js", route => route.abort());
+    }
     await session.send("Emulation.setCPUThrottlingRate", { rate: 4 });
 
     await session.send("Tracing.start", {
@@ -122,3 +125,11 @@ async function capture(name, url, scrollSelector) {
 
 await capture("homepage-mobile", base + "/", "#spatial-canvas");
 await capture("dashboard-mobile", base + "/dashboard.html", null);
+
+// Controlled diagnostic A/B: keep the page and device conditions identical,
+// but block only spatial.js in the control runs. This is test instrumentation;
+// it does not change the deployed site or its production behavior.
+for (let i = 1; i <= 3; i++) {
+  await capture(`homepage-ab-enabled-${i}`, base + "/", "#spatial-canvas");
+  await capture(`homepage-ab-no-spatial-${i}`, base + "/", "#spatial-canvas", { blockSpatial: true });
+}
