@@ -93,7 +93,7 @@ class ResearchContractValidationTests(unittest.TestCase):
     def test_run_manifest_v1_1_enforces_identity_and_source_integrity(self) -> None:
         schema = self.schemas["run-manifest-1.1.0.schema.json"]
         run = copy.deepcopy(self.records["run-manifest-1.1.0.schema.json"])
-        for field, value in (("run_id", "not-a-uuid"), ("code_revision", "abcdef1")):
+        for field, value in (("run_id", "not-a-uuid"), ("run_id", "123e4567-e89b-12d3-a456-426614174000"), ("code_revision", "abcdef1")):
             with self.subTest(field=field):
                 invalid = copy.deepcopy(run)
                 invalid[field] = value
@@ -135,10 +135,16 @@ class ResearchContractValidationTests(unittest.TestCase):
         run["finished_at"] = "2027-01-01T00:00:01Z"
         run["exit_code"] = 1
         run["validation"] = [{"kind": "formal", "status": "not_run"}]
+        self.assertTrue(validate_record(schema, run))
+        run["validation"] = [{
+            "kind": "formal", "status": "passed", "tool": "Lean",
+            "project_path": "collatz-lean", "code_revision": "a" * 40,
+            "command": "lake env lean Example.lean",
+        }]
         self.assertEqual(validate_record(schema, run), [])
-        run["execution_status"] = "completed"
-        run["validation"] = [{"kind": "formal", "status": "passed"}]
-        self.assertEqual(validate_record(schema, run), [])
+        invalid_formal = copy.deepcopy(run)
+        invalid_formal["validation"][0]["project_path"] = "other-lake-root"
+        self.assertTrue(validate_record(schema, invalid_formal))
 
 
 if __name__ == "__main__":
