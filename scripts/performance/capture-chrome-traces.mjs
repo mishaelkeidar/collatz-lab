@@ -53,6 +53,61 @@ async function capture(name, url, scrollSelector) {
     }
     await session.send("IO.close", { handle: stream });
     await writeFile(join(outputDir, name + ".trace.json"), trace);
+
+    const inventory = await page.evaluate(() => {
+      const meaningful = value => value && value !== "none" && value !== "normal" && value !== "auto";
+      const summarize = root => {
+        const elements = [root, ...root.querySelectorAll("*")];
+        const tags = {};
+        const effects = {
+          filters: 0,
+          backdropFilters: 0,
+          shadows: 0,
+          transforms: 0,
+          stickyOrFixed: 0,
+          containment: 0,
+          contentVisibility: 0,
+          willChange: 0
+        };
+        for (const element of elements) {
+          tags[element.tagName] = (tags[element.tagName] || 0) + 1;
+          const style = getComputedStyle(element);
+          if (meaningful(style.filter)) effects.filters++;
+          if (meaningful(style.backdropFilter) || meaningful(style.webkitBackdropFilter)) effects.backdropFilters++;
+          if (meaningful(style.boxShadow)) effects.shadows++;
+          if (meaningful(style.transform)) effects.transforms++;
+          if (style.position === "sticky" || style.position === "fixed") effects.stickyOrFixed++;
+          if (meaningful(style.contain)) effects.containment++;
+          if (style.contentVisibility && style.contentVisibility !== "visible") effects.contentVisibility++;
+          if (meaningful(style.willChange)) effects.willChange++;
+        }
+        const rect = root.getBoundingClientRect();
+        return {
+          selector: root.id ? "#" + root.id : root.tagName.toLowerCase() + (root.classList.length ? "." + [...root.classList].join(".") : ""),
+          tag: root.tagName,
+          descendants: elements.length - 1,
+          height: Math.round(rect.height),
+          top: Math.round(rect.top + scrollY),
+          tags,
+          effects,
+          canvases: root.querySelectorAll("canvas").length,
+          images: root.querySelectorAll("img").length
+        };
+      };
+      const blocks = [...document.querySelectorAll("main > section, main > div, header, footer")].map(summarize);
+      return {
+        url: location.href,
+        viewport: { width: innerWidth, height: innerHeight, devicePixelRatio },
+        document: {
+          elementCount: document.querySelectorAll("*").length,
+          height: document.documentElement.scrollHeight,
+          canvases: document.querySelectorAll("canvas").length,
+          images: document.querySelectorAll("img").length
+        },
+        blocks
+      };
+    });
+    await writeFile(join(outputDir, name + ".dom-inventory.json"), JSON.stringify(inventory, null, 2));
     await page.close();
     await context.close();
     console.log(`Captured ${name}: ${trace.length} bytes`);
