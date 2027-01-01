@@ -13,6 +13,8 @@ For Track C / future inventory work: the many `track*.py` experiment scripts und
 
 ## Run provenance (opt-in)
 
+The tools require the pinned JSON Schema validator: `python3 -m pip install 'jsonschema[format]==4.23.0'` if it is not already installed.
+
 The low-level writer/verifier and higher-level experiment runner are documented in [RunManifest tooling](../research/contracts/run-manifest-io.md).
 
 Example:
