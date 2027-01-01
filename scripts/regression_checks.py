@@ -41,6 +41,53 @@ def steps_and_peak(n: int) -> tuple[int, int]:
     return len(seq) - 1, max(seq)
 
 
+def parse_checkpoint(text: str):
+    """Parse the historical five-integer record or a validated v2 record."""
+    if text.startswith("COLLATZ_CHECKPOINT 2\n"):
+        lines = text.splitlines(keepends=True)
+        expected_keys = (
+            "limit", "next_start", "best_start", "best_steps",
+            "peak_start", "peak_value",
+        )
+        if len(lines) != 8 or not lines[-1].startswith("checksum="):
+            return None
+        payload = "".join(lines[:-1])
+        checksum_text = lines[-1][len("checksum="):].strip()
+        if len(checksum_text) != 16:
+            return None
+        try:
+            recorded_checksum = int(checksum_text, 16)
+        except ValueError:
+            return None
+        checksum = 14695981039346656037
+        for byte in payload.encode("utf-8"):
+            checksum ^= byte
+            checksum = (checksum * 1099511628211) & 0xFFFFFFFFFFFFFFFF
+        if checksum != recorded_checksum:
+            return None
+        values = {}
+        for line, key in zip(lines[1:7], expected_keys):
+            prefix = key + "="
+            if not line.startswith(prefix):
+                return None
+            try:
+                values[key] = int(line[len(prefix):].strip())
+            except ValueError:
+                return None
+        return (
+            values["next_start"], values["best_start"],
+            values["best_steps"], values["peak_start"], values["peak_value"],
+        )
+
+    fields = text.split()
+    if len(fields) != 5:
+        return None
+    try:
+        return tuple(map(int, fields))
+    except ValueError:
+        return None
+
+
 def main() -> int:
     # Textbook values via src/collatz.py
     check("27 steps/peak", steps_and_peak(27), (111, 9232))
@@ -48,13 +95,14 @@ def main() -> int:
     check("1 steps/peak", steps_and_peak(1), (0, 1))
     check("longest chain <=1000", collatz.check_range(1000), (871, 178))
 
-    # Checkpoint records (format: next_start best_start best_steps
-    # peak_start peak_value — see src/search.c)
-    fields = (ROOT / "data" / "search_checkpoint.txt").read_text().split()
-    if len(fields) != 5:
-        check("checkpoint field count", len(fields), 5)
-    else:
-        _next, best_start, best_steps, peak_start, peak_value = map(int, fields)
+    # The committed historical checkpoint remains a five-integer record;
+    # the runtime also supports the checksummed COLLATZ_CHECKPOINT 2 format.
+    historical = parse_checkpoint(
+        (ROOT / "data" / "search_checkpoint.txt").read_text()
+    )
+    check("historical checkpoint parses", historical is not None, True)
+    if historical is not None:
+        _next, best_start, best_steps, peak_start, peak_value = historical
         check(f"checkpoint longest: steps({best_start})",
               steps_and_peak(best_start)[0], best_steps)
         check(f"checkpoint peak: peak({peak_start})",
@@ -101,13 +149,12 @@ def main() -> int:
             run = subprocess.run([str(exe), str(limit), str(ckpt)],
                                  capture_output=True, text=True, timeout=300)
             check("search run exit code", run.returncode, 0)
-            got = ckpt.read_text().split()
-            if len(got) == 5:
-                _n, bs, bst, ps, pv = map(int, got)
+            got = parse_checkpoint(ckpt.read_text())
+            check("src/search.c writes valid checkpoint", got is not None, True)
+            if got is not None:
+                _n, bs, bst, ps, pv = got
                 check("src/search.c longest <=10^6 vs Python", (bs, bst), py_best)
                 check("src/search.c peak <=10^6 vs Python", (ps, pv), py_peak)
-            else:
-                check("src/search.c checkpoint field count", len(got), 5)
 
     if FAILURES:
         print(f"\nREGRESSION CHECKS: FAIL ({len(FAILURES)}: {FAILURES})")
