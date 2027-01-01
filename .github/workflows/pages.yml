@@ -57,7 +57,7 @@ jobs:
         run: python3 scripts/build_website_metrics.py
 
       - name: Run telemetry contract tests
-        run: python3 -m unittest tests/test_telemetry_contracts.py --verbose
+        run: python3 -m unittest discover --start-directory tests --pattern 'test_telemetry_contracts.py' --verbose
 
       - name: Generate README live dashboard
         env:
