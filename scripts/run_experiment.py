@@ -185,8 +185,22 @@ def run_experiment(
     ]
 
     run_id = str(uuid.uuid4())
-    run_dir = root / "data" / "runs" / run_id
-    run_dir.mkdir(parents=True, exist_ok=False)
+    data_root = root / "data"
+    runs_root = data_root / "runs"
+    for directory in (data_root, runs_root):
+        if directory.is_symlink():
+            raise ManifestError(f"run storage directory must not be a symlink: {directory}")
+        directory.mkdir(exist_ok=True)
+        try:
+            directory.resolve(strict=True).relative_to(root)
+        except ValueError as exc:
+            raise ManifestError(f"run storage directory escapes repository root: {directory}") from exc
+    run_dir = runs_root / run_id
+    run_dir.mkdir(exist_ok=False)
+    try:
+        run_dir.resolve(strict=True).relative_to(root)
+    except ValueError as exc:
+        raise ManifestError("new run directory escapes repository root") from exc
     stdout_path = run_dir / "stdout.txt"
     stderr_path = run_dir / "stderr.txt"
 
