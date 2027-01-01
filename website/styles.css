@@ -118,6 +118,7 @@ body{isolation:isolate}
   mask-image:radial-gradient(ellipse at 50% 42%,#000 0%,transparent 72%);
   transform:perspective(900px) rotateX(62deg) scale(1.45);
   transform-origin:center 42%;
+  will-change:transform;
   animation:ambient-mesh-drift 42s linear infinite;
 }
 .ambient-field__glow{
@@ -156,6 +157,7 @@ body{isolation:isolate}
 }
 .ambient-field__dust{
   opacity:.18;
+  will-change:transform;
   background-image:
     radial-gradient(circle,rgba(180,220,255,.8) 0 1px,transparent 1.7px),
     radial-gradient(circle,rgba(98,216,244,.65) 0 1px,transparent 1.8px),
@@ -166,8 +168,8 @@ body{isolation:isolate}
   animation:ambient-dust-drift 90s linear infinite;
 }
 @keyframes ambient-mesh-drift{
-  from{background-position:0 0,0 0}
-  to{background-position:76px 76px,-76px 76px}
+  from{transform:perspective(900px) rotateX(62deg) scale(1.45) translate3d(0,0,0)}
+  to{transform:perspective(900px) rotateX(62deg) scale(1.45) translate3d(18px,12px,0)}
 }
 @keyframes ambient-glow-one{
   from{transform:translate3d(0,0,0) scale(.88)}
@@ -182,8 +184,8 @@ body{isolation:isolate}
   to{transform:translate(-50%,-50%) rotate(342deg)}
 }
 @keyframes ambient-dust-drift{
-  from{background-position:12px 18px,74px 91px,130px 42px}
-  to{background-position:185px 199px,-165px 318px,441px -251px}
+  from{transform:translate3d(0,0,0)}
+  to{transform:translate3d(90px,-65px,0)}
 }
 @media(max-width:800px){
   .ambient-field{opacity:.56}
