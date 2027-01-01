@@ -203,19 +203,30 @@ def main() -> int:
         return 2
 
     repository: dict[str, Any] = {}
-    runs_payload: dict[str, Any] = {}
+    ci_payload: dict[str, Any] = {}
+    pages_payload: dict[str, Any] = {}
     api_errors = []
     try:
         repository = fetch_json(f"/repos/{repository_name}", token)
     except (HTTPError, URLError, TimeoutError, ValueError, OSError) as error:
         api_errors.append(f"repository API unavailable: {type(error).__name__}")
     try:
-        runs_payload = fetch_json(f"/repos/{repository_name}/actions/runs?per_page=50", token)
+        ci_payload = fetch_json(f"/repos/{repository_name}/actions/workflows/ci.yml/runs?per_page=8", token)
     except (HTTPError, URLError, TimeoutError, ValueError, OSError) as error:
-        api_errors.append(f"Actions API unavailable: {type(error).__name__}")
+        api_errors.append(f"CI API unavailable: {type(error).__name__}")
+    try:
+        pages_payload = fetch_json(f"/repos/{repository_name}/actions/workflows/pages.yml/runs?per_page=1", token)
+    except (HTTPError, URLError, TimeoutError, ValueError, OSError) as error:
+        api_errors.append(f"Pages API unavailable: {type(error).__name__}")
 
     if api_errors:
         print("; ".join(api_errors), file=sys.stderr)
+    ci_runs = ci_payload.get("workflow_runs", [])
+    pages_runs = pages_payload.get("workflow_runs", [])
+    runs_payload = {"workflow_runs": [
+        *(ci_runs if isinstance(ci_runs, list) else []),
+        *(pages_runs if isinstance(pages_runs, list) else []),
+    ]}
     output = ROOT / "website/readme-dashboard.svg"
     output.write_text(
         build_svg(repository, runs_payload, metrics, datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"), repository_name),
