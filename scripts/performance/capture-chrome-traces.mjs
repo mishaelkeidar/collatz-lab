@@ -36,7 +36,7 @@ async function capture(name, url, scrollSelector) {
     await page.goto(url, { waitUntil: "load", timeout: 60000 });
     await page.waitForTimeout(1500);
     if (scrollSelector) {
-      await page.locator(scrollSelector).scrollIntoViewIfNeeded({ timeout: 15000 });
+      await page.locator(scrollSelector).evaluate(element => element.parentElement.scrollIntoView({ block: "center" }));
       await page.waitForTimeout(2500);
     } else {
       await page.waitForTimeout(2500);
