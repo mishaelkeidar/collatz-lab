@@ -1,94 +1,85 @@
-# Run provenance contract design (proposal)
+# Run provenance contract design
 
-**Status:** design checkpoint only; not yet a normative schema or an execution requirement.
+**Status:** Phase 1 schema and synthetic validation implemented; producer integration remains inactive.
 **Compatibility:** preserves the existing `run-manifest.schema.json` v1.0.0 and all historical result files.
 
 ## 1. Objective
 
-Give every newly recorded experiment, search, verification, formal build, or benchmark run a stable identity and enough captured information to trace:
+Give newly recorded experiment, search, verification, formal-build, or benchmark runs a stable identity and enough captured information to trace:
 
 `code + command + parameters + inputs + environment -> outputs`
 
-The manifest is a provenance record, not a claim that the computation is correct, reproducible, scientifically meaningful, or a mathematical proof.
+A manifest is a provenance record, not a claim that a computation is correct, reproducible, scientifically meaningful, or a mathematical proof.
 
-## 2. Compatibility strategy
+## 2. Decisions adopted for v1.1.0
 
-- Keep `run-manifest.schema.json` v1.0.0 unchanged. Existing records remain valid under their original contract.
-- If this design is approved, introduce a separately named `run-manifest-1.1.0.schema.json` (or the repository's agreed versioned naming convention) rather than silently tightening v1.0.0.
-- New manifests reference `schema_version: 1.1.0`; old manifests and historical result artifacts are not migrated in bulk.
-- Existing `ExperimentResult.run_id` remains the join key. A result record may reference a manifest, but a result without a manifest is not retroactively invalidated.
-- No experiment is executed and no existing data artifact is rewritten as part of this design checkpoint.
+- Run IDs are UUID v4 values. A run ID identifies one invocation; it is not a content hash.
+- Future tracked manifests are proposed at `data/runs/<run_id>/manifest.json`. This defines a target layout, not a current producer or retention guarantee.
+- Failed, interrupted, partial, invalid, inconclusive, and unknown runs are representable. A retry/replay gets a new run ID.
+- External artifacts are represented by URI plus SHA-256 and byte size. Repository artifacts use normalized repository-relative paths plus SHA-256 and byte size.
+- A dirty worktree must be explicit and include a diff digest or URI. If unavailable, the manifest cannot satisfy the dirty-tree branch of this schema; do not misstate the run as clean.
+- Validation kinds are separate: structural, checksum, replay, formal. A check marked `passed` records only that check; it does not upgrade execution status or evidence class.
 
-## 3. Proposed manifest shape
+## 3. Compatibility strategy
 
-The following is a field-level design, not yet a JSON Schema.
+- Keep `run-manifest.schema.json` v1.0.0 unchanged.
+- Introduce the separately versioned `run-manifest-1.1.0.schema.json`; new records identify `schema_version: 1.1.0`.
+- Existing `ExperimentResult.run_id` remains the join key. Results without manifests are not retroactively invalidated.
+- No experiment is executed and no historical data artifact is rewritten in this phase.
 
-| Area | Proposed fields | Contract intent |
+## 4. v1.1.0 field contract
+
+| Area | Fields | Contract intent |
 |---|---|---|
-| Identity | `schema_version`, `run_id`, `run_kind`, `experiment_id` | Unique run identity (UUID), run category, and stable experiment identifier. A run ID identifies an invocation; it is not a content hash. |
-| Source | `code_revision`, `working_tree` | Full Git commit SHA; whether the tree was clean; if dirty, a captured patch/diff digest and explicit non-clean state. A dirty run must never be represented as a clean commit run. |
-| Invocation | `command.argv`, `command.cwd`, `command.shell` | Exact argument vector and working directory. Prefer argv over a reconstructed shell string. Record shell use only when it materially affects execution. |
-| Timing/outcome | `started_at`, `finished_at`, `execution_status`, `exit_code` | UTC RFC 3339 timestamps and process outcome. Interrupted/unknown is distinct from failed or completed. |
-| Parameters | `parameters`, `seed`, `rng` | JSON parameters, explicit seed (including null when not applicable), and RNG implementation/version where relevant. |
-| Inputs | `inputs[]` | Repository-relative path or stable external reference, role, SHA-256, and byte size. Capture only actual inputs, not every file in the repository. |
-| Environment | `environment.platform`, `architecture`, `runtime`, `toolchain`, `dependencies` | OS/platform, architecture, language/runtime, compiler/solver/tool versions, and pinned dependency versions where available. |
-| Outputs | `outputs[]` | Artifact path/reference, role, SHA-256, byte size, and media type. Output hashes identify bytes; they do not validate their meaning. |
-| Validation | `validation.level`, `checks[]` | What was actually checked: manifest shape, output digest, replay/reproduction, or formal checker. Each check names method/tool, revision, and result. Omitted checks are not implied. |
-| Interpretation | `evidence_class`, `limitations[]` | Optional evidence classification and explicit limitations. Must remain separate from execution status and validation level. |
+| Identity | `run_id`, `run_kind`, `experiment_id` | UUID invocation identity and stable experiment identifier. |
+| Source | `code_revision`, `working_tree` | Full 40-character commit SHA and explicit clean/dirty state; dirty requires diff SHA-256 or URI. |
+| Invocation | `command.argv`, `command.cwd`, optional `command.shell` | Exact argument vector and safe repository-relative working directory. |
+| Outcome | `started_at`, optional `finished_at`, `execution_status`, optional `exit_code` | UTC date-time and explicit process outcome; completed requires finish time and exit code. |
+| Parameters | `parameters`, optional `seed`, `rng` | JSON parameters and RNG algorithm/version where relevant. |
+| Inputs/outputs | `inputs[]`, `outputs[]` | Exactly one of repository-relative `path` or external `uri`, role, SHA-256, byte size, optional media type. |
+| Environment | `platform`, `architecture`, `runtime`, `toolchain`, `dependencies` | Explicit runtime and dependency context. |
+| Validation | `validation[]` | Structural, checksum, replay, or formal checks, each with its own status and optional tool/revision/command details. |
+| Interpretation | `evidence_class`, `limitations[]` | Optional evidence class and explicit limitations, separate from execution status. |
 
-### Required-field policy
+The schema rejects unknown top-level and nested fields, invalid UUID/date-time formats, non-full commit SHAs, unsafe relative paths, ambiguous path-plus-URI artifact references, malformed SHA-256 values, and dirty-tree records without a diff reference.
 
-The eventual schema should require identity, run kind, source revision, start time, command, parameters, environment, and explicit input/output arrays (which may be empty). Completion time, exit code, seed, RNG, and individual validation checks may be absent when genuinely unavailable, but absence must not be silently interpreted as success.
+## 5. Integrity and verification rules
 
-For an unclean working tree, require an explicit dirty flag and a digest/reference to the captured diff. If the diff itself is unavailable, record that provenance limitation; do not claim the commit SHA alone fully identifies the executed source.
+1. SHA-256 and byte length must be computed from actual bytes, not copied from a report.
+2. Repository paths are relative and may not escape the repository root. External artifacts use explicit URIs.
+3. Record the exact argument vector and working directory. Never store credentials, access tokens, private environment variables, or secrets; environment capture must use an allowlist.
+4. A captured digest is not a verified digest. A separate verifier must recompute it.
+5. Reproduction is a separately recorded run with a new ID and an explicit comparison policy. Matching hashes identify bytes; they do not prove scientific correctness.
+6. A Git SHA is a source reference, not proof that the worktree was clean or that a command ran. A manifest is self-reported unless independently checked.
+7. Formal validation remains distinct. Only the authoritative `collatz-lean/` project and successful Lean validation can support formal-proof status under the existing proof contract.
 
-## 4. Integrity and verification rules
-
-1. Use SHA-256 for input/output byte digests and record byte length. Hashes must be computed from the actual bytes, not copied from a report.
-2. Paths inside the repository are repository-relative, normalized, and must not escape the repository root. External inputs/outputs need an explicit URI/reference and must not be disguised as repository paths.
-3. Record the exact executable argument vector and working directory. Do not store credentials, access tokens, private environment variables, or secrets. Environment capture must use an allowlist.
-4. A manifest writer may report that a digest was captured. A separate verifier must recompute it before the status can be called digest-verified.
-5. Reproduction verification requires a separately recorded replay with its own run ID and comparison policy. Matching hashes are strong artifact identity evidence, not proof of scientific correctness.
-6. A Git SHA is a source reference, not proof that the worktree was clean or that the recorded command actually ran. CI/review can validate reachable revisions and available evidence, but the manifest alone is self-reported data.
-7. Formal validation is a distinct check. Only the authoritative `collatz-lean/` project and a successful Lean validation record can support a formal-proof status under the existing proof contract. A successful experiment, digest check, or replay cannot do so.
-
-## 5. Lifecycle and storage proposal
+## 6. Lifecycle and storage
 
 - One manifest per invocation; never reuse a run ID for a retry.
-- A retry or replay gets a new run ID and may refer to the prior run through an explicit relation such as `retry_of` or `reproduces_run_id`.
-- Write manifests atomically (temporary file then rename) after capturing the final process outcome and output digests. If a process is killed before finalization, a partial manifest may be retained with an explicit incomplete state.
-- Proposed location: `data/runs/<run_id>/manifest.json`, subject to a later retention/size decision. Large outputs should be stored separately and referenced by path/URI plus digest; do not duplicate large artifacts inside manifests.
-- Do not commit transient caches or secrets merely because they are mentioned in a manifest.
-- Define retention, external artifact hosting, and whether manifests are tracked before enabling writers across the experiment corpus.
+- Failed and interrupted runs may be retained with explicit status. If a process is terminated before finalization, an incomplete/partial record may be retained; missing completion fields are not success.
+- Write manifests atomically (temporary file then rename) after capturing final outcome and output digests.
+- Proposed path: `data/runs/<run_id>/manifest.json`. Large outputs remain separately stored and referenced by path/URI plus digest.
+- Retention duration, artifact hosting, and whether all run manifests are tracked remain operational policies to settle before producer rollout.
+- Do not commit transient caches or secrets merely because they are mentioned by a manifest.
 
-## 6. Rollout boundaries
+## 7. Rollout boundaries
 
-**Phase P (this document):** design and compatibility review only.
+**Phase P — design:** completed.
 
-**Phase 1:** add a new versioned schema, synthetic valid/invalid examples, validator coverage, and documentation. Do not wire producers yet.
+**Phase 1 — schema and synthetic validation:** completed. Added v1.1.0, synthetic positive/negative tests, and documentation. No producer integration.
 
-**Phase 2:** implement a small shared manifest writer/verifier in an appropriate stable location after reviewing dependencies and architecture boundaries. Exercise it only with synthetic fixtures.
+**Phase 2 — writer/verifier:** not started. Requires separate architecture/dependency review; synthetic fixtures only.
 
-**Phase 3:** pilot one low-risk, deterministic experiment selected after reviewing its inputs and outputs. Emit a new run record without overwriting its historical output. Validate hashes and provenance fields.
+**Phase 3 — pilot:** not started. Select one low-risk deterministic experiment after input/output review. Emit a new run record without overwriting historical outputs.
 
-**Phase 4:** expand opt-in adoption to other experiment families. Do not force one common runner where CLI/runtime contracts differ.
+**Phase 4 — opt-in expansion:** not started. Do not force a common runner onto heterogeneous experiment families.
 
 At every phase, preserve existing experiment commands, output formats, seeds, caches, and evidence semantics unless a separate reviewed change explicitly addresses them.
 
-## 7. Explicit non-goals
+## 8. Explicit non-goals
 
 - No retroactive conversion or rewriting of historical JSON, text captures, certificates, checkpoints, or reports.
 - No automatic execution of the 80-file experiment corpus.
 - No claim that a schema-valid manifest is authentic, that a checksum proves correctness, or that reproducibility implies a theorem.
 - No migration of the Track B cache or runtime checkpoint format.
 - No changes to theorem statements, assumptions, axioms, research claims, or proof status.
-
-## 8. Decisions required before implementation
-
-1. Confirm UUID run IDs and the proposed `data/runs/<run_id>/manifest.json` storage layout.
-2. Decide whether manifests for failed/interrupted runs are retained and how partial records are finalized.
-3. Decide how external inputs/outputs are referenced and whether artifact hosting is in scope.
-4. Decide whether the dirty-tree diff is embedded, stored as a separate artifact, or represented only by digest plus an explicitly unresolved source snapshot.
-5. Decide the minimum validation vocabulary and the retention policy before adding producer integration.
-
-**Recommendation:** approve the field model and compatibility boundary first. Do not create the v1.1.0 schema or shared writer until the five storage/operational decisions above are settled.
