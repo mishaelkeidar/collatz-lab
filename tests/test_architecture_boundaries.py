@@ -61,7 +61,7 @@ class ArchitectureBoundaryTests(unittest.TestCase):
         self.assertTrue(any("physical file move" in item for item in self.policy["global_invariants"]))
 
     def test_contract_version_and_source_roots_are_explicit(self):
-        self.assertEqual(self.policy["contract_version"], "1.1.0")
+        self.assertEqual(self.policy["contract_version"], "1.2.0")
         roots = {item["path"]: item["layer"] for item in self.policy["python_source_roots"]}
         self.assertEqual(roots["scripts"], "infrastructure")
         self.assertEqual(roots["src"], "core")
@@ -93,6 +93,64 @@ class ArchitectureBoundaryTests(unittest.TestCase):
 
     def test_current_scanned_python_sources_obey_policy(self):
         self.assertEqual(SCANNER.scan_repository(ROOT, self.policy), [])
+
+
+    def test_non_python_boundary_contracts_are_explicit(self):
+        self.assertEqual(self.policy["lake_project_roots"], ["collatz-lean"])
+        site = self.policy["static_site_contracts"][0]
+        self.assertEqual(site["root"], "website")
+        self.assertIn("data/metrics.json", site["generated_artifacts"])
+        self.assertIn("api.github.com", site["allowed_remote_hosts"])
+        self.assertEqual(self.policy["artifact_store_contracts"][0]["root"], "data")
+
+    def test_duplicate_lake_root_is_rejected(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "collatz-lean").mkdir()
+            (root / "collatz-lean" / "lakefile.toml").write_text("", encoding="utf-8")
+            (root / "formal").mkdir()
+            (root / "formal" / "lakefile.lean").write_text("", encoding="utf-8")
+            problems = SCANNER.scan_static_boundaries(root, {
+                "lake_project_roots": ["collatz-lean"]
+            })
+            self.assertTrue(any("authoritative Lake roots mismatch" in item for item in problems))
+
+    def test_static_site_local_references_and_fetches_are_checked(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            site = root / "website"
+            site.mkdir()
+            (site / "index.html").write_text('<script src="./app.js"></script>', encoding="utf-8")
+            (site / "app.js").write_text('fetch("./data/missing.json");', encoding="utf-8")
+            problems = SCANNER.scan_static_boundaries(root, {
+                "lake_project_roots": [],
+                "static_site_contracts": [{
+                    "root": "website",
+                    "generated_artifacts": [],
+                    "allowed_remote_hosts": ["api.github.com"]
+                }]
+            })
+            self.assertTrue(any("missing.json" in item for item in problems))
+
+    def test_generated_site_artifact_and_allowlisted_api_are_accepted(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            site = root / "website"
+            (site / "data").mkdir(parents=True)
+            (site / "index.html").write_text('<script src="./app.js"></script>', encoding="utf-8")
+            (site / "app.js").write_text(
+                'fetch("./data/metrics.json"); fetch("https://api.github.com/repos/example");',
+                encoding="utf-8"
+            )
+            problems = SCANNER.scan_static_boundaries(root, {
+                "lake_project_roots": [],
+                "static_site_contracts": [{
+                    "root": "website",
+                    "generated_artifacts": ["data/metrics.json"],
+                    "allowed_remote_hosts": ["api.github.com"]
+                }]
+            })
+            self.assertEqual(problems, [])
 
 
 if __name__ == "__main__":
