@@ -63,6 +63,8 @@ jobs:
         with:
           python-version-file: .python-version
           check-latest: false
+      - name: Enforce architectural import boundaries
+        run: python3 scripts/check_architecture_boundaries.py --check
       - name: Verify proof tokens and Lean performance policy
         run: python3 scripts/check_proof_integrity.py --skip-lean
       - name: Proof-scan coverage regression test
