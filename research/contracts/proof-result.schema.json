@@ -30,7 +30,8 @@
         "incomplete",
         "failed",
         "not_checked"
-      ]
+      ],
+      "description": "Epistemic proof status. 'proved' is valid only when formal_validation records a successful check by the authoritative formal project; experiment completion or artifact verification cannot set this status."
     },
     "assumptions": {
       "type": "array",
@@ -52,14 +53,65 @@
       "minItems": 1
     },
     "toolchain": {
-      "type": "string"
+      "type": "string",
+      "description": "Exact formal toolchain identity used for the validation; this field alone is not evidence of a successful proof check."
     },
     "limitations": {
       "type": "array",
       "items": {
         "type": "string"
       }
+    },
+    "formal_validation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "validator",
+        "project_path",
+        "command",
+        "code_revision",
+        "result"
+      ],
+      "properties": {
+        "validator": {
+          "const": "Lean"
+        },
+        "project_path": {
+          "const": "collatz-lean"
+        },
+        "command": {
+          "type": "string",
+          "minLength": 1
+        },
+        "code_revision": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{7,64}$"
+        },
+        "result": {
+          "const": "success"
+        }
+      },
+      "description": "Required proof-check provenance when and only when status is proved. Must identify the sole authoritative Lean project and the exact successful validation."
     }
   },
-  "$id": "https://mishaelkeidar.github.io/collatz-lab/schemas/proof-result-1.0.0.schema.json"
+  "$id": "https://mishaelkeidar.github.io/collatz-lab/schemas/proof-result-1.0.0.schema.json",
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "proved"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "required": [
+          "formal_validation"
+        ]
+      }
+    }
+  ]
 }
