@@ -10,6 +10,14 @@ on:
       - "scripts/performance/check_lighthouse_regressions.py"
       - "tests/test_lighthouse_regressions.py"
       - "data/website_performance_baseline.json"
+  pull_request:
+    paths:
+      - ".github/workflows/website-performance.yml"
+      - ".lighthouserc.mobile.json"
+      - ".lighthouserc.desktop.json"
+      - "scripts/performance/check_lighthouse_regressions.py"
+      - "tests/test_lighthouse_regressions.py"
+      - "data/website_performance_baseline.json"
   workflow_run:
     workflows: ["Deploy website"]
     types: [completed]
