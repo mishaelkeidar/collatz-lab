@@ -51,6 +51,38 @@ class DataOwnershipRegisterTests(unittest.TestCase):
         self.assertIn("does not execute any producer", self.register)
         self.assertIn("external/untracked consumers", self.register)
 
+    def test_focused_cross_reference_audit_covers_outputs_and_certificate(self) -> None:
+        self.assertIn("## A2 focused cross-reference audit", self.register)
+        for artifact in (
+            "data/cegis_potential_results.json",
+            "data/trackB_2026-12-29_2000_results.json",
+            "data/trackB_memory_2026-12-29_results.json",
+            "data/trackC_bitlaw_2026-12-29_results.json",
+            "data/kq93_t1_certificate_2026-12-30_night.json",
+        ):
+            with self.subTest(artifact=artifact):
+                self.assertIn(f"`{artifact}`", self.register)
+        self.assertIn("no executable reader", self.register)
+        self.assertIn("no Lean certificate", self.register)
+
+    def test_shared_cache_runtime_contract_lists_all_participants(self) -> None:
+        for path in (
+            "experiments/track-b/trackB_2026-12-29_midday.py",
+            "experiments/track-b/trackB_2026-12-29_midday2.py",
+            "experiments/track-b/trackB_2026-12-29_extra11.py",
+            "experiments/track-b/trackB_2026-12-29_1400.py",
+        ):
+            with self.subTest(path=path):
+                self.assertIn(f"`{path}`", self.register)
+        self.assertIn("four-script runtime contract", self.register)
+        self.assertIn("ignored/untracked", self.register)
+
+    def test_historical_captures_are_not_given_guessed_regeneration_commands(self) -> None:
+        self.assertIn("historical captures", self.register)
+        self.assertIn("provenance remains unresolved", self.register)
+        self.assertIn("Do not add a guessed regeneration command", self.register)
+
+
 
 if __name__ == "__main__":
     unittest.main()
