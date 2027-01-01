@@ -36,7 +36,7 @@ def sha256_file(path: Path) -> str:
 
 
 def _repo_file(root: Path, relative: str) -> Path:
-    if not relative or "\\" in relative:
+    if not relative or "\\" in relative or re.match(r"^[A-Za-z]:", relative):
         raise ManifestError(f"invalid repository-relative path: {relative!r}")
     pure = PurePosixPath(relative)
     if pure.is_absolute() or any(part in ("", ".", "..") for part in pure.parts):
@@ -106,6 +106,16 @@ def _schema_errors(manifest: dict[str, Any], schema_path: Path) -> list[str]:
 
 def _verify_local_references(manifest: dict[str, Any], root: Path) -> list[dict[str, Any]]:
     results: list[dict[str, Any]] = []
+    command = manifest.get("command", {})
+    cwd = command.get("cwd")
+    if cwd is not None:
+        try:
+            cwd_path = _repo_file(root, cwd)
+            if not cwd_path.is_dir():
+                raise ManifestError("command.cwd is not a directory")
+            results.append({"reference": "command.cwd", "status": "passed"})
+        except (OSError, ManifestError) as exc:
+            results.append({"reference": "command.cwd", "status": "failed", "reason": str(exc)})
     for section in ("inputs", "outputs"):
         for index, reference in enumerate(manifest.get(section, [])):
             label = f"{section}[{index}]"
@@ -147,6 +157,9 @@ def verify_manifest(manifest_path: Path, *, root: Path = ROOT,
     if not isinstance(manifest, dict):
         raise ManifestError("manifest root must be a JSON object")
     schema_errors = _schema_errors(manifest, schema_path)
+    expected_parent = root / "data" / "runs" / str(manifest.get("run_id", ""))
+    if manifest_path.name != "manifest.json" or manifest_path.parent != expected_parent:
+        schema_errors.append("manifest must be stored at data/runs/<run_id>/manifest.json")
     references = _verify_local_references(manifest, root) if not schema_errors else []
     passed = not schema_errors and all(item["status"] != "failed" for item in references)
     return {
