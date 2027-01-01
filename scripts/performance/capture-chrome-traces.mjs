@@ -29,6 +29,7 @@ async function capture(name, url, scrollSelector) {
         "v8",
         "blink.user_timing",
         "disabled-by-default-devtools.timeline",
+        "disabled-by-default-devtools.timeline.invalidationTracking",
         "disabled-by-default-v8.cpu_profiler"
       ].join(",")
     });
@@ -53,6 +54,9 @@ async function capture(name, url, scrollSelector) {
     }
     await session.send("IO.close", { handle: stream });
     await writeFile(join(outputDir, name + ".trace.json"), trace);
+
+    const domSnapshot = await session.send("DOMSnapshot.captureSnapshot", { computedStyles: [] });
+    await writeFile(join(outputDir, name + ".dom-snapshot.json"), JSON.stringify(domSnapshot));
 
     const inventory = await page.evaluate(() => {
       const meaningful = value => value && value !== "none" && value !== "normal" && value !== "auto";
