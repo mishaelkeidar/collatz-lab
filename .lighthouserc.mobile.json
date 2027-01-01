@@ -5,10 +5,7 @@
         "https://mishaelkeidar.github.io/collatz-lab/",
         "https://mishaelkeidar.github.io/collatz-lab/dashboard.html"
       ],
-      "numberOfRuns": 3,
-      "settings": {
-        "preset": "mobile"
-      }
+      "numberOfRuns": 3
     },
     "upload": {
       "target": "filesystem",
