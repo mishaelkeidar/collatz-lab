@@ -8,6 +8,9 @@
 #include <stdlib.h>
 #include <string.h>
 #include <limits.h>
+#ifndef PATH_MAX
+#define PATH_MAX 4096
+#endif
 
 #ifdef _WIN32
 #include <windows.h>
@@ -146,7 +149,7 @@ static int read_checkpoint(const char *path, uint64_t requested_limit, checkpoin
 
 static int write_checkpoint_atomic(const char *path, uint64_t limit, const checkpoint_t *cp) {
     char payload[512], complete[640], temporary[PATH_MAX];
-    int n, fd = -1, attempt;
+    int n, complete_length, fd = -1, attempt;
     FILE *file;
     size_t payload_length;
     uint64_t checksum;
@@ -167,6 +170,7 @@ static int write_checkpoint_atomic(const char *path, uint64_t limit, const check
     if (n < 0 || (size_t)n >= sizeof(complete)) {
         fprintf(stderr, "checkpoint: serialized record is too large\n"); return 0;
     }
+    complete_length = n;
 
     for (attempt = 0; attempt < 100; ++attempt) {
         n = snprintf(temporary, sizeof(temporary), "%s.tmp.%lu.%d",
@@ -203,7 +207,7 @@ static int write_checkpoint_atomic(const char *path, uint64_t limit, const check
         remove(temporary);
         fprintf(stderr, "checkpoint: cannot open temporary stream\n"); return 0;
     }
-    if (fwrite(complete, 1, (size_t)n, file) != (size_t)n ||
+    if (fwrite(complete, 1, (size_t)complete_length, file) != (size_t)complete_length ||
         fflush(file) != 0 || sync_file(file_descriptor(file)) != 0) {
         fprintf(stderr, "checkpoint: write/flush/sync failed: %s\n", strerror(errno));
         fclose(file); remove(temporary); return 0;
