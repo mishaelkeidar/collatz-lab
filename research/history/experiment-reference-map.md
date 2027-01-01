@@ -160,3 +160,8 @@ A Pages freshness gap was found and fixed in this branch: the Pages workflow now
 ## Current decision
 
 Keep `experiments/` canonical. No reference rewrite or source move is justified by this checkpoint. The next safe architecture task is a complete tracked-text reference scan plus producer/consumer tracing, followed by a narrow migration proposal only if it can preserve historical provenance and reproduction commands.
+
+
+## Architecture ownership checkpoint
+
+- [Tracked-path ownership matrix](tracked-path-ownership-matrix.md)
