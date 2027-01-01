@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-import math
 import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
@@ -20,16 +19,6 @@ def read_json(path: str) -> Any:
 
 def git(*args: str) -> str:
     return subprocess.check_output(["git", *args], cwd=ROOT, text=True).strip()
-
-
-def require_seconds_map(value: Any, label: str) -> None:
-    if not isinstance(value, dict) or not value:
-        raise SystemExit(f"{label} must be a non-empty object")
-    for key, seconds in value.items():
-        if not isinstance(key, str) or not key:
-            raise SystemExit(f"{label} contains an invalid target name")
-        if isinstance(seconds, bool) or not isinstance(seconds, (int, float)) or not math.isfinite(seconds) or seconds < 0:
-            raise SystemExit(f"{label}.{key} must be a finite non-negative number")
 
 
 def main() -> None:
