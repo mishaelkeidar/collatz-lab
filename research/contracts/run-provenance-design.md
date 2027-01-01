@@ -55,7 +55,7 @@ A manifest is a provenance record, not a claim that a computation is correct, re
 
 - One manifest per invocation; never reuse a run ID for a retry.
 - The opt-in runner preserves normal non-zero exits and launch failures with stdout/stderr and explicit status. A hard machine/runner termination can still prevent finalization.
-- Output streams are stored under `data/runs/<run_id>/`; manifest creation occurs after those files are closed.
+- Output streams are stored under `data/runs/<run_id>/`; callers may declare additional new output files, which are hashed after execution. Existing declared output paths are rejected to protect historical artifacts; missing declared outputs are recorded as failed structural validation. Manifest creation occurs after captured output files are closed.
 - The writer atomically creates the manifest and refuses to overwrite an existing run ID.
 - Large outputs remain separately stored and referenced by path/URI plus digest.
 - Retention duration and whether every future run record should be committed remain operational policies for a later phase.
