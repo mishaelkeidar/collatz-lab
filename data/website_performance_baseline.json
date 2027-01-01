@@ -1,0 +1,159 @@
+{
+  "schema_version": "1.0.0",
+  "baseline_kind": "lighthouse_regression_baseline",
+  "source": {
+    "workflow_run_id": 53146031384,
+    "commit": "82ace414e82680219f011a09a915df1667c5009d",
+    "captured_at_utc": "2027-01-01T13:37:00Z",
+    "lighthouse_version": "12.1.0",
+    "runs_per_page_device": 3
+  },
+  "metrics": {
+    "performance_score": {
+      "unit": "score",
+      "direction": "higher_is_better",
+      "budget_min": 0.9,
+      "regression_floor": 0.03
+    },
+    "first_contentful_paint": {
+      "unit": "ms",
+      "direction": "lower_is_better",
+      "budget_max": 1800,
+      "regression_floor": 100
+    },
+    "largest_contentful_paint": {
+      "unit": "ms",
+      "direction": "lower_is_better",
+      "budget_max": 2500,
+      "regression_floor": 100
+    },
+    "total_blocking_time": {
+      "unit": "ms",
+      "direction": "lower_is_better",
+      "budget_max": 200,
+      "regression_floor": 25
+    },
+    "cumulative_layout_shift": {
+      "unit": "score",
+      "direction": "lower_is_better",
+      "budget_max": 0.1,
+      "regression_floor": 0.02
+    }
+  },
+  "regression_policy": {
+    "relative_tolerance": 0.2,
+    "mad_multiplier": 3,
+    "minimum_samples": 3,
+    "note": "The 20% relative tolerance is an advisory sensitivity setting, not a Web Vitals standard. Hard budgets use Lighthouse/Web Vitals good thresholds where applicable."
+  },
+  "groups": {
+    "mobile:homepage": {
+      "device": "mobile",
+      "page": "homepage",
+      "sample_count": 3,
+      "metrics": {
+        "performance_score": {
+          "median": 1,
+          "mad": 0
+        },
+        "first_contentful_paint": {
+          "median": 753.875,
+          "mad": 1.07
+        },
+        "largest_contentful_paint": {
+          "median": 937.699,
+          "mad": 22.106
+        },
+        "total_blocking_time": {
+          "median": 42,
+          "mad": 34
+        },
+        "cumulative_layout_shift": {
+          "median": 0,
+          "mad": 0
+        }
+      }
+    },
+    "mobile:dashboard": {
+      "device": "mobile",
+      "page": "dashboard",
+      "sample_count": 3,
+      "metrics": {
+        "performance_score": {
+          "median": 1,
+          "mad": 0
+        },
+        "first_contentful_paint": {
+          "median": 753.9305,
+          "mad": 0.136
+        },
+        "largest_contentful_paint": {
+          "median": 1512.4515,
+          "mad": 1.487
+        },
+        "total_blocking_time": {
+          "median": 87,
+          "mad": 21
+        },
+        "cumulative_layout_shift": {
+          "median": 0,
+          "mad": 0
+        }
+      }
+    },
+    "desktop:homepage": {
+      "device": "desktop",
+      "page": "homepage",
+      "sample_count": 3,
+      "metrics": {
+        "performance_score": {
+          "median": 1,
+          "mad": 0
+        },
+        "first_contentful_paint": {
+          "median": 269.815,
+          "mad": 8.185
+        },
+        "largest_contentful_paint": {
+          "median": 275.815,
+          "mad": 16.336
+        },
+        "total_blocking_time": {
+          "median": 0,
+          "mad": 0
+        },
+        "cumulative_layout_shift": {
+          "median": 0,
+          "mad": 0
+        }
+      }
+    },
+    "desktop:dashboard": {
+      "device": "desktop",
+      "page": "dashboard",
+      "sample_count": 3,
+      "metrics": {
+        "performance_score": {
+          "median": 1,
+          "mad": 0
+        },
+        "first_contentful_paint": {
+          "median": 215.8025,
+          "mad": 4.0015
+        },
+        "largest_contentful_paint": {
+          "median": 415.1045,
+          "mad": 12.1255
+        },
+        "total_blocking_time": {
+          "median": 0,
+          "mad": 0
+        },
+        "cumulative_layout_shift": {
+          "median": 0.050277,
+          "mad": 0
+        }
+      }
+    }
+  }
+}
