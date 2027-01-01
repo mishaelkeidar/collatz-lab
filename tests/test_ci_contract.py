@@ -90,6 +90,8 @@ class CIContractTests(unittest.TestCase):
                 self.assertIn(source, builder)
         self.assertIn('read_json("website/data/claims.json")', builder)
         self.assertIn('"website/data/metrics.json"', builder)
+        pages = PAGES_WORKFLOW.read_text(encoding="utf-8")
+        self.assertIn("assert path.is_file()", pages)
 
     def test_lock_bootstrap_is_narrow_and_manual(self) -> None:
         lock = LOCK_WORKFLOW.read_text(encoding="utf-8")
