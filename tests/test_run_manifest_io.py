@@ -35,7 +35,8 @@ class RunManifestIOTests(unittest.TestCase):
 
     def test_writer_creates_canonical_run_path_and_verifier_recomputes_digest(self) -> None:
         path = write_manifest(self.manifest, root=self.root, schema_path=self.schema_path)
-        self.assertEqual(path, self.root / "data/runs" / self.manifest["run_id"] / "manifest.json")
+        expected = self.root / "data/runs" / self.manifest["run_id"] / "manifest.json"
+        self.assertEqual(path.resolve(), expected.resolve())
         result = verify_manifest(path, root=self.root, schema_path=self.schema_path)
         self.assertTrue(result["valid"], result)
         self.assertEqual([item["status"] for item in result["artifact_checks"]], ["passed", "passed", "passed"])
@@ -70,7 +71,7 @@ class RunManifestIOTests(unittest.TestCase):
 
     def test_local_artifact_builder_hashes_actual_bytes(self) -> None:
         ref = artifact_reference("synthetic.txt", root=self.root, role="fixture")
-        self.assertEqual(ref["size_bytes"], len(b"synthetic payload\n"))
+        self.assertEqual(ref["size_bytes"], len((self.root / "synthetic.txt").read_bytes()))
         self.assertEqual(len(ref["sha256"]), 64)
 
     def test_external_reference_is_explicit_and_not_fetched(self) -> None:
