@@ -78,7 +78,7 @@ def find_cycles(m: int):
 def main() -> None:
     for m in range(1, 13):
         tested, found = find_cycles(m)
-        print(f"m={m}: tested {tested} compositions, found {found}")
+        print(f"m={m}: נבדקו {tested} הרכבים, נמצאו {found}")
 
 
 if __name__ == "__main__":
