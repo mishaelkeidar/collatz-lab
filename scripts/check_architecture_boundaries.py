@@ -58,7 +58,7 @@ def scan_repository(root: Path = ROOT, policy: dict | None = None) -> list[str]:
         for path in sorted(layer_root.rglob("*.py")):
             if "__pycache__" in path.parts or path.name.startswith("test_"):
                 continue
-            problems.extend(inspect_file(path.relative_to(root), layer, policy))
+            problems.extend(inspect_file(path, layer, policy))
     return problems
 
 
