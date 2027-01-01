@@ -129,6 +129,18 @@ class RunExperimentTests(unittest.TestCase):
         manifest = json.loads((self.root / result["manifest_path"]).read_text(encoding="utf-8"))
         self.assertEqual(manifest["validation"][0]["status"], "failed")
 
+    def test_runner_cli_supports_direct_script_invocation(self) -> None:
+        script = Path(__file__).resolve().parents[1] / "scripts" / "run_experiment.py"
+        result = subprocess.run(
+            [sys.executable, str(script), "--help"],
+            cwd=script.parents[1],
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+        self.assertIn("--experiment-id", result.stdout)
+        self.assertIn("--output", result.stdout)
+
     def test_runner_refuses_to_overwrite_a_preexisting_declared_output(self) -> None:
         existing = self.root / "data" / "historic.json"
         existing.write_text('{"historic":true}\\n', encoding="utf-8")
