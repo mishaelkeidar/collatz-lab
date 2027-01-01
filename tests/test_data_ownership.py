@@ -42,7 +42,7 @@ class DataOwnershipRegisterTests(unittest.TestCase):
                 self.assertIn(f"`{path}`", rows)
 
     def test_register_preserves_proof_and_execution_separation(self) -> None:
-        self.assertIn("does not establish a proof", self.register)
+        self.assertIn("does not by itself establish a mathematical proof", self.register)
         self.assertIn("not a Lean certificate", self.register)
         self.assertIn("schema validation alone does not run an experiment", self.register)
 
