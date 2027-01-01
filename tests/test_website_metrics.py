@@ -49,7 +49,7 @@ class WebsiteMetricsGeneratorTests(unittest.TestCase):
         script = (ROOT / "website/dashboard.js").read_text(encoding="utf-8")
         for element_id in ["summary", "perf-rows", "warning-chart", "warning-data", "live-meta", "live-refresh", "runs", "provenance"]:
             self.assertIn(f'id="{element_id}"', html)
-        for required in ["setInterval(loadLiveRuns, LIVE_REFRESH_MS)", "aria-label", "Refresh now"]:
+        for required in ["window.setInterval(", "LIVE_REFRESH_MS", "document.visibilityState === \"visible\"", "visibilitychange", "aria-label", "Refresh now"]:
             self.assertIn(required, script + html)
 
 
