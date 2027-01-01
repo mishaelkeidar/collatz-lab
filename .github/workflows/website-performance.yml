@@ -7,6 +7,9 @@ on:
       - ".github/workflows/website-performance.yml"
       - ".lighthouserc.mobile.json"
       - ".lighthouserc.desktop.json"
+      - "scripts/performance/check_lighthouse_regressions.py"
+      - "tests/test_lighthouse_regressions.py"
+      - "data/website_performance_baseline.json"
   workflow_run:
     workflows: ["Deploy website"]
     types: [completed]
@@ -47,7 +50,15 @@ jobs:
       - name: Collect Lighthouse reports (3 runs per page)
         run: npx --yes @lhci/cli@0.14.0 autorun --config=${{ matrix.config }}
 
-      - name: Upload Lighthouse HTML and JSON reports
+      - name: Analyze performance budgets and regressions
+        run: |
+          python3 scripts/performance/check_lighthouse_regressions.py \
+            --reports-dir "${{ matrix.report }}" \
+            --device "${{ matrix.device }}" \
+            --baseline data/website_performance_baseline.json \
+            --output "${{ matrix.report }}/regression-summary.json"
+
+      - name: Upload Lighthouse reports and regression analysis
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
