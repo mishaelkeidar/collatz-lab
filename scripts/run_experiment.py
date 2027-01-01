@@ -89,11 +89,28 @@ def _repository_directory(root: Path, cwd: str) -> tuple[Path, str]:
         raise ManifestError("cwd is not a directory")
     return candidate, relative or "."
 
+def _declared_output_path(root: Path, value: str) -> str:
+    pure = PurePosixPath(value)
+    if (not value or "\\\\" in value or pure.is_absolute()
+            or any(part in ("", ".", "..") for part in pure.parts)
+            or (pure.parts and pure.parts[0].endswith(":"))):
+        raise ManifestError(f"output path must be a safe repository-relative path: {value!r}")
+    candidate = root / Path(*pure.parts)
+    try:
+        candidate.parent.resolve(strict=False).relative_to(root)
+    except ValueError as exc:
+        raise ManifestError(f"output parent escapes repository root: {value!r}") from exc
+    if candidate.exists() or candidate.is_symlink():
+        raise ManifestError(f"refusing to overwrite pre-existing output: {value!r}")
+    return pure.as_posix()
+
+
 def run_experiment(
     *,
     experiment_id: str,
     argv: Sequence[str],
     input_paths: Sequence[str],
+    output_paths: Sequence[str] = (),
     root: Path = ROOT,
     cwd: str = ".",
     parameters: dict[str, Any] | None = None,
@@ -158,6 +175,9 @@ def run_experiment(
                 raise ManifestError(f"{label} must be a canonical UUID v4")
 
     command_cwd, command_cwd_relative = _repository_directory(root, cwd)
+    declared_outputs = [_declared_output_path(root, path) for path in output_paths]
+    if len(set(declared_outputs)) != len(declared_outputs):
+        raise ManifestError("output paths must be unique")
     git = _git_snapshot(root)
     input_references = [
         artifact_reference(path, root=root, role="experiment_input")
@@ -206,6 +226,24 @@ def run_experiment(
         artifact_reference(stderr_path, root=root, role="standard_error",
                            media_type="text/plain; charset=utf-8"),
     ]
+    output_validation: list[dict[str, str]] = []
+    for relative_path in declared_outputs:
+        try:
+            output_references.append(
+                artifact_reference(relative_path, root=root, role="experiment_output")
+            )
+        except (OSError, ManifestError) as exc:
+            output_validation.append({
+                "kind": "structural",
+                "status": "failed",
+                "details": f"declared output missing or unsafe: {relative_path}: {exc}",
+            })
+    if declared_outputs and not output_validation:
+        output_validation.append({
+            "kind": "structural",
+            "status": "passed",
+            "details": "Every declared output exists and was hashed after execution.",
+        })
 
     manifest: dict[str, Any] = {
         "schema_version": "1.1.0",
@@ -230,6 +268,8 @@ def run_experiment(
         "outputs": output_references,
         "limitations": list(limitations) if limitations is not None else list(DEFAULT_LIMITATIONS),
     }
+    if output_validation:
+        manifest["validation"] = output_validation
     if seed is not None:
         manifest["seed"] = seed
     if rng_algorithm is not None:
@@ -255,6 +295,9 @@ def run_experiment(
         "execution_status": execution_status,
         "exit_code": exit_code,
         "launch_error": launch_error,
+        "output_validation_passed": not any(
+            item["status"] == "failed" for item in output_validation
+        ),
         "verification": verification,
     }
 
@@ -275,6 +318,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--experiment-id", required=True)
     parser.add_argument("--input", action="append", required=True,
                         help="repository-relative source/input file; repeat as needed")
+    parser.add_argument("--output", action="append", default=[],
+                        help="new repository-relative output file to hash after execution; repeat as needed")
     parser.add_argument("--cwd", default=".", help="repository-relative working directory")
     parser.add_argument("--run-kind", default="experiment",
                         choices=("experiment", "search", "verification", "formal_build", "benchmark"))
@@ -312,6 +357,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             experiment_id=args.experiment_id,
             argv=command,
             input_paths=args.input,
+            output_paths=args.output,
             cwd=args.cwd,
             parameters=parameters,
             run_kind=args.run_kind,
@@ -330,7 +376,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 2
 
     print(json.dumps(result, indent=2))
-    if not result["verification"]["valid"]:
+    if not result["verification"]["valid"] or not result["output_validation_passed"]:
         return 1
     if result["exit_code"] is None:
         return 1
