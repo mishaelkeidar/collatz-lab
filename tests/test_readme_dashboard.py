@@ -1,4 +1,5 @@
 import unittest
+import xml.etree.ElementTree as ET
 
 from scripts.build_readme_dashboard import build_svg, number, run_state
 
@@ -28,6 +29,7 @@ class ReadmeDashboardTests(unittest.TestCase):
         self.assertIn("snapshot current", svg)
         self.assertIn("abcdef123456", svg)
         self.assertIn("Operational data only", svg)
+        self.assertEqual(ET.fromstring(svg).tag, "{http://www.w3.org/2000/svg}svg")
 
     def test_missing_live_data_is_explicit(self):
         svg = build_svg({}, {}, {"research": {}}, "2027-01-01 10:03 UTC", "mishaelkeidar/collatz-lab")
