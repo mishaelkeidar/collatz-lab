@@ -43,7 +43,7 @@ def steps_and_peak(n: int) -> tuple[int, int]:
 
 def parse_checkpoint(text: str):
     """Parse the historical five-integer record or a validated v2 record."""
-    if text.startswith("COLLATZ_CHECKPOINT 2\\n"):
+    if text.startswith("COLLATZ_CHECKPOINT 2\n"):
         lines = text.splitlines(keepends=True)
         expected_keys = (
             "limit", "next_start", "best_start", "best_steps",
