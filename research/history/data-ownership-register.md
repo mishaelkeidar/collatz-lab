@@ -131,12 +131,12 @@ The later cleanup commit `53dda3b8b45b537899adbb60cc31c2fc7f9b1c9d` removed the 
 
 - The tracked certificate first appears in commit `d39590a1933e752eeadea9b6d2603a9e5ad9091a` (“Night session: K=q at 93 exhausted …”), dated 2026-12-31.
 - Its paired report identifies `experiments/track-a/trackA_kq93_2026-12-30_night.py --main 60000000` and records the source-script SHA-256 in the JSON certificate.
-- This gives a concrete introduction commit and an internal script-content digest. It does **not** independently establish that the script was run from that exact Git commit, nor does it convert the computed conditional result into a Lean proof. Preserve the certificate's explicit no-Lean-certificate status.
+- This gives a concrete introduction commit and an internal script-content digest. It does not independently establish that the script was run from that exact Git commit, nor does it convert the computed conditional result into a Lean proof. Preserve the certificate's explicit no-Lean-certificate status.
 
 ### Cache: Git and dynamic execution boundary
 
 - `.gitignore` excludes all `*.npz` and `*.npy` files. The cache therefore has no tracked Git blob or path history from which to recover its producing run, hash, or creation revision.
-- The cache builder `trackB_2026-12-29_midday.py` dynamically executes `trackB_2026-12-29_extra7.py` using `exec(compile(...), ns)`, then serializes selected arrays to the root-relative NPZ file. This makes `extra7.py` a code-level input dependency in addition to the four-script cache read/write contract already mapped above.
+- The cache builder `experiments/track-b/trackB_2026-12-29_midday.py` dynamically executes `experiments/track-b/trackB_2026-12-29_extra7.py` using `exec(compile(...), ns)`, then serializes selected arrays to the root-relative NPZ file. This makes `extra7.py` a code-level input dependency in addition to the four-script cache read/write contract already mapped above.
 - `midday2.py` and `extra11.py` explicitly require the builder to run first; `1400.py` loads the same cache. The latter does not have the same explicit prerequisite assertion, but it still has the runtime file dependency.
 - The focused search found no additional tracked source references to this exact cache name beyond those mapped in the register and reproducibility inventory. This is not proof against dynamically constructed names, untracked local consumers, or external notebooks.
 
