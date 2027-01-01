@@ -44,14 +44,16 @@ function setMode(v){S.view=v==="2d"?"2d":"3d";const use3=S.view==="3d"&&!!S.gl;c
 function resize(){S.dpr=Math.min(2,window.devicePixelRatio||1);redraw();}
 function resetCamera(){S.yaw=.62;S.pitch=.34;S.distance=3.5;redraw();}
 function nearest(x,y){const m=mvp(),r=canvas.getBoundingClientRect();let best=-1,dist=Infinity;S.points.forEach(p=>{const q=project(p,m);if(!q)return;const d=Math.hypot(q.x-(x-r.left),q.y-(y-r.top));if(d<dist){dist=d;best=p.index;}});return dist<30?best:-1;}
-const hasWebGL=init();if(!hasWebGL){mode.value="2d";mode.querySelector('option[value="3d"]').disabled=true;}
-mode.addEventListener("change",()=>setMode(mode.value));slider.addEventListener("input",()=>select(slider.value,true));reset.addEventListener("click",resetCamera);
+let hasWebGL=false,initialized=false;
+function initialize(){if(initialized)return;initialized=true;hasWebGL=init();if(!hasWebGL){mode.value="2d";mode.querySelector('option[value="3d"]').disabled=true;}else if(mode.value!=="2d"){mode.value="3d";}setMode(mode.value);resize();}
+mode.addEventListener("change",()=>{if(mode.value==="3d"&&!initialized)initialize();setMode(mode.value);});slider.addEventListener("input",()=>select(slider.value,true));reset.addEventListener("click",resetCamera);
 canvas.addEventListener("pointerdown",e=>{S.drag=true;S.moved=false;S.x=e.clientX;S.y=e.clientY;canvas.setPointerCapture(e.pointerId);});
 canvas.addEventListener("pointermove",e=>{if(!S.drag)return;const dx=e.clientX-S.x,dy=e.clientY-S.y;if(Math.abs(dx)+Math.abs(dy)>2)S.moved=true;if(S.moved){S.yaw+=dx*.008;S.pitch=Math.max(-1.35,Math.min(1.35,S.pitch+dy*.006));redraw();}S.x=e.clientX;S.y=e.clientY;});
 canvas.addEventListener("pointerup",e=>{S.drag=false;if(!S.moved){const i=nearest(e.clientX,e.clientY);if(i>=0)select(i,true);}});canvas.addEventListener("pointercancel",()=>S.drag=false);canvas.addEventListener("lostpointercapture",()=>S.drag=false);
 canvas.addEventListener("wheel",e=>{e.preventDefault();S.distance=Math.max(1.8,Math.min(8,S.distance*(e.deltaY<0?.92:1.08)));redraw();},{passive:false});
 canvas.addEventListener("keydown",e=>{if(e.key==="ArrowLeft"||e.key==="ArrowRight"){S.yaw+=(e.key==="ArrowLeft"?-1:1)*.12;e.preventDefault();redraw();}else if(e.key==="ArrowUp"||e.key==="ArrowDown"){S.pitch=Math.max(-1.35,Math.min(1.35,S.pitch+(e.key==="ArrowUp"?1:-1)*.1));e.preventDefault();redraw();}else if(e.key==="+"||e.key==="="||e.key==="-"){S.distance=Math.max(1.8,Math.min(8,S.distance*(e.key==="-"?1.1:.9)));e.preventDefault();redraw();}else if(e.key==="Home"){resetCamera();e.preventDefault();}else if(e.key==="PageDown"||e.key==="PageUp"){select(S.selected+(e.key==="PageDown"?1:-1),true);e.preventDefault();}});
 if(window.ResizeObserver){new ResizeObserver(resize).observe(canvas.parentElement);new ResizeObserver(resize).observe(fallback.parentElement);}else window.addEventListener("resize",resize);
-mode.value=hasWebGL?"3d":"2d";setMode(mode.value);resize();
+mode.value="2d";setMode("2d");resize();
+if("IntersectionObserver" in window){const observer=new IntersectionObserver(entries=>{if(entries.some(entry=>entry.isIntersecting)){initialize();observer.disconnect();}},{rootMargin:"300px 0px"});observer.observe(canvas.parentElement);}else{initialize();}
 window.CollatzSpatial={setTrajectory(values,onSelect){S.values=Array.isArray(values)?values.slice():[];S.points=build(S.values);S.callback=typeof onSelect==="function"?onSelect:null;slider.max=String(Math.max(0,S.values.length-1));slider.disabled=!S.values.length;select(0,false);say(S.values.length+" exact trajectory values loaded. Coordinates are for display, not a mathematical embedding.");},setProgress(i){if(S.values.length)select(i,false);}};
 })();
