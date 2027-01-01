@@ -1,6 +1,6 @@
 # Run provenance contract design
 
-**Status:** Phase 1 schema, Phase 2 writer/verifier, and one Phase 3 deterministic pilot are implemented. A reusable opt-in experiment runner has been added with synthetic tests; CI validation is pending. Broad experiment adoption remains inactive.
+**Status:** Phase 1 schema, Phase 2 writer/verifier, and the Phase 3 deterministic pilot plus reusable opt-in runner are implemented. CI passed on Ubuntu 24.04, Windows 2025, and macOS 15; repository gates, Lean validation, and the required-lanes gate all passed. Broad experiment adoption remains inactive.
 **Compatibility:** preserves the existing `run-manifest.schema.json` v1.0.0 and all historical result files.
 
 ## 1. Objective
@@ -69,7 +69,7 @@ A manifest is a provenance record, not a claim that a computation is correct, re
 
 **Phase 2 — writer/verifier:** completed. Added the opt-in low-level writer/verifier and synthetic-only tests.
 
-**Phase 3 — deterministic pilot and reusable wrapper:** the `residue_descent.py` pilot completed successfully on GitHub Actions with a retained RunManifest and output. The generic opt-in runner is implemented and has synthetic tests; CI validation is pending. The experiment itself remains unchanged.
+**Phase 3 — deterministic pilot and reusable wrapper:** the `residue_descent.py` pilot completed successfully on GitHub Actions with a retained RunManifest and output. The generic opt-in runner is implemented with synthetic tests for clean/dirty worktrees, successful and failed commands, launch failures, declared outputs, overwrite protection, path safety, and direct CLI invocation. CI run `53113308111` passed on Ubuntu 24.04, Windows 2025, and macOS 15; repository gates, Lean build/theorem validation, and the required-lanes gate all passed. The experiment itself remains unchanged.
 
 **Phase 4 — opt-in expansion:** not started. Select additional experiments one at a time after reviewing their inputs, outputs, dependencies, randomness, cache behavior, and runtime. Do not force a common runner onto heterogeneous experiment families.
 
