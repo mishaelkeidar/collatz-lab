@@ -108,5 +108,36 @@ class RunExperimentTests(unittest.TestCase):
         self.assertFalse((self.root / "data/runs").exists())
 
 
+    def test_declared_new_output_is_hashed_and_structurally_validated(self) -> None:
+        result = self._run([
+            sys.executable, "-c",
+            "from pathlib import Path; Path('data/generated.json').write_text('{\\\"ok\\\":true}\\n', encoding='utf-8')",
+        ], output_paths=["data/generated.json"])
+        self.assertTrue(result["output_validation_passed"])
+        self.assertTrue(result["verification"]["valid"], result["verification"])
+        manifest = json.loads((self.root / result["manifest_path"]).read_text(encoding="utf-8"))
+        self.assertTrue(any(item.get("path") == "data/generated.json" for item in manifest["outputs"]))
+        self.assertEqual(manifest["validation"][0]["status"], "passed")
+
+    def test_missing_declared_output_fails_validation_without_losing_run_record(self) -> None:
+        result = self._run([sys.executable, "-c", "print('command completed')"],
+                           output_paths=["data/expected-but-missing.json"])
+        self.assertEqual(result["execution_status"], "completed")
+        self.assertEqual(result["exit_code"], 0)
+        self.assertFalse(result["output_validation_passed"])
+        self.assertTrue(result["verification"]["valid"], result["verification"])
+        manifest = json.loads((self.root / result["manifest_path"]).read_text(encoding="utf-8"))
+        self.assertEqual(manifest["validation"][0]["status"], "failed")
+
+    def test_runner_refuses_to_overwrite_a_preexisting_declared_output(self) -> None:
+        existing = self.root / "data" / "historic.json"
+        existing.write_text('{"historic":true}\\n', encoding="utf-8")
+        with self.assertRaises(ValueError):
+            self._run([sys.executable, "-c", "raise SystemExit('must not run')"],
+                      output_paths=["data/historic.json"])
+        self.assertEqual(existing.read_text(encoding="utf-8"), '{"historic":true}\\n')
+        self.assertFalse((self.root / "data/runs").exists())
+
+
 if __name__ == "__main__":
     unittest.main()
