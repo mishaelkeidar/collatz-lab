@@ -1,0 +1,124 @@
+{
+  "code_revision": "aa1dc334c0602751c0e192b98fa15873313b4c66",
+  "command": {
+    "argv": [
+      "python3",
+      "experiments/synthesis_trackC_check_2026-12-30.py"
+    ],
+    "cwd": "."
+  },
+  "environment": {
+    "architecture": "x86_64",
+    "dependencies": {},
+    "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+    "runtime": "3.12.16"
+  },
+  "evidence_class": "reproducible_computation",
+  "execution_status": "completed",
+  "exit_code": 0,
+  "experiment_id": "synthesis_trackC_check_2026-12-30",
+  "finished_at": "2027-01-01T08:40:22.310228Z",
+  "inputs": [
+    {
+      "path": "experiments/synthesis_trackC_check_2026-12-30.py",
+      "role": "experiment_input",
+      "sha256": "21f4af3079d9dacc29256c267a8e49dfa0282e68b57b2ad482b1ed4a1b6119a2",
+      "size_bytes": 8601
+    }
+  ],
+  "limitations": [
+    "Finite computational and numerical checks only; this run does not prove the Collatz conjecture.",
+    "The constructed growth segment is finite and is not an escaping orbit.",
+    "Successful execution and checksums do not establish a general theorem or proof."
+  ],
+  "outputs": [
+    {
+      "media_type": "text/plain; charset=utf-8",
+      "path": "data/runs/a0a9f9f0-3da9-4914-86a1-c6d5f9df3340/stdout.txt",
+      "role": "standard_output",
+      "sha256": "5ff9ee2e27a84b6441bb8408dc812040fcbb75d1a503a781f23278080bae074a",
+      "size_bytes": 2758
+    },
+    {
+      "media_type": "text/plain; charset=utf-8",
+      "path": "data/runs/a0a9f9f0-3da9-4914-86a1-c6d5f9df3340/stderr.txt",
+      "role": "standard_error",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size_bytes": 0
+    }
+  ],
+  "parameters": {
+    "control_scan_odd_x_upper_bound_exclusive": 20000,
+    "cycle_periods": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "growth_exponent_word": [
+      1,
+      1,
+      2,
+      1,
+      1,
+      2,
+      1,
+      1,
+      2,
+      1,
+      1,
+      2,
+      1,
+      1,
+      2,
+      1,
+      1,
+      2,
+      1,
+      1,
+      2,
+      1,
+      1,
+      2,
+      1,
+      1,
+      2,
+      1,
+      1,
+      2,
+      1,
+      1,
+      2,
+      1,
+      1,
+      2
+    ],
+    "merge_scan_odd_x_upper_bound_exclusive": 200000,
+    "randomness": false,
+    "uncovered_residue_k_values": [
+      4,
+      6,
+      8,
+      10,
+      12,
+      14,
+      16,
+      18
+    ]
+  },
+  "run_id": "a0a9f9f0-3da9-4914-86a1-c6d5f9df3340",
+  "run_kind": "experiment",
+  "schema_version": "1.1.0",
+  "started_at": "2027-01-01T08:40:21.992530Z",
+  "working_tree": {
+    "clean": true
+  }
+}
