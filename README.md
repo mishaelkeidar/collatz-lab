@@ -1,231 +1,318 @@
-![Collatz Lab banner](assets/collatz-lab-banner.svg)
+![Collatz Lab — Computational Mathematics](assets/collatz-lab-banner.svg)
 
 <div align="center">
 
-# 🧪 Collatz Lab
+# COLLATZ LAB
 
-### Explore the dynamics. Inspect the evidence. Verify the mathematics.
+### A research workspace for one of mathematics' simplest unsolved problems.
 
-**An interactive research environment for the Collatz conjecture — combining computational experiments, reproducible engineering, and Lean 4 formalization.**
+**Explore trajectories · inspect evidence · formalize statements · reproduce experiments**
 
-[![Open the interactive lab](https://img.shields.io/badge/🚀_OPEN-INTERACTIVE_LAB-00C7B7?style=for-the-badge)](https://mishaelkeidar.github.io/collatz-lab/)
-[![CI](https://github.com/mishaelkeidar/collatz-lab/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/mishaelkeidar/collatz-lab/actions/workflows/ci.yml)
-[![Pages](https://github.com/mishaelkeidar/collatz-lab/actions/workflows/pages.yml/badge.svg?branch=main)](https://github.com/mishaelkeidar/collatz-lab/actions/workflows/pages.yml)
+<a href="https://mishaelkeidar.github.io/collatz-lab/"><img src="https://img.shields.io/badge/OPEN-INTERACTIVE_LAB-12D6C5?style=for-the-badge&logo=googleearth&logoColor=white" alt="Open interactive lab"></a>
+<a href="https://github.com/mishaelkeidar/collatz-lab/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/mishaelkeidar/collatz-lab/ci.yml?branch=main&label=CI&style=for-the-badge&logo=githubactions&logoColor=white" alt="CI status"></a>
+<a href="https://github.com/mishaelkeidar/collatz-lab/actions/workflows/pages.yml"><img src="https://img.shields.io/github/actions/workflow/status/mishaelkeidar/collatz-lab/pages.yml?branch=main&label=WEBSITE&style=for-the-badge&logo=githubpages&logoColor=white" alt="Website deployment status"></a>
 
-[![Stars](https://img.shields.io/github/stars/mishaelkeidar/collatz-lab?style=flat-square&logo=github&label=stars)](https://github.com/mishaelkeidar/collatz-lab/stargazers)
-[![Forks](https://img.shields.io/github/forks/mishaelkeidar/collatz-lab?style=flat-square&logo=github&label=forks)](https://github.com/mishaelkeidar/collatz-lab/network/members)
-[![Open issues](https://img.shields.io/github/issues/mishaelkeidar/collatz-lab?style=flat-square&logo=github&label=open%20issues)](https://github.com/mishaelkeidar/collatz-lab/issues)
-[![Last commit](https://img.shields.io/github/last-commit/mishaelkeidar/collatz-lab?style=flat-square&logo=git&label=updated)](https://github.com/mishaelkeidar/collatz-lab/commits/main)
-[![Lean 4](https://img.shields.io/badge/Lean-4-7F52FF?style=flat-square&logo=lean)](https://lean-lang.org/)
-[![Mathlib](https://img.shields.io/badge/Mathlib-v4.37.1-2563EB?style=flat-square)](https://github.com/leanprover-community/mathlib4)
+<img src="https://img.shields.io/github/stars/mishaelkeidar/collatz-lab?style=flat-square&logo=github&label=stars" alt="GitHub stars">
+<img src="https://img.shields.io/github/forks/mishaelkeidar/collatz-lab?style=flat-square&logo=github&label=forks" alt="GitHub forks">
+<img src="https://img.shields.io/github/issues/mishaelkeidar/collatz-lab?style=flat-square&logo=github&label=open%20issues" alt="Open issues">
+<img src="https://img.shields.io/github/last-commit/mishaelkeidar/collatz-lab?style=flat-square&logo=git&label=last%20update" alt="Last commit">
+<img src="https://img.shields.io/badge/Lean-4-7F52FF?style=flat-square" alt="Lean 4">
+<img src="https://img.shields.io/badge/Mathlib-v4.37.1-2563EB?style=flat-square" alt="Mathlib">
+
+<sub>Live repository and workflow indicators · refreshed by their providers · not mathematical evidence</sub>
 
 </div>
 
-> [!IMPORTANT]
-> **Research integrity notice:** This project does **not** contain a proof of the Collatz conjecture. No divergent trajectory has been ruled out, and novelty has not been established through a complete literature review. Every result must be read with its stated assumptions and evidence class.
+> [!CAUTION]
+> **The Collatz conjecture remains open. This repository does not claim to prove it.**
+> No divergent positive trajectory has been ruled out, and no novelty claim is made. Research statements below retain their assumptions, evidence class, and limitations. Read the [canonical research ledger](STATUS.md) before quoting any result.
 
 ---
 
-## ✨ Enter the lab
+## The idea in 20 seconds
+
+Take any positive integer. If it is even, divide it by two. If it is odd, multiply it by three and add one. Repeat.
+
+\[
+T(n)=
+\begin{cases}
+n/2 & n\equiv 0\pmod 2,\\
+3n+1 & n\equiv 1\pmod 2.
+\end{cases}
+\]
+
+The conjecture says every positive starting value eventually reaches 1.
+
+<div align="center">
+
+| **Explore** | **Investigate** | **Verify** |
+|:---:|:---:|:---:|
+| Interactive trajectories and visual patterns | Reproducible computation and research tracks | Lean 4 statements and explicit assumptions |
+| [Open the lab ↗](https://mishaelkeidar.github.io/collatz-lab/) | [Browse experiments ↗](experiments/) | [Inspect formalization ↗](collatz-lean/) |
+
+</div>
+
+## Inside the lab
 
 <table>
 <tr>
 <td width="50%" valign="top">
 
-### 🎛️ Interactive explorer
+### <sub>01 / EXPLORE</sub><br>Interactive explorer
 
-Explore trajectories with a browser-based calculator, inspect the visual graph, and navigate the research claim ledger.
+- Calculate trajectories for user-selected integers.
+- Inspect sequence values, peaks, and stopping behaviour.
+- Compare finite examples with visual charts.
+- Explore the spatial view with a 2D fallback.
 
-**[Launch Collatz Lab →](https://mishaelkeidar.github.io/collatz-lab/)**
+**[Launch the interactive website →](https://mishaelkeidar.github.io/collatz-lab/)**
 
 </td>
 <td width="50%" valign="top">
 
-### 📚 Research record
+### <sub>02 / RESEARCH</sub><br>Evidence & claims
 
-Read the canonical status, mathematical assumptions, references, reproducibility notes, and open research queue.
+- Follow the claim ledger and its evidence classes.
+- Read assumptions and dependencies beside each result.
+- Trace claims to reports, code, and formal artifacts.
+- Separate proved, computed, conditional, and heuristic work.
 
-**[Open STATUS.md →](STATUS.md)**
+**[Read research status →](STATUS.md)**
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+### <sub>03 / COMPUTE</sub><br>Reproducible experiments
+
+- Python and native search tools.
+- Explicit inputs, outputs, and checkpoint handling.
+- Regression tests and repository integrity checks.
+- Bounded results with documented scope.
+
+**[Browse experiment code →](experiments/)**
+
+</td>
+<td width="50%" valign="top">
+
+### <sub>04 / FORMALIZE</sub><br>Lean 4 verification
+
+- Machine-checked propositions and compositions.
+- Explicit theorem interfaces and cited assumptions.
+- Build and proof-integrity checks in CI.
+- Formal verification kept distinct from paper arguments.
+
+**[Explore the Lean project →](collatz-lean/)**
 
 </td>
 </tr>
 </table>
 
-The website is an interface to the documented research — not evidence for the conjecture. Its calculator runs bounded examples locally in the visitor's browser; it does not access research checkpoints or launch repository searches.
+## One trajectory, many scales
 
-## 📡 Repository pulse
+A finite example is useful for exploration, but it is not a universal proof. Below is the beginning of the trajectory from 27.
 
-The badges above read live repository metadata and workflow status from GitHub (subject to the badge provider's cache). They describe **software activity**, not mathematical progress.
+<div align="center">
 
-| Signal | What it means | Source |
-|---|---|---|
-| CI | Current status of the main-branch engineering workflow | [CI runs](https://github.com/mishaelkeidar/collatz-lab/actions/workflows/ci.yml) |
-| Website deployment | Status of the GitHub Pages deployment workflow | [Deploy runs](https://github.com/mishaelkeidar/collatz-lab/actions/workflows/pages.yml) |
-| Stars / forks / issues | Public repository activity | [Repository](https://github.com/mishaelkeidar/collatz-lab) |
-| Last commit | Most recent commit timestamp on main | [Commit history](https://github.com/mishaelkeidar/collatz-lab/commits/main) |
+| Step | Value | Step | Value | Step | Value | Step | Value |
+|:---:|---:|:---:|---:|:---:|---:|:---:|---:|
+| 0 | 27 | 5 | 31 | 10 | 214 | 15 | 242 |
+| 1 | 82 | 6 | 94 | 11 | 107 | 16 | 121 |
+| 2 | 41 | 7 | 47 | 12 | 322 | 17 | 364 |
+| 3 | 124 | 8 | 142 | 13 | 161 | 18 | 182 |
+| 4 | 62 | 9 | 71 | 14 | 484 | 19 | 91 |
+|  |  |  |  |  |  | 20 | 274 |
 
-## 🧭 How the lab fits together
+</div>
 
-The project connects three complementary forms of work. Each has a different job; none substitutes for the others.
+For a calculator, sequence controls, and a zoomable chart, use the [interactive explorer](https://mishaelkeidar.github.io/collatz-lab/).
 
-```mermaid
+## How the research is organized
+
+The project keeps three kinds of work connected, but deliberately does not treat them as interchangeable.
+
+~~~mermaid
 flowchart TB
-    Q(["Collatz conjecture"])
-    Q --> M["Mathematical questions"]
-    M --> E["Computational experiments"]
-    M --> P["Paper-level arguments"]
-    M --> L["Lean 4 formalization"]
-    E --> R["Reproducible outputs"]
-    P --> H["Explicit hypotheses & cited inputs"]
-    L --> V["Machine-checked statements"]
-    R --> C["Evidence and claim ledger"]
-    H --> C
-    V --> C
-    C --> S["STATUS.md · canonical research status"]
-    S --> W["Interactive explorer"]
-    style Q fill:#172554,stroke:#60a5fa,color:#fff
-    style E fill:#064e3b,stroke:#34d399,color:#fff
-    style P fill:#713f12,stroke:#fbbf24,color:#fff
-    style L fill:#4c1d95,stroke:#c4b5fd,color:#fff
-    style C fill:#164e63,stroke:#67e8f9,color:#fff
-    style S fill:#312e81,stroke:#a5b4fc,color:#fff
-    style W fill:#134e4a,stroke:#5eead4,color:#fff
-```
+    A(["Collatz questions"])
+    A --> B["Computational experiments"]
+    A --> C["Paper-level arguments"]
+    A --> D["Lean 4 formalization"]
+    B --> E["Reproducible outputs"]
+    C --> F["Explicit hypotheses & citations"]
+    D --> G["Machine-checked propositions"]
+    E --> H["Evidence & claim ledger"]
+    F --> H
+    G --> H
+    H --> I["STATUS.md · canonical research status"]
+    I --> J["Interactive research interface"]
+    classDef compute fill:#063d36,stroke:#2dd4bf,color:#ecfeff
+    classDef paper fill:#57320a,stroke:#fbbf24,color:#fffbeb
+    classDef lean fill:#35206b,stroke:#a78bfa,color:#f5f3ff
+    classDef record fill:#123b58,stroke:#38bdf8,color:#e0f2fe
+    class B,E compute
+    class C,F paper
+    class D,G lean
+    class H,I,J record
+~~~
 
-### 📈 A trajectory, step by step
+### Evidence has levels
 
-A concrete example of the standard Collatz map, starting at `n = 27`. The chart shows only this finite trajectory; it is an illustration, not evidence of a general theorem.
-
-```mermaid
-xychart-beta
-    title "Collatz trajectory · n = 27 · first 20 steps"
-    x-axis "Step" [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
-    y-axis "Value" 0 --> 10000
-    line [27, 82, 41, 124, 62, 31, 94, 47, 142, 71, 214, 107, 322, 161, 484, 242, 121, 364, 182, 91, 274]
-```
-
-For an interactive calculator and zoomable trajectory graph, [open the lab](https://mishaelkeidar.github.io/collatz-lab/).
-
-### 🔬 Evidence is not all the same
-
-| Evidence class | Interpretation |
-|---|---|
-| 🟣 Lean-verified | The stated formal proposition is checked by Lean, subject to its explicit axioms and imported assumptions. |
-| 🔵 Paper proof | A mathematical argument is documented but is not necessarily formalized in Lean. |
-| 🟢 Finite computation | A program checked a specified finite range or dataset; this does not prove a universal statement. |
-| 🟠 Conditional | The conclusion depends on named external inputs or hypotheses. |
-| ⚪ Heuristic | Exploratory evidence only; not a proof. |
-
-## 📊 Research snapshot
-
-The following is a compact orientation only. **[STATUS.md](STATUS.md) is authoritative** and records the exact theorem statements, hypotheses, dependencies, and caveats.
-
-| Result | Current evidence | Essential qualification |
+| Label | What it means | What it does **not** mean |
 |---|---|---|
-| $m_{loc} \\geq 92$ for a non-trivial cycle | Lean-verified, conditional | Depends on cited verification and Simons–de Weger inputs. |
-| $m_{loc} \\geq 93$ for a non-trivial cycle | Lean-verified, conditional, plus one paper input | The remaining paper input is hTwin92; exact interfaces are documented in STATUS.md. |
-| $m_{loc} \\geq 94$ | Conditional; not Lean-verified | Depends on finite exhaustive computation, paper arguments, and cited inputs; novelty is not established. |
-| Selected structural and obstruction results | Mixed: paper proofs / Lean / computation | Each result has its own scope. Obstructing a proof method does not exclude divergent trajectories. |
-| Search through $10^{10}$ | Finite computation only | A finite search is not a proof of the conjecture. |
+| **Lean-verified** | The stated proposition is checked by Lean under its declared axioms and imports. | That every cited input is independently proved here, or that the conjecture is solved. |
+| **Paper proof** | A written mathematical argument is documented. | That it has been formalized or independently peer-reviewed. |
+| **Finite computation** | A specified finite domain or dataset was checked. | A statement about all positive integers. |
+| **Conditional** | The conclusion depends on named hypotheses or external inputs. | An unconditional theorem. |
+| **Heuristic** | Exploratory or fitted evidence. | A proof. |
 
-Here $m_{loc}$ is the number of terminating-run blocks in a cycle under this repository's accelerated-map convention. The Lean formalization of the location-level equivalence with the corresponding $m$-count is recorded in `MlocEquivalence.lean`.
+## Research snapshot
+
+The following is a navigation summary, **not a replacement for the detailed claim ledger**. Exact theorem names, hypotheses, evidence dependencies, and caveats are maintained in [STATUS.md](STATUS.md).
+
+<table>
+<tr>
+<th align="left">Research item</th>
+<th align="left">Recorded status</th>
+<th align="left">Important boundary</th>
+</tr>
+<tr>
+<td><strong>m_loc ≥ 92</strong></td>
+<td>Lean-verified + cited-conditional</td>
+<td>Depends on cited verification and Simons–de Weger inputs.</td>
+</tr>
+<tr>
+<td><strong>m_loc ≥ 93</strong></td>
+<td>Lean-verified + cited-conditional + one paper input</td>
+<td>Depends additionally on hTwin92; retain the exact interfaces and caveats in STATUS.md.</td>
+</tr>
+<tr>
+<td><strong>m_loc ≥ 94</strong></td>
+<td>Conditional; not Lean-verified</td>
+<td>Combines finite computation, paper arguments, and cited inputs; novelty is not established.</td>
+</tr>
+<tr>
+<td>Search through 10^10</td>
+<td>Finite computation</td>
+<td>Does not establish a universal result or rule out every divergent trajectory.</td>
+</tr>
+<tr>
+<td>Collatz conjecture</td>
+<td><strong>Open</strong></td>
+<td>No proof is claimed; the divergent-trajectory case remains unresolved.</td>
+</tr>
+</table>
 
 <details>
-<summary><strong>⚠️ Read the mathematical caveats before quoting a bound</strong></summary>
+<summary><strong>Important qualifications before citing any bound</strong></summary>
 
-- The $m_{loc} \\geq 94$ statement is **not** a Lean theorem.
+- The documented m_loc ≥ 94 statement is not a Lean theorem.
 - Conditional results inherit the assumptions and correctness obligations of their cited inputs.
-- Finite computations establish only the checked finite cases.
-- An obstruction to a proposed proof strategy is not a proof that a counterexample exists or cannot exist.
-- No headline bound in this README proves the Collatz conjecture.
-- Novelty claims are withheld while the literature review remains incomplete.
+- Finite computations establish only the finite cases actually checked.
+- An obstruction to a proof strategy does not rule out a divergent trajectory.
+- The literature review is incomplete; do not claim novelty.
+- The notation m_loc and its relationship to other cycle-count conventions must be read with the definitions and qualifications in the research record.
 
-See [STATUS.md](STATUS.md), [REFERENCES.md](REFERENCES.md), and the latest audit reports in [reports/](reports/).
+**Primary sources:** [STATUS.md](STATUS.md) · [REFERENCES.md](REFERENCES.md) · [research reports](reports/)
 
 </details>
 
-## ⚙️ Continuous integration at a glance
+## Engineering & continuous integration
 
-The CI system is designed to fail closed: required validation lanes must succeed, and skipped work is accepted only when the changed-path policy explicitly allows it.
+Every change is checked through a fail-closed workflow. The exact jobs selected can depend on the changed paths; required validation lanes must pass, and skipped work is accepted only when the repository policy permits it.
 
-```mermaid
-flowchart TD
-    A["Commit / pull request"] --> B["Classify changed paths"]
-    B --> C["Repository integrity gates"]
+~~~mermaid
+flowchart LR
+    A["Commit / pull request"] --> B["Change-scope detection"]
+    B --> C["Repository integrity"]
     B --> D["Python validation"]
-    B --> E["Lean build & theorem validation"]
-    C --> F["Required-check aggregator"]
+    B --> E["Lean build & theorem checks"]
+    C --> F{"Required checks"}
     D --> F
     E --> F
-    F --> G{"All required lanes passed?"}
-    G -->|Yes| H["lean-and-gates · PASS"]
-    G -->|No| I["Fail the workflow"]
-    style B fill:#1e3a8a,stroke:#93c5fd,color:#fff
-    style C fill:#164e63,stroke:#67e8f9,color:#fff
-    style D fill:#14532d,stroke:#86efac,color:#fff
-    style E fill:#4c1d95,stroke:#c4b5fd,color:#fff
-    style H fill:#065f46,stroke:#6ee7b7,color:#fff
-    style I fill:#7f1d1d,stroke:#fca5a5,color:#fff
-```
+    F -->|all pass| G["Ready to merge"]
+    F -->|any fail| H["Workflow fails"]
+    classDef pass fill:#064e3b,stroke:#34d399,color:#ecfdf5
+    classDef fail fill:#7f1d1d,stroke:#f87171,color:#fef2f2
+    class G pass
+    class H fail
+~~~
 
-- **Reproducible dependencies:** pinned Python runtime and hashed dependency lock.
-- **Parallel validation:** repository-integrity, Python, and Lean lanes with a fail-closed aggregator.
-- **Lean safeguards:** bounded build execution, diagnostics, proof-integrity checks, and performance-policy validation.
-- **Protected main:** changes flow through pull requests and required checks.
-
-See [CI workflow](.github/workflows/ci.yml), [Website architecture](docs/WEBSITE_PRODUCT_SPEC.md), and [Actions history](https://github.com/mishaelkeidar/collatz-lab/actions).
-
-## 🗺️ Repository map
-
-| Area | Purpose |
+| Engineering concern | How it is handled |
 |---|---|
-| [website/](website/) | Interactive explorer and evidence-ledger interface |
-| [STATUS.md](STATUS.md) | Canonical research claim ledger |
-| [SYSTEM.md](SYSTEM.md) | Research workflow, session structure, tracks, and integrity rules |
-| [REFERENCES.md](REFERENCES.md) | Sources for cited constants and external computational inputs |
-| [REPRODUCIBILITY.md](REPRODUCIBILITY.md) | Environment, dependencies, experiment inventory, seeds, and expected checks |
-| [proof_notes.md](proof_notes.md) | Chronological research notebook; newest entries first |
-| [next_session_queue.md](next_session_queue.md) | Open questions and proposed next investigations |
-| [reports/](reports/) | Research reports, audits, track notes, and literature triage |
-| [experiments/](experiments/) | Python experiments and verification scripts |
-| [src/](src/) | Core Python/C utilities and computational search code |
-| [collatz-lean/](collatz-lean/) | Lean 4 / Mathlib formalization |
-| [scripts/](scripts/) | Repository integrity, regression, and performance checks |
-| [data/](data/) | Computational outputs and search checkpoints — research state, not proof certificates |
+| Integrity | Architecture-boundary checks, repository invariants, regression tests |
+| Python | Multi-platform validation |
+| Formal methods | Lean build, theorem validation, proof-integrity checks |
+| Dependencies | Pinned runtime and dependency lock |
+| Delivery | GitHub Actions and GitHub Pages |
+| Research state | Data and checkpoints treated as research artifacts, not disposable build output |
 
-## 🚀 Reproduce locally
+**[CI workflow](.github/workflows/ci.yml) · [Pages workflow](.github/workflows/pages.yml) · [All Actions runs](https://github.com/mishaelkeidar/collatz-lab/actions)**
 
-Use the versions and pinned dependencies documented in [REPRODUCIBILITY.md](REPRODUCIBILITY.md) and [requirements.txt](requirements.txt).
+## Repository map
 
-```bash
-# Install pinned Python dependencies
+| Path | Role |
+|---|---|
+| [website/](website/) | Interactive explorer, dashboard, and evidence-ledger interface |
+| [core/](core/) | Core mathematical and computational modules |
+| [formal/](formal/) | Target architecture for formal research organization |
+| [runtime/](runtime/) | Execution, checkpoint, recovery, and verification boundaries |
+| [infrastructure/](infrastructure/) | CI, testing, security, and performance infrastructure |
+| [interfaces/](interfaces/) | User-facing interface organization |
+| [collatz-lean/](collatz-lean/) | Independent Lean 4 / Mathlib project root |
+| [experiments/](experiments/) | Historical and active computational experiments |
+| [research/](research/) | Claims, hypotheses, evidence, contracts, and research history |
+| [data/](data/) | Research data, outputs, and checkpoints |
+| [scripts/](scripts/) | Validation, integrity, and build utilities |
+| [tests/](tests/) | Automated regression and contract tests |
+| [STATUS.md](STATUS.md) | Canonical mathematical claim ledger |
+| [SYSTEM.md](SYSTEM.md) | Research workflow and integrity principles |
+| [REPRODUCIBILITY.md](REPRODUCIBILITY.md) | Environment, dependencies, commands, and expected checks |
+| [REFERENCES.md](REFERENCES.md) | Bibliography and cited computational inputs |
+| [next_session_queue.md](next_session_queue.md) | Open research questions and next investigations |
+
+## Run it locally
+
+Use the pinned versions and instructions in [REPRODUCIBILITY.md](REPRODUCIBILITY.md).
+
+~~~bash
+# Install Python dependencies
 python3 -m pip install -r requirements.txt
 
 # Build the Lean project
 cd collatz-lean
 lake build
-```
+~~~
 
-Individual experiments may have their own commands, runtime expectations, and output checks. Consult their report or REPRODUCIBILITY.md before running them. Do not run search experiments against the live checkpoint unless the command and output path are explicitly configured for a separate test copy.
+Individual experiments may have their own commands, runtime expectations, and output checks. Read the corresponding report before running them. Do not run search experiments against the live checkpoint unless the command and output path are explicitly configured for a separate test copy.
 
-For scripts that rely on Python assertions, do not use `python -O`.
+For scripts that rely on Python assertions, do not use python -O.
 
-## 🧱 Research principles
+## Research principles
 
-1. **No overclaiming.** State whether each result is Lean-verified, proved on paper, finitely computed, conditional, or heuristic.
-2. **Explicit dependencies.** Keep cited inputs and paper assumptions visible at theorem boundaries and in the claim ledger.
-3. **Reproducibility.** Record commands, versions, seeds, inputs, outputs, and expected checks.
-4. **Integrity first.** Preserve research data and checkpoints; distinguish test artifacts from canonical results.
-5. **Literature humility.** Do not claim novelty until the relevant literature has been checked and documented.
+<div align="center">
+
+| <sub>01</sub> | <sub>02</sub> | <sub>03</sub> | <sub>04</sub> |
+|:---:|:---:|:---:|:---:|
+| **Truth first** | **Traceability** | **Reproducibility** | **Preserve evidence** |
+| No overclaiming | Explicit assumptions | Repeatable workflows | Protect research state |
+
+</div>
+
+- State whether each result is formal, written, finite, conditional, or heuristic.
+- Keep cited inputs and paper assumptions visible at theorem boundaries.
+- Record commands, versions, seeds, inputs, outputs, and expected checks.
+- Preserve research data and checkpoints; distinguish test artifacts from canonical results.
+- Withhold novelty claims until the relevant literature has been reviewed.
 
 ---
 
 <div align="center">
 
-### 🧪 Follow the evidence. Explore the dynamics.
+## Follow the evidence. Explore the dynamics.
 
-[**Launch the interactive Collatz Lab →**](https://mishaelkeidar.github.io/collatz-lab/)
+<a href="https://mishaelkeidar.github.io/collatz-lab/"><img src="https://img.shields.io/badge/ENTER_THE_LAB-12D6C5?style=for-the-badge&logo=googleearth&logoColor=white" alt="Enter Collatz Lab"></a>
 
-<sub>Collatz Lab · Computational mathematics · Lean 4 formalization</sub>
+<sub>Collatz Lab · Computational mathematics · Reproducible experiments · Lean 4</sub>
 
 </div>
