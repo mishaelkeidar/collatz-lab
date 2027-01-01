@@ -9,6 +9,8 @@ on:
       - "assets/readme-hero.svg"
       - ".github/workflows/pages.yml"
       - "scripts/build_website_metrics.py"
+      - "scripts/telemetry_contracts.py"
+      - "tests/test_telemetry_contracts.py"
       - "scripts/build_readme_dashboard.py"
       - "STATUS.md"
       - "data/lean_perf_baseline.json"
@@ -53,6 +55,9 @@ jobs:
 
       - name: Generate provenance-aware metrics snapshot
         run: python3 scripts/build_website_metrics.py
+
+      - name: Run telemetry contract tests
+        run: python3 -m unittest tests/test_telemetry_contracts.py --verbose
 
       - name: Generate README live dashboard
         env:
