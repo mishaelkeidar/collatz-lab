@@ -33,5 +33,25 @@ class ArchitectureContractTests(unittest.TestCase):
         self.assertIn("limitations", evidence["required"])
 
 
+    def test_experiment_status_cannot_claim_a_proof(self):
+        experiment = json.loads((CONTRACTS / "experiment-result.schema.json").read_text(encoding="utf-8"))
+        statuses = experiment["properties"]["status"]["enum"]
+        self.assertNotIn("proved", statuses)
+        self.assertIn("not theorem", experiment["properties"]["status"]["description"])
+        self.assertIn("does not mean", experiment["properties"]["verification_status"]["description"])
+
+    def test_proved_result_requires_authoritative_formal_validation(self):
+        proof = json.loads((CONTRACTS / "proof-result.schema.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(proof["allOf"]), 1)
+        condition = proof["allOf"][0]
+        self.assertEqual(condition["if"]["properties"]["status"]["const"], "proved")
+        self.assertIn("formal_validation", condition["then"]["required"])
+        validation = proof["properties"]["formal_validation"]
+        self.assertTrue({"validator", "project_path", "command", "code_revision", "result"} <= set(validation["required"]))
+        self.assertEqual(validation["properties"]["validator"]["const"], "Lean")
+        self.assertEqual(validation["properties"]["project_path"]["const"], "collatz-lean")
+        self.assertEqual(validation["properties"]["result"]["const"], "success")
+
+
 if __name__ == "__main__":
     unittest.main()
