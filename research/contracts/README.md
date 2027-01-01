@@ -4,4 +4,6 @@ Versioned JSON Schemas for records exchanged across research, computation, forma
 
 See [evidence semantics](evidence-semantics.md) for the mandatory distinction between experiment execution, artifact verification, evidence classes, and formal proof status.
 
-See [run provenance contract design](run-provenance-design.md) for the proposed additive run identity and provenance envelope. This is a design checkpoint only; no new schema or producer integration is active yet.
+See [run provenance contract design](run-provenance-design.md) for the provenance model and rollout boundaries.
+
+The additive [RunManifest v1.1.0 schema](run-manifest-1.1.0.schema.json) defines the new provenance envelope for future run records. The original [RunManifest v1.0.0 schema](run-manifest.schema.json) remains unchanged for compatibility. Schema validation checks structure and declared formats only; it does not authenticate a run, recompute hashes, establish reproducibility, or prove a theorem.
