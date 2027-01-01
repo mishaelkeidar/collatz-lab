@@ -3,8 +3,13 @@ from __future__ import annotations
 import unittest
 
 from core.mathematics.collatz import check_range, collatz_sequence, steps_to_one
+from core.mathematics.cycle_check import compositions, find_cycles, v2
 from src.collatz import collatz_sequence as legacy_collatz_sequence
-from src.cycle_check import compositions, find_cycles, v2
+from src.cycle_check import (
+    compositions as legacy_compositions,
+    find_cycles as legacy_find_cycles,
+    v2 as legacy_v2,
+)
 
 
 class CollatzSequenceTests(unittest.TestCase):
@@ -46,6 +51,11 @@ class CollatzSequenceTests(unittest.TestCase):
 
 
 class CycleCheckTests(unittest.TestCase):
+    def test_legacy_imports_delegate_to_canonical_implementation(self) -> None:
+        self.assertIs(legacy_compositions, compositions)
+        self.assertIs(legacy_find_cycles, find_cycles)
+        self.assertIs(legacy_v2, v2)
+
     def test_compositions_are_positive_and_sum_to_total(self) -> None:
         actual = list(compositions(5, 2))
         self.assertEqual(actual, [(1, 4), (2, 3), (3, 2), (4, 1)])
