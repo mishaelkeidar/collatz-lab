@@ -54,9 +54,31 @@ Previously inventoried output paths include:
 
 The first four data JSON outputs and cyclic text file are committed artifacts. Temporary/cache paths have different persistence semantics and must not be mistaken for committed evidence. Their complete producer/consumer graph remains to be verified before any output directory migration.
 
-## Inventory discrepancy requiring reconciliation
+## Inventory count reconciliation
 
-`REPRODUCIBILITY.md` contains an older inventory heading stating `69 Python + 3 C` across `experiments/` and `src/`. The current architecture inventory records 80 experiment source files under `experiments/` (78 Python + 2 C). These are different scopes/revisions and should not be merged into one count without checking the `src/` files and the exact historical meaning of the older table. Treat the older count as a dated/historical snapshot until reconciled; do not silently edit it.
+The apparent count mismatch is now reconciled by comparing the actual inventory table in `REPRODUCIBILITY.md` with the exact PR-head tree:
+
+- Historical table (dated 30 December 2026): **72 entries = 69 Python + 3 C**, across `experiments/` and `src/`.
+- Current `experiments/` tree: **80 entries = 78 Python + 2 C**.
+- Current `src/` tree: **3 entries = 2 Python + 1 C**.
+- Current combined `experiments/` + `src/`: **83 entries = 80 Python + 3 C**.
+- Every source path in the historical table still exists. The current tree adds exactly 11 Python experiment files; no historical table entry is missing.
+
+The 11 additional Python sources are:
+
+- `experiments/synthesis_trackB_check_2026-12-30.py`
+- `experiments/synthesis_trackC_check_2026-12-30.py`
+- `experiments/track-a/trackA_kq93_2026-12-30_night.py`
+- `experiments/track-a/trackA_m93chain_2026-12-30_1400.py`
+- `experiments/track-a/trackA_twindow93_2026-12-30_extra_eve.py`
+- `experiments/track-a/trackA_twindow93_audit_2026-12-30_2000.py`
+- `experiments/track-b/trackB_ell1branch_2026-12-30_extra_eve.py`
+- `experiments/track-b/trackB_ell1branch_audit_2026-12-30_2000.py`
+- `experiments/track-b/trackB_neverbelow_2026-12-30_1400.py`
+- `experiments/track-b/trackB_state_discontinuity_2026-12-30.py`
+- `experiments/track-c/trackC_papercomp93_2026-12-30_night.py`
+
+Therefore the old count is a valid historical snapshot, not a conflicting inventory. Keep it unchanged to preserve its dated meaning; use the current inventory for the current tree.
 
 ## Scan limits and remaining work
 
