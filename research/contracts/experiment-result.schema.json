@@ -29,7 +29,8 @@
         "failed",
         "invalid",
         "inconclusive"
-      ]
+      ],
+      "description": "Execution outcome of this experiment only. This enum deliberately contains no 'proved' value and must never be interpreted as theorem or proof status."
     },
     "summary": {
       "type": "string"
@@ -50,7 +51,8 @@
         "verified",
         "rejected",
         "not_applicable"
-      ]
+      ],
+      "description": "Status of checking this experiment artifact or its reproducibility only; 'verified' does not mean a mathematical theorem has been formally proved."
     }
   },
   "$id": "https://mishaelkeidar.github.io/collatz-lab/schemas/experiment-result-1.0.0.schema.json"
