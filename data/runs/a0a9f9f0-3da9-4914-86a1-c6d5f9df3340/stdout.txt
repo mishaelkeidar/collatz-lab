@@ -1,0 +1,43 @@
+=== 1. Constants and clocks ===
+alpha=1.5849625007 H(q_alpha)=1.5056438879 I=0.0793186128 bits/step
+delta*=0.9499555272  s_step=2^-I=0.9465045768
+r_bit=2^(-I/alpha)=0.9659065532  2^(delta*-1)=0.9659065532
+kappa0=0.5242050675 rho_stage=0.8637442812 -ln rho=0.1464785248
+rho^(1/2)=0.9293784381 (mean 2 accel steps/stage, original measure) != s_step=0.9465045768
+CEGIS s*(K=10,no properness)=0.863061 vs rho=0.863744: diff=0.000683; s* grows 0.8393(K=2)->3.0762(K=10), so crossing rho is scale artefact, not identity
+delta*-s_step=0.003451 (close, distinct formulas)
+carry-prefix rate log2(phi)=0.694242 bits vs H(q_alpha)=1.505644: no match
+
+=== 2. Uncovered residues u_k (exact, symbolic descent) ===
+k= 4 uncovered=      3 u_k=0.187500 u_k/(k^-1.5 r^k)=1.723 sqrt(u_k/u_k-2)=nan (r=0.9659)
+k= 6 uncovered=      8 u_k=0.125000 u_k/(k^-1.5 r^k)=2.262 sqrt(u_k/u_k-2)=0.8165 (r=0.9659)
+k= 8 uncovered=     19 u_k=0.074219 u_k/(k^-1.5 r^k)=2.216 sqrt(u_k/u_k-2)=0.7706 (r=0.9659)
+k=10 uncovered=     64 u_k=0.062500 u_k/(k^-1.5 r^k)=2.796 sqrt(u_k/u_k-2)=0.9177 (r=0.9659)
+k=12 uncovered=    226 u_k=0.055176 u_k/(k^-1.5 r^k)=3.478 sqrt(u_k/u_k-2)=0.9396 (r=0.9659)
+k=14 uncovered=    734 u_k=0.044800 u_k/(k^-1.5 r^k)=3.814 sqrt(u_k/u_k-2)=0.9011 (r=0.9659)
+k=16 uncovered=   2114 u_k=0.032257 u_k/(k^-1.5 r^k)=3.596 sqrt(u_k/u_k-2)=0.8485 (r=0.9659)
+k=18 uncovered=   7495 u_k=0.028591 u_k/(k^-1.5 r^k)=4.077 sqrt(u_k/u_k-2)=0.9415 (r=0.9659)
+
+=== 3. Merging predecessor / ell=1 characterisation ===
+odd x<200000 with k>=2: 50000; ell>=2 merging cases verified: 24998
+min ratio n_next/n over k=2..29, odd a<2000 (ell=1 formula): 1.125078 > 9/8=1.125
+(9/8)^5=1.802032 <2, (9/8)^6=2.027287 >2  => at most 6 consecutive blocks below 2x0+1 (ell_i=1 forced there)
+
+=== 4. 3n-1 control ===
+3n-1 cycle 5->7 (e=1) ->5 (e=2); q=(5-1)/2=2 even: merging-predecessor argument does not apply
+3n-1: synchronous merge after k steps fails for 4035/5000 odd x<20000 (k>=2)
+
+=== 5. Threshold arithmetic ===
+m_loc=49: SdW upper K<4.58056e+11 vs opening 7e11: upper<opening (excluded by cited inputs alone)
+m_loc=50: SdW upper K<7.40818e+11 vs opening 7e11: upper>=opening
+m_loc=91: SdW upper K<2.14073e+20 vs opening 7e11: upper>=opening
+m_loc=92: SdW upper K<3.43026e+20 vs opening 7e11: upper>=opening
+m_loc=93: SdW upper K<5.49593e+20 vs opening 7e11: upper>=opening
+Farey K>=72057431991 ; sqrt(2^71)=4.8592e+10 ; ratio=1.482907 vs SdW constant 1.4784: diff=0.004507 (not identity)
+segment vs trivial crossover: min/X0 = 162/97 = 1.670103; above it 3/min beats (97/54)/X0 per block
+
+=== 6. Constructed growth segment (1,1,2)^12 above 2^71 ===
+x0=2361184060271118492391 (>2^71), word ok, x_end/x0=533.2, A/m=1.3333
+internal block minima: 11, all >2^71: True
+
+ALL CHECKS PASSED
