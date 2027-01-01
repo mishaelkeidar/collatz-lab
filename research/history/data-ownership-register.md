@@ -62,3 +62,51 @@ These are separate dimensions. The JSON schemas under `research/contracts/` enco
 ## Audit limits
 
 This register inventories all tracked paths under `data/` at the audited revision and checks the producer/consumer edges stated above against source. It does not execute any producer, regenerate outputs, compare historical artifact hashes against external copies, inspect every Git-history object, or prove absence of external/untracked consumers. Existing data files were not modified.
+
+## A2 focused cross-reference audit
+
+**Audited source revision:** `fcf260cfbb078ca8c43d6861113de1e02fe0ab2c` (the branch head before this register update).
+**Method:** direct inspection of the relevant producer scripts, their paired reports, `REPRODUCIBILITY.md`, `STATUS.md`, and targeted repository-wide searches for the exact artifact paths/names. This is a focused static cross-reference audit, not a proof that no dynamic or external consumer exists.
+
+### Experiment result JSONs
+
+| Artifact | Confirmed producer behavior | Confirmed in-repository references / consumers | Classification |
+|---|---|---|---|
+| `data/cegis_potential_results.json` | `experiments/cegis_potential.py` writes the file under repository-root `data/`. | Listed in `REPRODUCIBILITY.md`; no executable reader or dedicated paired report was identified in the focused scan. | Derived research output; documentation reference, no known code consumer. |
+| `data/trackB_2026-12-29_2000_results.json` | `experiments/track-b/trackB_2026-12-29_2000.py` writes the file. | Paired report `reports/track-b/trackB_2026-12-29_2000.md` and the reproducibility inventory cite it; no executable reader identified. | Derived research output; report-linked, no known code consumer. |
+| `data/trackB_memory_2026-12-29_results.json` | `experiments/track-b/trackB_memory_2026-12-29.py` writes the file. | Paired report `reports/track-b/trackB_memory_2026-12-29.md` and the reproducibility inventory cite it; no executable reader identified. | Derived research output; report-linked, no known code consumer. |
+| `data/trackC_bitlaw_2026-12-29_results.json` | `experiments/track-c/trackC_bitlaw_2026-12-29.py` writes the file. | Paired report `reports/track-c/trackC_bitlaw_2026-12-29.md` and the reproducibility inventory cite it; no executable reader identified. | Derived research output; report-linked, no known code consumer. |
+
+The distinction is intentional: a report or inventory citation is a traceability edge, not an executable dependency. The focused scan did not identify any script, website component, or CI job that parses these four result JSON files.
+
+### K=q certificate
+
+- Producer and exact invocation are recorded in the certificate itself: `experiments/track-a/trackA_kq93_2026-12-30_night.py --main 60000000`.
+- The certificate records the source script SHA-256, conditional input assumptions, parameters, DFS counts, validation controls, and the explicit status `computed exact, conditional; no Lean certificate`.
+- The paired report is `reports/track-a/trackA_kq93_2026-12-30_night.md`; `STATUS.md` cites both the report and certificate when describing the conditional `m_loc ≥ 94` claim.
+- No executable reader of the certificate JSON was identified in the focused scan. It is a research provenance artifact cited by human-readable research records, not an input to the website metrics builder or a Lean proof input.
+- Its computed/conditional status and lack of a Lean certificate must remain explicit.
+
+### Historical text captures
+
+- `experiments/cyclic_experiment.py` has no writer for `data/cyclic_experiment_results.txt`; the script's documented behavior is stdout-oriented. `proof_notes.md` discusses the cyclic experiment's mathematical analysis, while `REPRODUCIBILITY.md` flags the text capture as lacking full provenance.
+- `experiments/fourier_test_2026-12-30.py` has no writer for `data/fourier_test_2026-12-30.txt`. `proof_notes.md` records the Fourier test's result and says the script was rerun in synthesis, but this does not identify the command/revision that produced the committed text capture. `REPRODUCIBILITY.md` likewise flags incomplete provenance.
+- A targeted Git commit-message search for the two capture filenames did not recover their original capture commits or commands. This is not a full Git-object/history audit; provenance remains unresolved.
+- Therefore both text files remain historical captures. Do not add a guessed regeneration command or make the current scripts overwrite them.
+
+### Track B shared cache dependency
+
+The ignored root-level `trackB_midday_cache.npz` is a generated intermediate with a real multi-script dependency chain:
+
+1. `experiments/track-b/trackB_2026-12-29_midday.py` builds the cache by executing `trackB_2026-12-29_extra7.py` in a namespace and writing arrays with `numpy.savez`; it then loads the cache for its own calculations.
+2. `experiments/track-b/trackB_2026-12-29_midday2.py` reads the cache and asserts that the midday script has been run first.
+3. `experiments/track-b/trackB_2026-12-29_extra11.py` reads the same cache and asserts the same prerequisite.
+4. `experiments/track-b/trackB_2026-12-29_1400.py` reads the same root-relative cache.
+
+This confirms the cache is not an incidental one-script temporary. Its location is part of a four-script runtime contract (one builder/consumer plus three downstream readers). Keep the current root-relative location until a reviewed migration updates every path, prerequisite message, reproducibility entry, ignore rule, and cleanup mapping together. The cache remains ignored/untracked and is not a committed evidence artifact.
+
+### Remaining limits and next audit boundary
+
+This focused pass improves the path-level producer/consumer map but does not establish the absence of consumers constructed dynamically, referenced by external notebooks or local workflows, or stored outside Git. It does not recover the two historical text-capture origins, inspect every historical commit/tree, execute any experiment, or validate the scientific contents of any result. No data artifact was modified, regenerated, relocated, or upgraded in evidence status.
+
+Next, if needed, perform a separate repository-history and dynamic-reference audit for the historical captures and cache, then design a non-destructive run/provenance envelope for newly produced results. Do not retroactively manufacture missing metadata or bulk-rewrite historical outputs.
