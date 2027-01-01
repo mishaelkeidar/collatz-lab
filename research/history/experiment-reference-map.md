@@ -103,6 +103,31 @@ The 230-file scan is exhaustive for the listed tracked text extensions and sourc
 
 The current findings strengthen the no-move decision: historical research paths and committed provenance must remain stable, while the website URL and cleanup destination table are live path dependencies. No source, report, data, workflow, or URL has been changed by this scan.
 
+
+## Producer/consumer trace checkpoint (2027-01-01)
+
+The following producer behavior was checked directly in the experiment sources at the audited revision. This is a source-level trace; no experiment was re-executed and no output was regenerated.
+
+| Artifact | Producer / behavior verified | Consumer evidence found | Migration consequence |
+|---|---|---|---|
+| `data/cegis_potential_results.json` | `experiments/cegis_potential.py` writes JSON to a repository-root-relative `data/` path (lines 753–755). | No in-repository reader was identified in the inspected source/docs/website build path. | Preserve the committed result; keep the output location stable or update producer and any future reader together. |
+| `data/trackB_2026-12-29_2000_results.json` | `experiments/track-b/trackB_2026-12-29_2000.py` writes JSON using a path resolved from the script directory (lines 464–465). | No in-repository reader identified. | A move of the script requires preserving the repository-root data destination. |
+| `data/trackB_memory_2026-12-29_results.json` | `experiments/track-b/trackB_memory_2026-12-29.py` writes JSON using the script's absolute directory and `../../data` (lines 408–409). | No in-repository reader identified. | Preserve output destination and the committed historical artifact. |
+| `data/trackC_bitlaw_2026-12-29_results.json` | `experiments/track-c/trackC_bitlaw_2026-12-29.py` writes JSON using a script-relative `../../data` path (lines 483–484). | No in-repository reader identified. | Preserve output destination and the committed historical artifact. |
+| `data/cyclic_experiment_results.txt` | The current `experiments/cyclic_experiment.py` source does not contain a file writer for this artifact; the inspected code prints results to stdout. | No current reader identified. | Treat the committed text file as a historical captured output with unresolved original production provenance, not as a guaranteed current rerunnable output. |
+| `data/fourier_test_2026-12-30.txt` | The current `experiments/fourier_test_2026-12-30.py` source contains no writer for this filename. | No current reader identified. | Treat as a historical output; don't claim the current script regenerates it without further evidence. |
+| `trackB_midday_cache.npz` (repository root, generated/cache file) | `experiments/track-b/trackB_2026-12-29_midday.py` creates the cache with `np.savez` (lines 56–63). | Read by the same midday script and by `trackB_2026-12-29_extra11.py` and `trackB_2026-12-29_1400.py`. | This is a real producer/consumer dependency. Preserve the shared root-relative cache location or migrate all three consumers and producer atomically. It is a cache, not a committed data certificate. |
+| `data/kq93_t1_certificate_2026-12-30_night.json` | The JSON records the exact script path, command, SHA-256, input conditions, computed status and explicit absence of a Lean certificate. | It is referenced as research evidence/provenance; no executable consumer was identified. | Keep the certificate as a historical record. Its conditional status and no-Lean-certificate qualification must remain intact. |
+
+The website metrics builder reads Lean performance/warning data and `website/data/claims.json`; it does not consume the experiment JSON outputs listed above. Therefore the current Pages pipeline is not a consumer of those experiment results. The scan did not establish that no external or untracked consumer exists.
+
+### Remaining producer/consumer limitations
+
+- The full set of committed report files and data outputs has not yet been traced as a complete graph of every report producer, report reader, website artifact link and external consumer.
+- The original generation command/revision for the two historical text outputs remains unresolved.
+- The historical `REPRODUCIBILITY.md` table and current inventory differ in scope/count and are not reconciled by this trace.
+- No output or source file was changed, and no experiment was run.
+
 ## Current decision
 
 Keep `experiments/` canonical. No reference rewrite or source move is justified by this checkpoint. The next safe architecture task is a complete tracked-text reference scan plus producer/consumer tracing, followed by a narrow migration proposal only if it can preserve historical provenance and reproduction commands.
