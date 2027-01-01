@@ -6,10 +6,20 @@ on:
     paths:
       - "website/**"
       - ".github/workflows/pages.yml"
+      - "scripts/build_website_metrics.py"
+      - "STATUS.md"
+      - "data/lean_perf_baseline.json"
+      - "data/lean_perf_report.json"
+      - "data/lean_warnings_history.json"
   pull_request:
     paths:
       - "website/**"
       - ".github/workflows/pages.yml"
+      - "scripts/build_website_metrics.py"
+      - "STATUS.md"
+      - "data/lean_perf_baseline.json"
+      - "data/lean_perf_report.json"
+      - "data/lean_warnings_history.json"
   workflow_dispatch:
 
 permissions:
