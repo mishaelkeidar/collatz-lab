@@ -110,6 +110,9 @@ jobs:
           print(f"Validated {len(claims)} research claims")
           PY
 
+      - name: Compile README dashboard generator
+        run: python3 -m py_compile scripts/build_readme_dashboard.py
+
       - name: Run README dashboard unit tests
         run: python3 -m unittest discover --start-directory tests --pattern 'test_readme_dashboard.py' --verbose
 
