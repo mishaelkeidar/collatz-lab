@@ -1,7 +1,6 @@
 """Tests for the versioned historical metric record envelope."""
 from __future__ import annotations
 
-import copy
 import json
 import unittest
 from pathlib import Path
@@ -89,6 +88,21 @@ class HistoricalMetricRecordSchemaTests(unittest.TestCase):
         record["comparability"]["key"] = None
         record["comparability"]["reason_not_comparable"] = "Toolchain version unavailable"
         self.assertEqual(list(self.validator.iter_errors(record)), [])
+
+
+    def test_artifact_location_rejects_absolute_and_traversal_paths(self) -> None:
+        for location in ("/etc/passwd", "../secrets.txt", "reports/../../secret.txt", "http://example.com/report.json"):
+            with self.subTest(location=location):
+                record = valid_record()
+                record["artifacts"] = [{"name": "report", "kind": "json", "location": location}]
+                self.assert_invalid(record)
+
+    def test_artifact_location_accepts_relative_path_and_https(self) -> None:
+        for location in ("reports/run.json", "https://example.com/reports/run.json"):
+            with self.subTest(location=location):
+                record = valid_record()
+                record["artifacts"] = [{"name": "report", "kind": "json", "location": location}]
+                self.assertEqual(list(self.validator.iter_errors(record)), [])
 
     def test_artifact_digest_must_be_sha256(self) -> None:
         record = valid_record()
