@@ -1,0 +1,250 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mishaelkeidar.github.io/collatz-lab/schemas/historical-metric-record-1.0.0.schema.json",
+  "title": "Collatz Lab Historical Metric Record",
+  "description": "Immutable, provenance-aware envelope for one operational telemetry record. It does not assert mathematical validity.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "record_id",
+    "source",
+    "observed_at",
+    "repository",
+    "commit_sha",
+    "run",
+    "status",
+    "comparability",
+    "environment",
+    "payload",
+    "artifacts"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "record_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+    },
+    "source": {
+      "enum": [
+        "lean_performance",
+        "lean_warnings",
+        "lighthouse",
+        "ci"
+      ]
+    },
+    "observed_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "repository": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"
+    },
+    "commit_sha": {
+      "type": "string",
+      "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})$"
+    },
+    "run": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "run_id",
+        "attempt",
+        "workflow",
+        "event"
+      ],
+      "properties": {
+        "run_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "attempt": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "workflow": {
+          "type": "string",
+          "minLength": 1
+        },
+        "event": {
+          "enum": [
+            "push",
+            "pull_request",
+            "schedule",
+            "workflow_dispatch",
+            "workflow_run",
+            "other"
+          ]
+        },
+        "job_id": {
+          "type": [
+            "string",
+            "integer"
+          ]
+        },
+        "job_name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "run_url": {
+          "type": "string",
+          "format": "uri"
+        }
+      }
+    },
+    "status": {
+      "enum": [
+        "success",
+        "failure",
+        "cancelled",
+        "partial"
+      ]
+    },
+    "comparability": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "key",
+        "dimensions"
+      ],
+      "properties": {
+        "key": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "dimensions": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": [
+              "string",
+              "number",
+              "integer",
+              "boolean",
+              "null"
+            ]
+          }
+        },
+        "reason_not_comparable": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "key": {
+                "type": "null"
+              }
+            },
+            "required": [
+              "key"
+            ]
+          },
+          "then": {
+            "required": [
+              "reason_not_comparable"
+            ]
+          }
+        }
+      ]
+    },
+    "environment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "platform",
+        "runner"
+      ],
+      "properties": {
+        "platform": {
+          "type": "string",
+          "minLength": 1
+        },
+        "runner": {
+          "type": "string",
+          "minLength": 1
+        },
+        "python_version": {
+          "type": "string"
+        },
+        "lean_version": {
+          "type": "string"
+        },
+        "mathlib_revision": {
+          "type": "string"
+        },
+        "lighthouse_version": {
+          "type": "string"
+        },
+        "cache_state": {
+          "enum": [
+            "hit",
+            "miss",
+            "partial",
+            "unknown"
+          ]
+        },
+        "device": {
+          "enum": [
+            "mobile",
+            "desktop",
+            "not_applicable",
+            "unknown"
+          ]
+        },
+        "metadata": {
+          "type": "object"
+        }
+      }
+    },
+    "payload": {
+      "type": "object"
+    },
+    "artifacts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "kind",
+          "location"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "enum": [
+              "json",
+              "html",
+              "log",
+              "text",
+              "other"
+            ]
+          },
+          "location": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        }
+      }
+    }
+  }
+}
