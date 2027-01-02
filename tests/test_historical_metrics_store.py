@@ -63,7 +63,7 @@ class HistoricalMetricStoreTests(unittest.TestCase):
         result = append_record(valid_record(), store_root=self.store_root, schema_path=SCHEMA)
         self.assertTrue(result.created)
         self.assertEqual(result.disposition, "created")
-        self.assertEqual(result.path.relative_to(self.store_root).as_posix(), "ci/ci%3A100%3A1%3Aworkflow.json")
+        self.assertEqual(result.path.resolve().relative_to(self.store_root.resolve()).as_posix(), "ci/ci%3A100%3A1%3Aworkflow.json")
         loaded = read_record(
             "ci:100:1:workflow", "ci", store_root=self.store_root, schema_path=SCHEMA
         )
@@ -129,8 +129,8 @@ class HistoricalMetricStoreTests(unittest.TestCase):
         self.assertEqual(list(iter_records(source="lighthouse", store_root=self.store_root, schema_path=SCHEMA)), [])
 
     def test_existing_symlink_record_is_rejected(self) -> None:
-        append_record(valid_record(), store_root=self.store_root, schema_path=SCHEMA)
-        path = self.store_root / "ci" / "ci:100:1:workflow.json"
+        result = append_record(valid_record(), store_root=self.store_root, schema_path=SCHEMA)
+        path = result.path
         external = Path(self.temporary.name) / "outside.json"
         external.write_text(json.dumps(valid_record()), encoding="utf-8")
         path.unlink()
