@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from historical_metrics_store import (
+from scripts.historical_metrics_store import (
     HistoricalMetricRecord,
     HistoricalMetricStoreError,
     RecordConflictError,
