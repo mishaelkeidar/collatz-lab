@@ -1,0 +1,50 @@
+name: Chrome performance traces
+
+on:
+  push:
+    branches:
+      - main
+      - performance/chrome-traces
+    paths:
+      - '.github/workflows/chrome-performance-traces.yml'
+      - 'scripts/performance/capture-chrome-traces.mjs'
+      - 'scripts/performance/test-spatial-lazy-load.mjs'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: chrome-performance-traces
+  cancel-in-progress: true
+
+jobs:
+  capture:
+    name: Capture mobile Chrome traces
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Playwright
+        run: |
+          npm install --prefix /tmp/collatz-trace --no-save playwright@1.56.1
+          /tmp/collatz-trace/node_modules/.bin/playwright install --with-deps chromium
+
+      - name: Capture homepage and dashboard traces
+        run: node scripts/performance/capture-chrome-traces.mjs
+
+      - name: Run spatial lazy-load A/B experiment
+        run: node scripts/performance/test-spatial-lazy-load.mjs
+
+      - name: Upload Chrome traces
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: chrome-performance-traces-mobile
+          path: artifacts/chrome-traces/*.json
+          if-no-files-found: error
+          retention-days: 14
