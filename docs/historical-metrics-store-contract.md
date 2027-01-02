@@ -2,7 +2,7 @@
 
 **Contract:** `historical-metric-record/1.0.0`  
 **Schema:** `schemas/historical-metric-record.schema.json`  
-**Status:** design contract for P3.4.1; not yet a storage implementation.
+**Status:** versioned envelope contract (P3.4.1); append-only local storage is implemented separately in P3.4.2.
 
 ## Purpose
 
