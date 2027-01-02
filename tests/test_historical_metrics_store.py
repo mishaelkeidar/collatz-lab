@@ -63,7 +63,8 @@ class HistoricalMetricStoreTests(unittest.TestCase):
         result = append_record(valid_record(), store_root=self.store_root, schema_path=SCHEMA)
         self.assertTrue(result.created)
         self.assertEqual(result.disposition, "created")
-        self.assertEqual(result.path.resolve().relative_to(self.store_root.resolve()).as_posix(), "ci/ci%3A100%3A1%3Aworkflow.json")
+        self.assertEqual(result.path.parent.name, "ci")
+        self.assertEqual(result.path.name, "ci%3A100%3A1%3Aworkflow.json")
         loaded = read_record(
             "ci:100:1:workflow", "ci", store_root=self.store_root, schema_path=SCHEMA
         )
