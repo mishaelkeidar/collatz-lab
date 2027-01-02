@@ -91,7 +91,7 @@ class HistoricalMetricRecordSchemaTests(unittest.TestCase):
 
 
     def test_artifact_location_rejects_absolute_and_traversal_paths(self) -> None:
-        for location in ("/etc/passwd", "../secrets.txt", "reports/../../secret.txt", "http://example.com/report.json"):
+        for location in ("/etc/passwd", "../secrets.txt", "reports/../../secret.txt", "http://example.com/report.json", "https://"):
             with self.subTest(location=location):
                 record = valid_record()
                 record["artifacts"] = [{"name": "report", "kind": "json", "location": location}]
