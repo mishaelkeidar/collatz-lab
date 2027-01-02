@@ -164,12 +164,10 @@ def append_record(
     A pre-existing record is never overwritten. The temporary file is created in
     the destination directory and linked atomically into place.
     """
-    snapshot = (
-        record if isinstance(record, HistoricalMetricRecord)
-        else HistoricalMetricRecord.from_mapping(record, schema_path=schema_path)
-    )
-    # Revalidate snapshots against the requested schema before persistence.
-    validate_record(snapshot.to_mapping(), schema_path=schema_path)
+    # Always rebuild the immutable snapshot, including when a caller constructed
+    # the dataclass directly rather than using its validated factory.
+    source_mapping = record.to_mapping() if isinstance(record, HistoricalMetricRecord) else record
+    snapshot = HistoricalMetricRecord.from_mapping(source_mapping, schema_path=schema_path)
     source_dir, destination = _record_location(Path(store_root), snapshot)
     payload = snapshot.canonical_bytes()
 
