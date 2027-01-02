@@ -52,7 +52,7 @@ Existing Lean warning history, Lean performance JSON, and Lighthouse baseline da
 
 ## Security and privacy
 
-Do not store tokens, secrets, personal data, raw environment dumps, or unreviewed workflow payloads. Artifact locations must be repository-relative or approved HTTPS URLs. Validate paths and URLs before rendering or downloading.
+Do not store tokens, secrets, personal data, raw environment dumps, or unreviewed workflow payloads. Artifact locations must be repository-relative or approved HTTPS URLs. The schema checks safe relative-path syntax and valid HTTPS URI syntax; the ingestion layer must additionally enforce the repository's HTTPS host allowlist before rendering or downloading.
 
 ## Acceptance criteria for P3.4.1
 
