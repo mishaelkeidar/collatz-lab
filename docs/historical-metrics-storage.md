@@ -20,8 +20,9 @@ data/historical_metrics/records/
 ```
 
 Source namespaces permit the same record ID in different source families.
-The record ID is a filename component only after schema validation and a
-strict safe-identifier check. The store refuses symlinked source directories
+Record IDs are encoded as portable URL-safe filename components after schema
+validation and a strict safe-identifier check. This preserves the full logical
+ID while avoiding reserved characters such as the colon on Windows. The store refuses symlinked source directories
 and record files.
 
 ## API
