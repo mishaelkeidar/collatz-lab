@@ -12,6 +12,7 @@ import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Iterable, Mapping
+from urllib.parse import quote
 
 from jsonschema import Draft202012Validator, FormatChecker
 
@@ -144,7 +145,7 @@ def _record_location(store_root: Path, record: HistoricalMetricRecord) -> tuple[
         resolved_source.relative_to(root)
     except ValueError as error:
         raise HistoricalMetricStoreError("source directory escapes the store root") from error
-    return resolved_source, resolved_source / f"{record_id}.json"
+    return resolved_source, resolved_source / f"{quote(record_id, safe='.-_')}.json"
 
 
 def _read_existing(path: Path) -> bytes:
@@ -226,7 +227,7 @@ def read_record(
     source_dir = root / source
     if source_dir.is_symlink():
         raise HistoricalMetricStoreError("source directory must not be a symlink")
-    path = source_dir / f"{record_id}.json"
+    path = source_dir / f"{quote(record_id, safe='.-_')}.json"
     raw = _read_existing(path)
     record = HistoricalMetricRecord.from_json(raw, schema_path=schema_path)
     if record.record_id != record_id or record.source != source:
@@ -259,6 +260,6 @@ def iter_records(
             record = HistoricalMetricRecord.from_json(
                 path.read_bytes(), schema_path=schema_path
             )
-            if record.source != item_source or path.name != f"{record.record_id}.json":
+            if record.source != item_source or path.name != f"{quote(record.record_id, safe='.-_')}.json":
                 raise HistoricalMetricStoreError(f"record identity/path mismatch: {path}")
             yield record
